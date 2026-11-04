@@ -5,85 +5,107 @@ This file defines the mandatory operational constraints, scope guardrails, code 
 ---
 
 ## 1. Project Context
-- **Project**: "DevSecOps Pipeline with Policy-as-Code", a final-year engineering project on AWS.
+- **Project**: "DevSecOps Pipeline with Policy-as-Code", a final-year engineering project on AWS. It takes an application from commit to production with a security check at every stage, and a failure at any gate stops the pipeline.
 - **Pipeline Architecture & Tools**:
-  - **GitHub Actions**: Orchestrates pipeline stages and security gates.
-  - **Gitleaks**: Scans for leaked secrets and credentials in git commits.
+  - **GitHub Actions**: Orchestrates the pipeline stages and security gates.
+  - **Gitleaks**: Finds secrets and credentials in git commits.
   - **SonarCloud**: Static code analysis (SAST) for bugs, code smells, and security hotspots.
-  - **Checkov**: Scans IaC (Terraform, Dockerfile, Kubernetes) for misconfigurations.
+  - **Checkov**: Scans IaC (Terraform, Dockerfile, and Kubernetes files) for misconfigurations.
   - **Trivy**: Scans container images for vulnerabilities; fails on critical CVEs.
   - **Cosign**: Signs validated container images pushed to Amazon ECR.
   - **Kyverno**: Kubernetes admission controller (NOT Open Policy Agent) enforcing runtime policies (rejecting unsigned images, root containers, unapproved registries).
   - **OWASP ZAP**: Dynamic Application Security Testing (DAST) on the running application.
   - **AWS Secrets Manager**: Secure credential storage.
   - **Terraform**: Infrastructure as Code for provisioning AWS resources.
-- **Viva Defense Goal**: Clarity beats cleverness. The student must be able to understand, explain, and defend every design decision, component, and line of code in an academic viva.
+- **Goal**: Before-and-after comparison on a deliberately vulnerable application measuring vulnerabilities, leaked secrets, misconfigurations, ZAP alerts, and added pipeline run time.
+- **Viva Defense Goal**: Clarity beats cleverness. The student must be able to understand, explain, and defend every line in an academic viva.
 
 ---
 
 ## 2. Scope Guard (STRICT)
-- **Current Active Scope**: Build **ONLY** the front-end security dashboard that displays the pipeline results.
-- **Strictly Prohibited (DO NOT BUILD)**:
-  - Do NOT build a Node.js or any backend API (the FastAPI backend will be built separately later).
-  - Do NOT build SAST or SCA scanning tools or scripts.
-  - Do NOT build Open Policy Agent (OPA) / Rego policies.
-  - Do NOT build Dockerfiles, Kubernetes manifests, Terraform scripts, pre-commit hooks, or a pipeline runner.
-  - Do NOT build the intentionally vulnerable demo app (built separately later).
-- **Tool Replacement Prohibition**: Never replace any tool named in this brief (e.g. replacing Kyverno with OPA, or Checkov with tfsec). If you believe a tool or scope change is warranted, ask the user first and wait for explicit confirmation.
-- **Data Access Pattern**: The frontend must use typed static sample data behind an abstracted services layer, preparing for clean future integration with FastAPI.
+- Build **ONLY** the front-end security dashboard that displays the pipeline results. It is NOT the intentionally vulnerable demo application (built separately later). The backend (FastAPI) is built later, so use typed static sample data behind a services layer.
+- **Do NOT build**: a Node.js or any backend API, SAST or SCA tooling, OPA/Rego policies, Dockerfiles, Kubernetes files, pre-commit hooks or a pipeline runner.
+- **Never replace a tool named in this brief with another**. If you think scope or tools should change, ask the user first and wait for explicit confirmation.
+- **Environment**: Windows with PowerShell. Never use bash-only commands. Never commit secrets. Provide `.env.example` only.
 
 ---
 
-## 3. Environment & Execution Constraints
-- **Operating System & Shell**: Windows with PowerShell. Never execute bash-only commands (e.g. `export`, `cat <<EOF`, `grep`, `rm -rf`, bash pipes that fail in PowerShell).
-- **Tooling**: Use npm scripts and cross-platform tools for all tasks.
-- **Secrets Protection**: Never commit secrets, API keys, passwords, or `.env` files. Provide `.env.example` only. Every client variable prefixed with `VITE_` is public in the browser.
+## 3. Security Hygiene
+- No secrets in code.
+- No `dangerouslySetInnerHTML`.
+- No external scripts.
+- Lockfile committed.
+- Record the result of `npm audit` in the log.
 
 ---
 
-## 4. Documentation Protocol (Mandatory on Every Task)
-Maintain **ONE** file: `docs/DEVELOPMENT_LOG.md`.
-- **Append-Only History**: Never silently rewrite or delete earlier entries.
-- **Entry Structure**: Each entry must include:
-  - ID (`DL-001`, `DL-002`, ...), ISO timestamp, milestone name
-  - Type: `Feature`, `Design decision`, `Change`, `Fix`, `Refactor`, `Dependency`, `Config`
-  - What was done (plain English)
-  - Why it was done (engineering rationale, alternatives considered and rejected)
-  - Files created or modified (with a one-line purpose for each)
-  - How to verify it (PowerShell command to run or browser view to inspect)
-  - Risks, limits, or follow-ups
-- **Modifying Prior Work**: If changing something built earlier, add a **NEW** entry of type `Change` referencing the original ID, stating previous behaviour, new behaviour, and reason for change.
-- **Living Sections**: Continuously keep these sections up to date in `docs/DEVELOPMENT_LOG.md`:
-  - Project context and scope
-  - Dependency table (package, purpose, why chosen over alternatives, installed version)
-  - File index (every file with its purpose)
-  - Errors encountered and how each was fixed
-  - Known issues and next steps
-- **Reader Audience**: Explanations must be written for a student reader, explaining *why* components exist, not merely *how*.
+## 4. Documentation Protocol (Mandatory, Every Task)
+Maintain **ONE** file: `docs/DEVELOPMENT_LOG.md`. The history section is append-only. Never silently rewrite or delete earlier history entries.
+
+Before finishing any task, add entries. Each entry has:
+- ID (`DL-003`, `DL-004`, ...)
+- ISO date and time
+- Milestone name
+- Type: `Feature`, `Design decision`, `Change`, `Fix`, `Refactor`, `Dependency`, `Config`
+- What was done in plain English
+- Why: reasoning, alternatives considered and rejected
+- Files created or modified with a one-line purpose each
+- How to verify (a PowerShell command to run or a page to open)
+- Risks or follow-ups
+
+When changing earlier work:
+- Add a **NEW** entry of type `Change` that references the original ID.
+- State the previous behaviour, the new behaviour, and the reason for change.
+
+Keep these sections current in `docs/DEVELOPMENT_LOG.md`:
+- Project context and scope
+- Dependency table: package, purpose, why chosen, installed version
+- File index: every file with its purpose
+- Errors and fixes
+- Known issues and next steps
+
+Write for a student reader: explain what each part does and why it exists. Add short comments explaining WHY for non-obvious code, and one header comment per component or module stating its purpose.
 
 ---
 
-## 5. Code Standards
-- **Clarity & Comments**: Short comments explaining WHY for any non-obvious code. Every component or module must have a top-level header comment stating its purpose.
-- **Architecture**: Small, focused components, strictly typed data, zero duplicate logic.
-- **Quality Verification**: After each milestone, run lint, type-check, tests, and build, and record the exact results in the log.
-- **Git Protocol**: One commit per milestone with conventional commit messages (`feat:`, `fix:`, `docs:`, `refactor:`). Never push to remote.
+## 5. How to Work & Milestones
+- **Milestones**:
+  - `M0`: Setup and log (done, corrected)
+  - `M1`: Design system and app shell
+  - `M2`: Overview
+  - `M3`: Pipeline runs
+  - `M4`: Findings and Fix checklist
+  - `M5`: Stage analysis
+  - `M6`: Runtime policy simulator
+  - `M7`: Evidence, polish, accessibility pass and README
+- **Workflow**:
+  - After each milestone: run lint, type-check, tests and build; fix problems; update the log; make one Git commit with a conventional message (`feat:`, `fix:`, `docs:`, `refactor:`); then provide a short summary and state what to open to check it. Do not push.
+  - **Pause for user review after M1 and again after M7**.
 
 ---
 
-## 6. Frontend Design & Technical Standards
+## 6. Definition of Done
+- `npm install` then `npm run dev` works, and `npm run build` works.
+- Lint, type-check and tests pass.
+- Every milestone is in the log with reasons, alternatives and a file index.
+- A README explains setup on Windows and the folder structure.
+
+---
+
+## 7. Frontend Design & Technical Standards
 - **Stack**: React, Vite, TypeScript, Tailwind CSS, React Router, Recharts, lucide-react, Vitest with React Testing Library, ESLint, Prettier.
 - **Aesthetic**: Modern Security Operations Center (SOC) look:
   - Left sidebar, top bar, card-based layout, generous spacing.
   - Accent color: Deep maroon `#7A1F2B`. Sidebar and text: Navy `#0F172A`.
   - Font: IBM Plex Sans with clean system fallbacks.
-  - Design tokens defined in a centralized location and reused consistently.
-- **Theming**: Light and dark mode following system preference, with a manual toggle stored in `localStorage`.
+  - Design tokens (colors, spacing, radius, shadows, type scale) defined in one place and reused.
+- **Theming**: Light and dark mode following the device setting, with a manual toggle remembered in `localStorage`.
 - **Severity Signaling**: Severity levels (Critical, High, Medium, Low) must never rely on color alone; always pair color with a clear text badge or icon.
 - **Motion & Accessibility**:
-  - Restrained transitions, respect `prefers-reduced-motion`.
+  - Smooth but restrained transitions, respect `prefers-reduced-motion`.
   - Responsive down to mobile phone widths.
   - WCAG AA contrast compliance, keyboard navigation, visible focus indicators, semantic HTML, and proper ARIA labels.
 - **State Handling**: Every view must gracefully handle loading, empty, and error states.
 - **Sample Data Indicator**: A prominent "Sample data" badge must be visible across the UI until the live FastAPI backend is connected.
 - **Pure Logic Verification**: The Kyverno admission decision logic must be isolated in a pure function with comprehensive unit test coverage.
+- **API & Services Layer**: All data access goes through a services layer matching the planned API: `GET /api/summary`, `/api/runs`, `/api/runs/{id}`, `/api/findings`, `/api/policy-decisions`, `/api/evidence`. Moving to the real backend will only require changes in that layer and the `VITE_API_BASE_URL` variable.

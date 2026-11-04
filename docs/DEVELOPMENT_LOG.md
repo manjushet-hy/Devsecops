@@ -84,6 +84,24 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - *Risks*: Ensuring mock data accurately mirrors future FastAPI and tool outputs so switching to real endpoints later requires zero UI refactoring.
   - *Follow-up*: Scaffold the React + Vite + TypeScript application and establish design tokens and mock service layer.
 
+### [DL-003] 2026-11-04T10:30:00+05:30 — Reconcile AGENTS.md with Complete Brief & Workflow Structure
+- **Type**: Change
+- **Milestone**: Milestone 0 — Setup & Governance Finalization
+- **References**: [DL-001], [DL-002]
+- **Previous behaviour**: `AGENTS.md` was drafted before the full brief was received, lacking exact wording for the Section 9 documentation protocol, Section 8 security hygiene rules, planned REST API endpoints in Section 7, exact milestones M0–M7 with review checkpoints in Section 10, and Section 11 definition of done.
+- **New behaviour**: Fully reconciled `AGENTS.md` with Sections 2 (Scope Guard), 7 (Services Layer API Contracts), 8 (Security Hygiene), 9 (Documentation Protocol), 10 (Milestones & How to Work), and 11 (Definition of Done). Retained all design tokens and SOC dashboard requirements.
+- **Why it was done**:
+  - *Engineering rationale*: Governance rules must be canonically codified in the repository root so all AI agent sessions adhere to the exact same scope guard, hygiene constraints, and documentation protocol without drift.
+  - *Alternatives considered & rejected*: Leaving instructions scattered in chat transcripts. Rejected because chat context compacts or resets across sessions, while `AGENTS.md` permanently governs workspace actions.
+- **Files created or modified**:
+  - `AGENTS.md`: Updated with complete Sections 2, 7, 8, 9, 10, 11 and technical standards.
+  - `docs/DEVELOPMENT_LOG.md`: Appended entry DL-003, updated Section 6 next steps to mirror milestones M1–M7.
+- **How to verify**:
+  - Review `AGENTS.md` to verify exact inclusion of Scope Guard, Documentation Protocol, Security Hygiene, Planned API endpoints, and Milestones M0–M7.
+  - Check `docs/DEVELOPMENT_LOG.md` to ensure append-only log sequence (DL-001, DL-002, DL-003).
+- **Risks, limits or follow-ups**:
+  - *Follow-up*: Present 5-line scope restatement and comprehensive implementation plan; wait for explicit user approval before scaffolding M1.
+
 ---
 
 ## 3. Dependency Table
@@ -117,9 +135,11 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 - **Known Issues**:
   - Frontend dashboard codebase has not been initialized yet.
-- **Next Steps**:
-  - Scaffold React + Vite + TypeScript frontend with Tailwind CSS.
-  - Set up design tokens (accent `#7A1F2B`, navy `#0F172A`, severity tokens, typography, dark/light theme).
-  - Implement typed domain models (`Run`, `Stage`, `Finding`, `PolicyDecision`, `EvidenceItem`, `MetricSummary`) and the services layer with realistic mock data.
-  - Build the 7 core dashboard views (Overview, Pipeline Runs, Findings, Stage Analysis, Fix Checklist, Runtime Policy simulator, Evidence).
-  - Add comprehensive unit tests (including pure function tests for the Kyverno admission simulator).
+- **Next Steps (Milestone Sequence)**:
+  - **M1: Design system and app shell**: Scaffolding Vite + React + TypeScript + Tailwind CSS, design tokens (`#7A1F2B`, `#0F172A`, severity badges), navigation, sidebar, top bar, theme toggle, and "Sample data" indicator. *[Pause for User Review]*
+  - **M2: Overview page**: Summary cards (before/after), interactive before-vs-after comparison chart with Both/Before/After toggle, latest pipeline run with stage status, and "Lessons from the results" table.
+  - **M3: Pipeline runs page**: Runs table (#42 passed down to #38 baseline), expandable stage details, failure gate explanations with remediation advice.
+  - **M4: Findings and Fix checklist pages**: Filterable findings view (tool, severity, search, sorting) + interactive checklist grouped by priority (fix now, fix soon, backlog) with progress bar and browser persistence.
+  - **M5: Stage analysis page**: Tool tabs (Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, ZAP) with gate rules, summary tiles, comparison charts, scan trends, and common mistakes/fixes.
+  - **M6: Runtime policy simulator page**: Kyverno admission log + interactive simulator (signature, registry, user) evaluating ADMITTED/REJECTED via pure function with unit tests.
+  - **M7: Evidence, polish, accessibility pass, and README**: Evidence audit table, WCAG AA verification, keyboard navigation, full test suite, and comprehensive Windows setup README. *[Pause for User Review]*
