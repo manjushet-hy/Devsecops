@@ -9,22 +9,32 @@
 ## 1. Project Context and Scope
 
 ### 1.1 Project Mission
-Modern software engineering demands rapid release cycles while upholding strict security and compliance standards ("shifting left"). The goal of this final-year project is to design, implement, and demonstrate an end-to-end **DevSecOps Pipeline with Policy-as-Code (PaC)**.
+"DevSecOps Pipeline with Policy-as-Code" is a final-year engineering project on AWS. It takes an application from commit to production with an automated security check at every stage, and a failure at any gate stops the pipeline immediately ("fail-secure").
 
-Instead of treating security as a gatekeeper at the end of the development lifecycle, security controls are automated throughout the Continuous Integration and Continuous Deployment (CI/CD) lifecycle. Policy-as-Code decouples compliance rules from business logic, allowing security teams and developers to define machine-readable policies (e.g., using Open Policy Agent / Rego) that automatically govern container configurations, infrastructure definitions, and deployment artifacts.
+The pipeline architecture and tooling are defined as follows:
+- **GitHub Actions**: Orchestrates the entire CI/CD pipeline lifecycle across all security gates.
+- **Gitleaks**: Scans commits and repository history to detect hardcoded secrets, tokens, and credentials.
+- **SonarCloud**: Conducts static code analysis (SAST) to detect code smells, bugs, and security hotspots.
+- **Checkov**: Scans Infrastructure as Code (Terraform, Dockerfiles, and Kubernetes manifests) for security misconfigurations.
+- **Trivy**: Scans container images for CVEs; the build fails on critical vulnerabilities.
+- **Cosign**: Cryptographically signs validated container images pushed to Amazon ECR.
+- **Kyverno**: Kubernetes admission controller (NOT Open Policy Agent) deployed on the cluster to reject unsigned images, root containers, and unapproved registries at admission time.
+- **OWASP ZAP**: Conducts Dynamic Application Security Testing (DAST) on the running application in staging.
+- **AWS Secrets Manager**: Securely stores application and infrastructure credentials.
+- **Terraform**: Codifies and provisions all cloud infrastructure on AWS.
 
-### 1.2 Core Scope & Viva Defense Pillars
-1. **Application Layer**: A clean, modular sample microservice (typed, clear architecture) serving as the test subject for security analysis.
-2. **Automated Security Scanning ("Shift Left")**:
-   - **SAST (Static Application Security Testing)**: Identifies coding flaws, insecure function usage, and injection vectors before code runs.
-   - **SCA (Software Composition Analysis)**: Scans third-party dependencies for known Common Vulnerabilities and Exposures (CVEs) and license compliance.
-   - **Secret Detection**: Scans git commits and code for leaked keys, tokens, or credentials.
-   - **Container & IaC Security**: Scans Dockerfiles and container images for misconfigurations and vulnerable base layers.
-3. **Policy-as-Code (PaC) Enforcement**:
-   - Codified guardrails written in declarative policies (e.g., OPA Rego).
-   - Strict admission control: Builds or deployments fail automatically if policies (e.g., forbidding root container execution, enforcing resource limits, or rejecting packages with critical CVEs) are breached.
-4. **Auditability & Reporting**:
-   - Transparent, structured reporting of all findings, enabling compliance auditing and straightforward viva demonstrations.
+The final result is a before-and-after comparison on a deliberately vulnerable application, measuring:
+1. Vulnerabilities (CVE count and severity)
+2. Leaked secrets
+3. Misconfigurations (IaC & Kubernetes)
+4. OWASP ZAP alerts
+5. Unsigned images admitted
+6. Added pipeline run time (derived from stage durations)
+
+### 1.2 Current Scope & Scope Guard
+- **In Scope (Current Focus)**: Build ONLY the front-end security dashboard displaying the DevSecOps pipeline results. The backend (FastAPI) will be integrated later, so the dashboard utilizes typed static sample data behind an abstracted services layer.
+- **Explicitly Out of Scope**: Do NOT build a Node.js or any backend API, SAST or SCA scanning tools, OPA/Rego policies, Dockerfiles, Kubernetes manifests, pre-commit hooks, or a custom pipeline runner. The intentionally vulnerable demo application is also built separately later.
+- **Tool Integrity Rule**: Tools named in this specification (GitHub Actions, Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, OWASP ZAP, AWS Secrets Manager, Terraform) must never be replaced with alternatives without explicit prior approval.
 
 ---
 
@@ -54,13 +64,33 @@ Instead of treating security as a gatekeeper at the end of the development lifec
   - *Limits*: Git ignore rules prevent accidental staging, but pre-commit secret scanners (e.g., Gitleaks) are needed to detect hardcoded secrets inside tracked files.
   - *Follow-up*: Milestone 1 will establish the project runtime, core application architecture, and linting/testing foundation.
 
+### [DL-002] 2026-11-04T10:25:00+05:30 — Scope Correction & Agent Rules Definition
+- **Type**: Change
+- **Milestone**: Milestone 0 Correction & Frontend Dashboard Architecture Definition
+- **References**: [DL-001]
+- **Previous behaviour**: Entry DL-001 and earlier roadmap incorrectly framed the scope as building a generic Node.js microservice, standalone SAST/SCA tooling, OPA/Rego policies, and a custom pipeline runner.
+- **New behaviour**: Corrected the project context and scope to the true AWS DevSecOps Pipeline specification (GitHub Actions, Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, OWASP ZAP, AWS Secrets Manager, Terraform). The active implementation scope is strictly restricted to building the front-end security operations dashboard (React + Vite + TypeScript + Tailwind CSS) using typed static sample data behind a services layer. Created `AGENTS.md` to persist project rules and scope guards across all tasks.
+- **Reason for the change**: Align strictly with the senior engineering brief and prevent out-of-scope backend or pipeline development.
+- **Files created or modified**:
+  - `.gitignore`: Added `.env.*` with exception `!.env.example`, `.vite/`, `*.tsbuildinfo`, `.eslintcache`.
+  - `.env.example`: Replaced Node variables with Vite configuration (`VITE_API_BASE_URL`, `VITE_USE_MOCK_DATA`) and added security notice.
+  - `docs/DEVELOPMENT_LOG.md`: Rewrote Section 1 and Section 6, appended DL-002, updated File Index.
+  - `AGENTS.md`: Established persistent agent instructions, scope guard, and viva code standards.
+- **How to verify**:
+  - Inspect `docs/DEVELOPMENT_LOG.md` to confirm DL-001 is preserved and DL-002 documents the change.
+  - Run `git check-ignore -v .env.local` to verify `.env.*` ignore rule works while `.env.example` is tracked.
+  - Verify `AGENTS.md` exists and contains the complete scope guard and coding rules.
+- **Risks, limits or follow-ups**:
+  - *Risks*: Ensuring mock data accurately mirrors future FastAPI and tool outputs so switching to real endpoints later requires zero UI refactoring.
+  - *Follow-up*: Scaffold the React + Vite + TypeScript application and establish design tokens and mock service layer.
+
 ---
 
 ## 3. Dependency Table
 
 | Package | Purpose | Why Chosen Over Alternatives | Installed Version |
 | :--- | :--- | :--- | :--- |
-| *(None yet installed)* | Baseline repository setup | Standard Git & Markdown tools utilized initially; runtime dependencies to follow in Milestone 1 | N/A |
+| *(None yet installed)* | Baseline repository setup | Standard Git & Markdown tools utilized initially; frontend dependencies to follow in scaffolding | N/A |
 
 ---
 
@@ -68,8 +98,9 @@ Instead of treating security as a gatekeeper at the end of the development lifec
 
 | File Path | Purpose |
 | :--- | :--- |
-| `.gitignore` | Prevents secrets, `.env` files, dependencies, and build outputs from being tracked by git. |
-| `.env.example` | Template demonstrating expected environment variables without revealing secrets. |
+| `.gitignore` | Prevents secrets, `.env` files, Vite cache, build outputs, and dependencies from being tracked by git. |
+| `.env.example` | Template demonstrating expected Vite environment variables without exposing secrets. |
+| `AGENTS.md` | Persistent rules, scope guard, and code standards for AI agents working on this repository. |
 | `docs/DEVELOPMENT_LOG.md` | Single source of truth: append-only development log, viva rationale, dependencies, and file index. |
 
 ---
@@ -85,12 +116,10 @@ Instead of treating security as a gatekeeper at the end of the development lifec
 ## 6. Known Issues and Next Steps
 
 - **Known Issues**:
-  - No application code or CI/CD runner is configured yet.
+  - Frontend dashboard codebase has not been initialized yet.
 - **Next Steps**:
-  - Propose and agree on project roadmap / milestone breakdown with the student:
-    - **Milestone 1**: Sample Application & Base Testing Framework (modular REST microservice with typed models, tests, linting).
-    - **Milestone 2**: Secret Scanning & Pre-Commit Security Guardrails (prevent secret commits, scan git history).
-    - **Milestone 3**: SAST & SCA Integration (static code vulnerability scanning & third-party dependency vulnerability analysis).
-    - **Milestone 4**: Containerization & Docker Security Scanning (non-root Dockerfile, minimal base image, image vulnerability scan).
-    - **Milestone 5**: Policy-as-Code Engine (Open Policy Agent / Rego policies enforcing security rules as gatekeepers).
-    - **Milestone 6**: End-to-End Automated DevSecOps Pipeline Runner (cross-platform pipeline orchestrator executing all stages, reporting findings, and enforcing compliance).
+  - Scaffold React + Vite + TypeScript frontend with Tailwind CSS.
+  - Set up design tokens (accent `#7A1F2B`, navy `#0F172A`, severity tokens, typography, dark/light theme).
+  - Implement typed domain models (`Run`, `Stage`, `Finding`, `PolicyDecision`, `EvidenceItem`, `MetricSummary`) and the services layer with realistic mock data.
+  - Build the 7 core dashboard views (Overview, Pipeline Runs, Findings, Stage Analysis, Fix Checklist, Runtime Policy simulator, Evidence).
+  - Add comprehensive unit tests (including pure function tests for the Kyverno admission simulator).
