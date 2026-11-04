@@ -29,3 +29,4 @@ export const SkeletonLoader: React.FC<SkeletonProps> = ({ className = 'h-4 w-ful
     </div>
   );
 };
+

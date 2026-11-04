@@ -94,11 +94,13 @@ Write for a student reader: explain what each part does and why it exists. Add s
 
 ## 7. Frontend Design & Technical Standards
 - **Stack**: React, Vite, TypeScript, Tailwind CSS, React Router, Recharts, lucide-react, Vitest with React Testing Library, ESLint, Prettier.
-- **Aesthetic**: Modern Security Operations Center (SOC) look:
-  - Left sidebar, top bar, card-based layout, generous spacing.
-  - Accent color: Deep maroon `#7A1F2B`. Sidebar and text: Navy `#0F172A`.
-  - Font: IBM Plex Sans with clean system fallbacks.
-  - Design tokens (colors, spacing, radius, shadows, type scale) defined in one place and reused.
+- **Aesthetic**: Premium SaaS security operations dashboard (Linear/Vercel/Stripe standard):
+  - Collapsible light sidebar (white with subtle border, collapsible to icon rail), top bar with Command Palette (Ctrl+K), card-based layout, generous spacing.
+  - Brand color: SaaS Blue (`#2563EB`, `#1D4ED8`, `#EFF6FF`). Light surfaces: page `#F8FAFC`, card `#FFFFFF`, border `#E2E8F0`, text `#0F172A`, muted `#475569`.
+  - Dark surfaces: Deep blue-slate page `#0B1220`, card `#111A2E`, border `#1E2A44`, text `#E5EDF9`, muted `#A7B4CC`.
+  - Font: Inter (variable) for UI and JetBrains Mono (variable) for commit hashes, file paths, code, and tabular metrics.
+  - Design tokens defined in one place in `src/index.css` via `@theme` and reused.
+  - KPI card pattern: label, definition tooltip, large tabular figure, change chip, mini sparkline/bar, tool provenance, and outcome chip for resolved/zero metrics. Severity badges are strictly for findings.
 - **Theming**: Light and dark mode following the device setting, with a manual toggle remembered in `localStorage`.
 - **Severity Signaling**: Severity levels (Critical, High, Medium, Low) must never rely on color alone; always pair color with a clear text badge or icon.
 - **Motion & Accessibility**:

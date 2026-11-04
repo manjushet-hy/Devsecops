@@ -1,54 +1,162 @@
 @import "tailwindcss";
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/ibm-plex-sans/600.css";
-@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
 @theme {
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Accent & Core Brand */
-  --color-brand-maroon: #7A1F2B;
-  --color-brand-maroon-hover: #631722;
-  --color-brand-maroon-light: #FDF2F4;
-  --color-brand-navy: #0F172A;
-  --color-brand-navy-light: #1E293B;
+  /* Brand Blue SaaS Tokens */
+  --color-brand-50: #EFF6FF;
+  --color-brand-100: #DBEAFE;
+  --color-brand-200: #BFDBFE;
+  --color-brand-300: #93C5FD;
+  --color-brand-400: #60A5FA;
+  --color-brand-500: #3B82F6;
+  --color-brand-600: #2563EB;
+  --color-brand-700: #1D4ED8;
+  --color-brand-800: #1E40AF;
+  --color-brand-900: #1E3A8A;
 
-  /* Severity Tokens */
+  /* Surface & Typography Tokens (Light) */
+  --color-surface-page: #F8FAFC;
+  --color-surface-card: #FFFFFF;
+  --color-surface-border: #E2E8F0;
+  --color-surface-border-subtle: #F1F5F9;
+  --color-surface-text: #0F172A;
+  --color-surface-muted: #475569;
+
+  /* Surface & Typography Tokens (Dark) */
+  --color-dark-page: #0B1220;
+  --color-dark-card: #111A2E;
+  --color-dark-border: #1E2A44;
+  --color-dark-border-subtle: #162035;
+  --color-dark-text: #E5EDF9;
+  --color-dark-muted: #A7B4CC;
+
+  /* Semantic Severity Tokens (Critical red, High orange, Medium dark amber, Low slate, Info violet) */
   --color-severity-critical: #991B1B;
   --color-severity-critical-bg: #FEF2F2;
-  --color-severity-critical-border: #F87171;
-  --color-severity-high: #C2410C;
-  --color-severity-high-bg: #FFF7ED;
-  --color-severity-high-border: #FB923C;
-  --color-severity-medium: #D97706;
-  --color-severity-medium-bg: #FFFBEB;
-  --color-severity-medium-border: #FBBF24;
-  --color-severity-low: #2563EB;
-  --color-severity-low-bg: #EFF6FF;
-  --color-severity-low-border: #60A5FA;
-  --color-severity-info: #0284C7;
-  --color-severity-info-bg: #F0F9FF;
-  --color-severity-info-border: #38BDF8;
+  --color-severity-critical-border: #FCA5A5;
 
-  /* Gate and Pipeline Status Tokens */
-  --color-status-passed: #16A34A;
-  --color-status-passed-bg: #F0FDF4;
-  --color-status-failed: #DC2626;
-  --color-status-failed-bg: #FEF2F2;
-  --color-status-running: #2563EB;
-  --color-status-running-bg: #EFF6FF;
-  --color-status-blocked: #64748B;
-  --color-status-blocked-bg: #F1F5F9;
+  --color-severity-high: #9A3412;
+  --color-severity-high-bg: #FFF7ED;
+  --color-severity-high-border: #FDBA74;
+
+  --color-severity-medium: #854D0E;
+  --color-severity-medium-bg: #FEFCE8;
+  --color-severity-medium-border: #FDE047;
+
+  --color-severity-low: #334155;
+  --color-severity-low-bg: #F1F5F9;
+  --color-severity-low-border: #CBD5E1;
+
+  --color-severity-info: #5B21B6;
+  --color-severity-info-bg: #F5F3FF;
+  --color-severity-info-border: #DDD6FE;
+
+  /* Outcome Chips (Resolved / Gate Passed) */
+  --color-outcome-resolved: #166534;
+  --color-outcome-resolved-bg: #F0FDF4;
+  --color-outcome-resolved-border: #86EFAC;
 }
 
-/* Accessibility: Focus rings */
+/* Base Body Styles */
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-surface-page);
+  color: var(--color-surface-text);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.dark body {
+  background-color: var(--color-dark-page);
+  color: var(--color-dark-text);
+}
+
+/* Tabular Numbers Utility for All Financial, Pipeline, and Security Metrics */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Accessibility: Premium Blue Focus Indicators */
 :focus-visible {
-  outline: 2px solid #7A1F2B;
+  outline: 2px solid #2563EB;
   outline-offset: 2px;
 }
 
-/* Accessibility: Respect user motion preferences */
+.dark :focus-visible {
+  outline: 2px solid #60A5FA;
+  outline-offset: 2px;
+}
+
+/* Layered Card Shadows & Subtle Elevation */
+.shadow-soft {
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+}
+
+.shadow-card-hover {
+  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+}
+
+/* Smooth CSS-first Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Shimmer Loading Skeleton */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.shimmer-wrapper {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-wrapper::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0,
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shimmer 1.5s infinite;
+  content: "";
+}
+
+.dark .shimmer-wrapper::after {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+/* Accessibility: Respect Reduced Motion Preferences */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

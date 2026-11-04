@@ -15,3 +15,4 @@ describe('SampleDataBadge', () => {
     expect(screen.getByText('Sample data')).toBeInTheDocument();
   });
 });
+

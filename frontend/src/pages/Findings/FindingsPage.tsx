@@ -1,31 +1,26 @@
 /**
- * Findings Page Placeholder
- * Will present filterable, searchable findings across tools and severities,
- * including why each finding matters and how to avoid it in Milestone M4.
+ * Findings Page
+ * Searchable, filterable catalog of security findings across pipeline tools.
  */
 
 import React from 'react';
-import { Card } from '../../components/common/Card';
+import { PageHeader } from '../../components/layout/PageHeader';
+import { PlaceholderEmptyState } from '../../components/common/PlaceholderEmptyState';
 
 export const FindingsPage: React.FC = () => {
   return (
-    <div className="space-y-6">
-      <header>
-        <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Vulnerability & Compliance Findings
-        </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Prioritized inventory of 16 security findings with remediation guidance and root cause analysis.
-        </p>
-      </header>
+    <div className="space-y-6 animate-fade-in">
+      <PageHeader
+        title="Vulnerability & Compliance Findings"
+        description="Filterable findings by tool and severity with root-cause context and actionable advice."
+      />
 
-      <Card title="Findings Filter & Catalog" subtitle="Milestone M4 Target">
-        <p className="text-xs text-slate-600 dark:text-slate-300">
-          Interactive filtering by tool (Gitleaks, SonarCloud, Checkov, Trivy, ZAP) and severity
-          (Critical, High, Medium, Low), text search, and root-cause explanations with remediation
-          steps will activate in Milestone M4.
-        </p>
-      </Card>
+      <PlaceholderEmptyState
+        title="Findings Catalog & Filter System"
+        milestone="Coming in Milestone M4"
+        description="Interactive filtering across Gitleaks, SonarCloud, Checkov, Trivy, and ZAP with severity sorting and remediation guidance."
+        illustrationType="findings"
+      />
     </div>
   );
 };

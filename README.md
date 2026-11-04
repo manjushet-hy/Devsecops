@@ -41,7 +41,7 @@ DevSecops/
 │   └── src/
 │       ├── main.tsx           # React entry point
 │       ├── App.tsx            # Root routing and ThemeProvider
-│       ├── index.css          # Tailwind CSS v4 base, @theme tokens, IBM Plex Sans
+│       ├── index.css          # Tailwind CSS v4 base, @theme tokens, Inter & JetBrains Mono fonts
 │       ├── context/           # React contexts (ThemeContext for dark/light mode)
 │       ├── components/        # Reusable design system primitives and SOC layout
 │       │   ├── common/        # Card, Button, SeverityBadge, StatusBadge, Skeleton, States
@@ -108,3 +108,4 @@ npm run build
 - **No Secrets in Frontend**: Every variable starting with `VITE_` is public in browser bundles. Real secrets are managed via AWS Secrets Manager.
 - **Accessibility**: WCAG AA compliant contrast, keyboard navigation focus rings (`:focus-visible`), and semantic signaling (severity is never signaled by color alone).
 - **Pure Logic Isolation**: Kyverno policy admission evaluation is isolated in a pure function with comprehensive unit test coverage.
+

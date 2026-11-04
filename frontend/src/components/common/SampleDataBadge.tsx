@@ -24,3 +24,4 @@ export const SampleDataBadge: React.FC<SampleDataBadgeProps> = ({ className = ''
     </div>
   );
 };
+

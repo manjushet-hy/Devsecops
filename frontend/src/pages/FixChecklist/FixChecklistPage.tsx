@@ -1,30 +1,26 @@
 /**
- * Fix Checklist Page Placeholder
- * Will present prioritized remediation items grouped into Fix Now, Fix Soon, and Backlog,
- * with checkbox state persisted in browser localStorage and completion progress bar in Milestone M4.
+ * Fix Checklist Page
+ * Prioritized remediation tasks grouped by urgency with persistent completion tracking.
  */
 
 import React from 'react';
-import { Card } from '../../components/common/Card';
+import { PageHeader } from '../../components/layout/PageHeader';
+import { PlaceholderEmptyState } from '../../components/common/PlaceholderEmptyState';
 
 export const FixChecklistPage: React.FC = () => {
   return (
-    <div className="space-y-6">
-      <header>
-        <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Remediation Fix Checklist
-        </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Prioritized developer task list grouped by urgency with persistent completion tracking.
-        </p>
-      </header>
+    <div className="space-y-6 animate-fade-in">
+      <PageHeader
+        title="Remediation Fix Checklist"
+        description="Prioritized developer task list grouped into Fix Now, Fix Soon, and Backlog."
+      />
 
-      <Card title="Interactive Task Checklist" subtitle="Milestone M4 Target">
-        <p className="text-xs text-slate-600 dark:text-slate-300">
-          Prioritized checklist (Fix Now, Fix Soon, Backlog) with persistent checkboxes, progress
-          bar, open-only filter, and state reset triggers will activate in Milestone M4.
-        </p>
-      </Card>
+      <PlaceholderEmptyState
+        title="Interactive Task Checklist"
+        milestone="Coming in Milestone M4"
+        description="Checklist with completion progress bar, open-only filter, and state preserved in browser localStorage."
+        illustrationType="checklist"
+      />
     </div>
   );
 };

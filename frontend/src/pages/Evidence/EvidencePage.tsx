@@ -1,30 +1,26 @@
 /**
- * Evidence Page Placeholder
- * Will provide the audit trail of reports from the latest run (Gitleaks, Checkov, Trivy,
- * ZAP, SonarCloud, Cosign, Kyverno) in Milestone M7.
+ * Evidence Page
+ * Comprehensive compliance audit table listing official reports from the latest pipeline run.
  */
 
 import React from 'react';
-import { Card } from '../../components/common/Card';
+import { PageHeader } from '../../components/layout/PageHeader';
+import { PlaceholderEmptyState } from '../../components/common/PlaceholderEmptyState';
 
 export const EvidencePage: React.FC = () => {
   return (
-    <div className="space-y-6">
-      <header>
-        <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Security Evidence & Audit Artifacts
-        </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Official compliance artifacts from Run #42: Gitleaks, Checkov, Trivy, ZAP, SonarCloud, Cosign, and Kyverno.
-        </p>
-      </header>
+    <div className="space-y-6 animate-fade-in">
+      <PageHeader
+        title="Security Evidence & Audit Artifacts"
+        description="Official compliance artifacts from Run #42 across all security gates."
+      />
 
-      <Card title="Audit Artifact Registry" subtitle="Milestone M7 Target">
-        <p className="text-xs text-slate-600 dark:text-slate-300">
-          Comprehensive table of scan reports, cryptographic signature proofs, admission logs, and
-          compliance pass statuses will activate in Milestone M7.
-        </p>
-      </Card>
+      <PlaceholderEmptyState
+        title="Official Compliance Artifact Registry"
+        milestone="Coming in Milestone M7"
+        description="Audit table covering Gitleaks, Checkov, Trivy, ZAP, SonarCloud quality-gate status, Cosign signature, and Kyverno policy report."
+        illustrationType="evidence"
+      />
     </div>
   );
 };

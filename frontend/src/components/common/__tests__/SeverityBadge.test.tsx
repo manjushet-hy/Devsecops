@@ -30,3 +30,4 @@ describe('SeverityBadge', () => {
     expect(screen.getByText('Low')).toBeInTheDocument();
   });
 });
+

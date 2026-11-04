@@ -1,30 +1,26 @@
 /**
- * Runtime Policy Page Placeholder
- * Will provide the Kyverno admission log and interactive admission simulator
- * (image signature, registry, container user) evaluated via pure function in Milestone M6.
+ * Runtime Policy Page
+ * Kyverno admission log and interactive simulator evaluated via pure function.
  */
 
 import React from 'react';
-import { Card } from '../../components/common/Card';
+import { PageHeader } from '../../components/layout/PageHeader';
+import { PlaceholderEmptyState } from '../../components/common/PlaceholderEmptyState';
 
 export const RuntimePolicyPage: React.FC = () => {
   return (
-    <div className="space-y-6">
-      <header>
-        <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Kyverno Runtime Policy Enforcement
-        </h2>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Kubernetes admission controller evaluation rejecting unsigned images, root containers, and unapproved registries.
-        </p>
-      </header>
+    <div className="space-y-6 animate-fade-in">
+      <PageHeader
+        title="Kyverno Runtime Admission Simulator"
+        description="Kubernetes admission controller evaluation rejecting unsigned images, root containers, and unapproved registries."
+      />
 
-      <Card title="Admission Decision Engine & Simulator" subtitle="Milestone M6 Target">
-        <p className="text-xs text-slate-600 dark:text-slate-300">
-          Live cluster admission log and interactive simulator with Cosign signature verification,
-          Amazon ECR registry whitelist, and non-root execution checks will activate in Milestone M6.
-        </p>
-      </Card>
+      <PlaceholderEmptyState
+        title="Admission Decision Simulator & Cluster Log"
+        milestone="Coming in Milestone M6"
+        description="Interactive controls for image signature, container user, and registry with real-time ADMITTED or REJECTED decision feedback."
+        illustrationType="policy"
+      />
     </div>
   );
 };

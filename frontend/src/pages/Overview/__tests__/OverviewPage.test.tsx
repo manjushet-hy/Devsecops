@@ -16,3 +16,4 @@ describe('OverviewPage', () => {
     expect(screen.getByText('Latest Run Status')).toBeInTheDocument();
   });
 });
+

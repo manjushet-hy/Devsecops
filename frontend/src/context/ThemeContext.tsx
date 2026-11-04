@@ -1,10 +1,11 @@
 /**
  * Theme Context & Provider
  * Manages dark and light mode for the DevSecOps dashboard.
- * Detects device preference via matchMedia and persists manual overrides to localStorage.
+ * Detects device preference via matchMedia and persists manual overrides using safeStorage.
  */
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { safeStorage } from '../utils/storage';
 
 type Theme = 'light' | 'dark';
 
@@ -19,14 +20,18 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const THEME_STORAGE_KEY = 'devsecops_theme_preference';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Initialize theme from localStorage if available, otherwise fall back to system preference
+  // Initialize theme from safeStorage if available, otherwise fall back to system preference
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window === 'undefined') return 'light';
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    const saved = safeStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') {
       return saved;
     }
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    try {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
   });
 
   // Keep the root <html> class synchronized with state so Tailwind dark styles apply
@@ -37,21 +42,25 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } else {
       root.classList.remove('dark');
     }
-    localStorage.setItem(THEME_STORAGE_KEY, theme);
+    safeStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
   // Listen for system theme changes when user has not manually set an override
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = (e: MediaQueryListEvent) => {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      if (!saved) {
-        setThemeState(e.matches ? 'dark' : 'light');
-      }
-    };
+    try {
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const handleChange = (e: MediaQueryListEvent) => {
+        const saved = safeStorage.getItem(THEME_STORAGE_KEY);
+        if (!saved) {
+          setThemeState(e.matches ? 'dark' : 'light');
+        }
+      };
 
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    } catch {
+      // Fallback gracefully if matchMedia is unsupported in environment
+    }
   }, []);
 
   const toggleTheme = () => {

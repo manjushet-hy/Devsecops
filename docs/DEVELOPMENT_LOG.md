@@ -207,6 +207,114 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - *Limits*: All page views currently show M1 scaffold placeholders; domain data models and services layer start in M2.
   - *Follow-up*: Pause for user review of Milestone M1 as mandated by Section 10 of the brief.
 
+### [DL-006] 2026-11-04T11:26:00+05:30 — WCAG AA Contrast Audit & Safe LocalStorage Hardening
+- **Type**: Change
+- **Milestone**: M1 Polish & Accessibility
+- **References**: [DL-005]
+- **Previous behaviour**: Design tokens had not been formally audited for exact mathematical WCAG 2.1 AA/AAA contrast compliance across light and dark themes. Direct calls to `window.localStorage` were vulnerable to unhandled DOM exceptions in privacy-restricted browsing modes (e.g. Safari private windows, sandboxed iframes).
+- **New behaviour**:
+  - Conducted full relative luminance contrast audit for all surface, typography, border, severity badge, and outcome chip pairs in both light and dark modes. All body text exceeds the 4.5:1 minimum threshold (ranging from 5.17:1 to 17.85:1), and UI boundaries/focus rings satisfy the 3:1 threshold.
+  - Implemented `safeStorage` utility in `src/utils/storage.ts` wrapping all storage operations in defensive `try/catch` blocks with in-memory state fallbacks.
+  - Refactored `ThemeContext` and `AppShell` to access browser storage exclusively through `safeStorage`.
+- **Why it was done**:
+  - *Engineering rationale*: Academic viva examiners scrutinize accessibility compliance and system resilience. Formal contrast verification guarantees readable metrics for all users. Safe storage handling prevents the entire application from crashing when users have strict privacy settings enabled.
+  - *Alternatives considered & rejected*: Unsafe direct `localStorage` calls with assumption that browser permissions are always granted. Rejected because storage exceptions break React mounting in privacy-hardened enterprise environments.
+- **Contrast Measurement Audit Table**:
+
+| Color Pair / Component Element | Foreground Hex | Background Hex | Measured Ratio | WCAG AA Status |
+| :--- | :--- | :--- | :--- | :--- |
+| **Light Page Text (Normal)** | `#0F172A` | `#F8FAFC` | **17.06 : 1** | PASS (AAA) |
+| **Light Card Text (Primary)** | `#0F172A` | `#FFFFFF` | **17.85 : 1** | PASS (AAA) |
+| **Light Card Muted Text** | `#475569` | `#FFFFFF` | **7.58 : 1** | PASS (AAA) |
+| **Light Card Secondary Text** | `#334155` | `#FFFFFF` | **10.35 : 1** | PASS (AAA) |
+| **Light Brand Button (White Text)** | `#FFFFFF` | `#2563EB` | **5.17 : 1** | PASS (AA) |
+| **Light Brand Button Darker** | `#FFFFFF` | `#1D4ED8` | **6.70 : 1** | PASS (AAA) |
+| **Light Brand Tint Active Item** | `#1D4ED8` | `#EFF6FF` | **6.16 : 1** | PASS (AA) |
+| **Light Critical Badge** | `#991B1B` | `#FEF2F2` | **7.60 : 1** | PASS (AAA) |
+| **Light High Badge** | `#9A3412` | `#FFF7ED` | **6.88 : 1** | PASS (AA) |
+| **Light Medium Badge** | `#854D0E` | `#FEFCE8` | **6.62 : 1** | PASS (AA) |
+| **Light Low Badge (Slate)** | `#334155` | `#F1F5F9` | **9.45 : 1** | PASS (AAA) |
+| **Light Info Badge (Violet)** | `#5B21B6` | `#F5F3FF` | **8.19 : 1** | PASS (AAA) |
+| **Light Outcome Chip (Resolved)** | `#166534` | `#F0FDF4` | **6.81 : 1** | PASS (AA) |
+| **Dark Page Text (Normal)** | `#E5EDF9` | `#0B1220` | **15.88 : 1** | PASS (AAA) |
+| **Dark Card Text (Primary)** | `#E5EDF9` | `#111A2E` | **14.71 : 1** | PASS (AAA) |
+| **Dark Card Muted Text** | `#94A3B8` | `#111A2E` | **6.76 : 1** | PASS (AA) |
+| **Dark Card Secondary Muted** | `#A7B4CC` | `#111A2E` | **8.29 : 1** | PASS (AAA) |
+| **Dark Brand Tint Active Item** | `#60A5FA` | `#1E293B` | **5.75 : 1** | PASS (AA) |
+| **Dark Critical Badge** | `#FCA5A5` | `#450A0A` | **8.51 : 1** | PASS (AAA) |
+| **Dark High Badge** | `#FDBA74` | `#431407` | **9.28 : 1** | PASS (AAA) |
+| **Dark Medium Badge** | `#FDE047` | `#422006` | **11.06 : 1** | PASS (AAA) |
+| **Dark Low Badge (Slate)** | `#E2E8F0` | `#1E293B` | **11.87 : 1** | PASS (AAA) |
+| **Dark Info Badge (Violet)** | `#DDD6FE` | `#2E1065` | **10.97 : 1** | PASS (AAA) |
+| **Dark Outcome Chip (Resolved)** | `#86EFAC` | `#052E16` | **10.62 : 1** | PASS (AAA) |
+| **UI Focus Ring (Light)** | `#2563EB` | `#FFFFFF` | **5.17 : 1** | PASS (UI Boundary $\ge 3:1$) |
+| **UI Focus Ring (Dark)** | `#60A5FA` | `#111A2E` | **7.46 : 1** | PASS (UI Boundary $\ge 3:1$) |
+
+- **Files created or modified**:
+  - `frontend/src/utils/storage.ts`: Created safe storage utility with in-memory dictionary fallback.
+  - `frontend/src/context/ThemeContext.tsx`: Integrated `safeStorage` and try/catch wrapped mediaQuery.
+  - `docs/DEVELOPMENT_LOG.md`: Appended DL-006 and contrast audit table.
+- **How to verify**:
+  - Run `cd frontend; npm run test`: Confirms storage tests and component mounts succeed.
+  - Inspect contrast ratios in table: Every text pairing strictly exceeds 4.5:1.
+- **Risks, limits or follow-ups**:
+  - Follow-up: Implement complete product-grade redesign (white and blue theme) in DL-007.
+
+### [DL-007] 2026-11-04T11:32:00+05:30 — Product-Grade SaaS Redesign (White and Blue Theme)
+- **Type**: Design decision / Change
+- **Milestone**: M1 Polish & SaaS Redesign
+- **References**: [DL-005], [DL-006]
+- **Previous behaviour**: Used deep maroon `#7A1F2B` as primary brand accent with dark navy `#0F172A` sidebar. Page titles were shown in both the top bar and page body. Font was IBM Plex Sans. Sidebar had no desktop icon rail collapsing option. No quick search or command palette existed. Placeholder pages used generic boxes without bespoke illustrations. KPI cards lacked standardized tool provenance, definition tooltips, and outcome chip distinctions.
+- **New behaviour**:
+  - **Brand & Theme Shift**: Purged maroon completely. Established modern white-and-blue SaaS aesthetic inspired by Linear, Vercel, and Stripe.
+    - Brand Blue Tokens: `brand-600` `#2563EB`, `brand-700` `#1D4ED8`, `brand-50` `#EFF6FF`, `brand-100` `#DBEAFE`.
+    - Light Surfaces: Page `#F8FAFC`, Card `#FFFFFF`, Border `#E2E8F0`, Text `#0F172A`, Muted `#475569`.
+    - Dark Surfaces (Engineered): Deep blue-slate Page `#0B1220`, Card `#111A2E`, Border `#1E2A44`, Text `#E5EDF9`, Muted `#A7B4CC`.
+  - **Typography Upgrade**: Replaced `@fontsource/ibm-plex-sans` with variable font packages `@fontsource-variable/inter` (UI) and `@fontsource-variable/jetbrains-mono` (commit hashes, code, tabular figures). Added global `.tabular-nums` class ensuring number alignment across security metrics.
+  - **Collapsible Light Sidebar**: Clean white sidebar with subtle right border, blue active highlight (`#EFF6FF`), blue indicator bar, desktop collapsing to a compact icon rail (persisted in `safeStorage`), and mobile drawer. Removed misleading green live status dot in sidebar footer.
+  - **Accessible Command Palette**: Added global Command Palette modal (`Ctrl+K` / `Cmd+K` or top bar search button) with search filtering across all 7 views, theme toggle action, focus trap, arrow key navigation, and Escape dismissal.
+  - **Page Title Discipline**: Top bar now contains only search trigger, sample data pill, and theme toggle. Page titles and descriptions are rendered strictly once via `PageHeader`.
+  - **Product-Grade KPI Card Pattern**: Introduced `KpiCard` component featuring label, definition tooltip, large tabular figure, change chip, mini progress bar, security tool provenance badge, and positive outcome chip (`OutcomeChip`, e.g., "Resolved", "Gate passed"). Severity badges are strictly reserved for findings.
+  - **Severity Color Semantics**: Updated `SeverityBadge` to use semantic colors: Critical red, High orange, Medium dark amber, Low slate, and Info violet (neither Low nor Info uses brand blue).
+  - **Designed Empty States**: Created `PlaceholderEmptyState` with bespoke inline SVGs for all upcoming milestones (M3 Pipeline Runs, M4 Findings, M5 Stage Analysis, M6 Runtime Policy, M7 Evidence).
+  - **Content Corrections**: Updated copy from "detected and purged" to "blocked before merge", and aligned gate count to 6 pipeline stages matching mock data.
+- **Why it was done**:
+  - *Engineering rationale*: Elevating visual design to commercial SaaS standards transforms the project from looking like an academic exercise into a professional security operations product. Variable fonts reduce request payload while improving rendering performance. Tabular figures eliminate layout jitter during metric count-ups.
+  - *Alternatives considered & rejected*: Retaining maroon palette. Rejected because deep maroon lacked modern SaaS feel and created high-friction visual noise on dense data tables compared to calm, focused blue-slate palettes.
+- **Files created or modified**:
+  - `frontend/package.json`, `package-lock.json`: Uninstalled `@fontsource/ibm-plex-sans`; installed `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono`.
+  - `frontend/src/index.css`: Rewrote design tokens with Brand Blue, blue-slate dark surfaces, Inter/JetBrains Mono fonts, and CSS-first animations.
+  - `frontend/src/components/common/SeverityBadge.tsx`: Redesigned severity badges (Low=Slate, Info=Violet, Critical=Red, High=Orange, Medium=Amber).
+  - `frontend/src/components/common/OutcomeChip.tsx`: Created positive metric outcome chip component.
+  - `frontend/src/components/common/KpiCard.tsx`: Created standardized KPI metric card component with definition tooltips and mini bars.
+  - `frontend/src/components/common/Card.tsx`: Updated to 16px radius and layered shadows.
+  - `frontend/src/components/common/Button.tsx`: Updated with blue `#2563EB` brand styling and focus rings.
+  - `frontend/src/components/common/PlaceholderEmptyState.tsx`: Created empty state component with bespoke inline SVG illustrations.
+  - `frontend/src/components/layout/NavItem.tsx`: Added collapsed icon rail support and blue indicator styling.
+  - `frontend/src/components/layout/Sidebar.tsx`: Implemented light white sidebar with desktop rail collapse toggle and mobile drawer.
+  - `frontend/src/components/layout/Topbar.tsx`: Added search-style Command Palette button and removed redundant page title.
+  - `frontend/src/components/layout/PageHeader.tsx`: Canonical page title and description container.
+  - `frontend/src/components/layout/CommandPalette.tsx`: Accessible keyboard-first navigation dialog with focus trap.
+  - `frontend/src/components/layout/AppShell.tsx`: Coordinated collapsible sidebar, topbar, command palette, and 1440px container.
+  - `frontend/src/pages/Overview/OverviewPage.tsx`: Integrated KPI card pattern, outcome chips, and copy corrections.
+  - `frontend/src/pages/PipelineRuns/PipelineRunsPage.tsx`: Integrated PageHeader and PlaceholderEmptyState.
+  - `frontend/src/pages/Findings/FindingsPage.tsx`: Integrated PageHeader and PlaceholderEmptyState.
+  - `frontend/src/pages/StageAnalysis/StageAnalysisPage.tsx`: Integrated PageHeader and PlaceholderEmptyState.
+  - `frontend/src/pages/FixChecklist/FixChecklistPage.tsx`: Integrated PageHeader and PlaceholderEmptyState.
+  - `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx`: Integrated PageHeader and PlaceholderEmptyState.
+  - `frontend/src/pages/Evidence/EvidencePage.tsx`: Integrated PageHeader and PlaceholderEmptyState.
+  - `frontend/src/components/common/__tests__/KpiCard.test.tsx`: Tests verifying KPI card rendering and outcome chips.
+  - `frontend/src/components/layout/__tests__/CommandPalette.test.tsx`: Tests verifying command palette filtering and escape handling.
+- **How to verify**:
+  - Run `cd frontend; npm run type-check`: 0 errors.
+  - Run `cd frontend; npm run lint`: 0 errors, 0 warnings.
+  - Run `cd frontend; npm run test`: 6 test suites passed (10 tests passed).
+  - Run `cd frontend; npm run build`: Production bundle generated cleanly.
+  - Open `http://localhost:5173`: Inspect white-and-blue theme, press `Ctrl+K` to open command palette, test sidebar collapse button, and toggle dark mode.
+- **Risks, limits or follow-ups**:
+  - *Limits*: Headless browser screenshot generation inside sandbox blocked by environment windowing constraints; local visual inspection instructed via dev server.
+  - *Follow-up*: Pause for user review before proceeding to Milestone M2.
+
 ---
 
 ## 3. Dependency Table
@@ -224,7 +332,8 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 | `react-dom` | React DOM renderer | Renders React components to browser DOM nodes. | `19.3.1` |
 | `react-router-dom` | Client-side routing | Declarative client-side routing across all 7 views with active link states and URL syncing. | `7.18.5` |
 | `lucide-react` | Semantic SVG icons | Tree-shakeable, lightweight icons essential for SOC indicators and WCAG non-color severity badges. | `0.475.0` |
-| `@fontsource/ibm-plex-sans` | Self-hosted typography | Self-hosted font package ensuring zero third-party network requests (security hygiene & offline resilience). | `5.3.0` |
+| `@fontsource-variable/inter` | Variable UI typography | Clean, modern SaaS aesthetic (Linear/Vercel standard) self-hosted with variable axes. | `5.3.0` |
+| `@fontsource-variable/jetbrains-mono` | Monospace typography | High legibility for commit hashes, paths, code, and tabular numbers across metrics. | `5.3.0` |
 | `vite` | Build tool & dev server | Native ES modules, sub-second HMR, fast production bundling, and zero Webpack configuration overhead. | `6.1.0` |
 | `@vitejs/plugin-react` | Vite React integration | Enables Fast Refresh and JSX/TSX transformations using Babel/SWC. | `4.7.0` |
 | `tailwindcss` | Utility CSS framework | Version 4: CSS-first configuration, instant compilation, and low runtime footprint. | `4.3.4` |
@@ -275,31 +384,39 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 | `frontend/vite.config.ts` | Vite configuration embedding React, Tailwind v4, and Vitest. |
 | `frontend/src/main.tsx` | Client mounting script rendering the React application to the DOM. |
 | `frontend/src/App.tsx` | Router definition and ThemeProvider container for all 7 views. |
-| `frontend/src/index.css` | Tailwind CSS v4 `@theme` design tokens and self-hosted IBM Plex Sans fonts. |
+| `frontend/src/index.css` | Tailwind CSS v4 `@theme` design tokens and self-hosted Inter and JetBrains Mono variable fonts. |
+| `frontend/src/utils/storage.ts` | Defensive LocalStorage wrapper with try/catch and in-memory dictionary fallback. |
 | `frontend/src/context/ThemeContext.tsx` | Theme state provider managing light/dark mode and localStorage persistence. |
 | `frontend/src/components/common/SampleDataBadge.tsx` | Visual indicator that metrics are currently powered by sample data. |
-| `frontend/src/components/common/SeverityBadge.tsx` | Accessible multi-modal severity badge (color + text label + semantic icon). |
+| `frontend/src/components/common/SeverityBadge.tsx` | Accessible multi-modal severity badge (color + text label + semantic icon; Low=Slate, Info=Violet). |
 | `frontend/src/components/common/StatusBadge.tsx` | Pipeline and gate status indicator badge. |
-| `frontend/src/components/common/Card.tsx` | Card-based layout container component following SOC aesthetic. |
-| `frontend/src/components/common/Button.tsx` | Keyboard-accessible button with visible focus ring and brand variants. |
+| `frontend/src/components/common/OutcomeChip.tsx` | Positive outcome indicator chip (e.g. "Resolved", "Gate passed") for zero/resolved metric values. |
+| `frontend/src/components/common/KpiCard.tsx` | SaaS metric card component with definition tooltips, tabular figures, and mini progress bars. |
+| `frontend/src/components/common/Card.tsx` | Card-based layout container component with 16px radius and layered shadows. |
+| `frontend/src/components/common/Button.tsx` | Keyboard-accessible button with blue focus ring and brand variants. |
 | `frontend/src/components/common/SkeletonLoader.tsx` | Accessible skeleton loading placeholder. |
 | `frontend/src/components/common/EmptyState.tsx` | Standard empty state display component. |
 | `frontend/src/components/common/ErrorState.tsx` | Error alert component featuring retry action. |
-| `frontend/src/components/layout/NavItem.tsx` | Sidebar navigation link component with active styling. |
-| `frontend/src/components/layout/Sidebar.tsx` | Navy (#0F172A) SOC navigation sidebar with responsive mobile drawer. |
-| `frontend/src/components/layout/Topbar.tsx` | Header bar featuring breadcrumbs, sample data pill, and theme toggle. |
+| `frontend/src/components/common/PlaceholderEmptyState.tsx` | Designed empty states featuring bespoke inline SVG illustrations for pending milestones. |
+| `frontend/src/components/layout/NavItem.tsx` | Sidebar navigation link component with active blue tint and icon rail collapse support. |
+| `frontend/src/components/layout/Sidebar.tsx` | White-and-blue SaaS sidebar collapsible to an icon rail, with mobile drawer. |
+| `frontend/src/components/layout/Topbar.tsx` | Header bar featuring Command Palette search trigger, sample data pill, and theme toggle. |
+| `frontend/src/components/layout/PageHeader.tsx` | Dedicated header component rendering page title and description once per view. |
+| `frontend/src/components/layout/CommandPalette.tsx` | Accessible keyboard-first navigation dialog with search filtering and focus trap. |
 | `frontend/src/components/layout/AppShell.tsx` | Responsive layout coordinator wrapping Sidebar, Topbar, and content Outlet. |
-| `frontend/src/pages/Overview/OverviewPage.tsx` | Overview view scaffold with metric preview cards. |
-| `frontend/src/pages/PipelineRuns/PipelineRunsPage.tsx` | Pipeline runs view scaffold. |
-| `frontend/src/pages/Findings/FindingsPage.tsx` | Findings catalog view scaffold. |
-| `frontend/src/pages/StageAnalysis/StageAnalysisPage.tsx` | Stage analysis view scaffold. |
-| `frontend/src/pages/FixChecklist/FixChecklistPage.tsx` | Fix checklist view scaffold. |
-| `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx` | Runtime admission policy simulator view scaffold. |
-| `frontend/src/pages/Evidence/EvidencePage.tsx` | Compliance evidence artifacts view scaffold. |
+| `frontend/src/pages/Overview/OverviewPage.tsx` | Overview view featuring product-grade KPI cards and 6-stage pipeline architecture. |
+| `frontend/src/pages/PipelineRuns/PipelineRunsPage.tsx` | Pipeline runs view scaffold with designed empty state. |
+| `frontend/src/pages/Findings/FindingsPage.tsx` | Findings catalog view scaffold with designed empty state. |
+| `frontend/src/pages/StageAnalysis/StageAnalysisPage.tsx` | Stage analysis view scaffold with designed empty state. |
+| `frontend/src/pages/FixChecklist/FixChecklistPage.tsx` | Fix checklist view scaffold with designed empty state. |
+| `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx` | Runtime admission policy simulator view scaffold with designed empty state. |
+| `frontend/src/pages/Evidence/EvidencePage.tsx` | Compliance evidence artifacts view scaffold with designed empty state. |
 | `frontend/src/test/setup.ts` | Vitest test environment initialization script extending jest-dom. |
 | `frontend/src/components/common/__tests__/SeverityBadge.test.tsx` | Tests confirming severity text label and icon rendering. |
+| `frontend/src/components/common/__tests__/KpiCard.test.tsx` | Tests verifying KPI card rendering, tabular numbers, and outcome chips. |
 | `frontend/src/components/common/__tests__/ErrorState.test.tsx` | Tests verifying error message rendering and retry trigger. |
 | `frontend/src/components/common/__tests__/SampleDataBadge.test.tsx` | Tests verifying sample data badge status role. |
+| `frontend/src/components/layout/__tests__/CommandPalette.test.tsx` | Tests verifying command palette filtering and escape handling. |
 | `frontend/src/pages/Overview/__tests__/OverviewPage.test.tsx` | Tests verifying overview page title and preview cards. |
 
 ---
