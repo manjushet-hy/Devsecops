@@ -1,0 +1,49 @@
+/**
+ * Error State Component
+ * Displayed when an API request fails.
+ * Includes explicit error messaging and an interactive retry trigger for resilient UX.
+ */
+
+import React from 'react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { Button } from './Button';
+
+interface ErrorStateProps {
+  message?: string;
+  onRetry?: () => void;
+  className?: string;
+}
+
+export const ErrorState: React.FC<ErrorStateProps> = ({
+  message = 'Failed to load security pipeline data. Please verify network connectivity.',
+  onRetry,
+  className = '',
+}) => {
+  return (
+    <div
+      role="alert"
+      aria-live="assertive"
+      className={`flex flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50/50 p-8 text-center dark:border-red-900/50 dark:bg-red-950/20 ${className}`}
+    >
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/40 dark:text-red-400">
+        <AlertTriangle className="h-6 w-6" aria-hidden="true" />
+      </div>
+      <h3 className="mt-3 text-sm font-semibold text-red-900 dark:text-red-200">
+        Pipeline Data Error
+      </h3>
+      <p className="mt-1 max-w-md text-xs text-red-700 dark:text-red-300">{message}</p>
+      {onRetry && (
+        <div className="mt-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onRetry}
+            icon={<RefreshCw className="h-3.5 w-3.5" />}
+          >
+            Retry Request
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+};

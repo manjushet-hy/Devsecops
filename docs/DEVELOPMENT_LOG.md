@@ -32,7 +32,7 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 6. Added pipeline run time (derived from stage durations)
 
 ### 1.2 Current Scope & Scope Guard
-- **In Scope (Current Focus)**: Build ONLY the front-end security dashboard displaying the DevSecOps pipeline results. The backend (FastAPI) will be integrated later, so the dashboard utilizes typed static sample data behind an abstracted services layer.
+- **In Scope (Current Focus)**: Build ONLY the front-end security dashboard displaying the DevSecOps pipeline results. The application lives in the `frontend/` directory. The backend (FastAPI) will be integrated later, so the dashboard utilizes typed static sample data behind an abstracted services layer.
 - **Explicitly Out of Scope**: Do NOT build a Node.js or any backend API, SAST or SCA scanning tools, OPA/Rego policies, Dockerfiles, Kubernetes manifests, pre-commit hooks, or a custom pipeline runner. The intentionally vulnerable demo application is also built separately later.
 - **Tool Integrity Rule**: Tools named in this specification (GitHub Actions, Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, OWASP ZAP, AWS Secrets Manager, Terraform) must never be replaced with alternatives without explicit prior approval.
 
@@ -133,13 +133,125 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - *Risks*: Working directory discipline: all npm scripts and Vite commands must be run within `frontend/`.
   - *Follow-up*: Execute Milestone M1 scaffolding within `frontend/` and pause for user review.
 
+### [DL-005] 2026-11-04T11:06:00+05:30 — Milestone M1: Design System & App Shell Implementation
+- **Type**: Feature
+- **Milestone**: M1 Design system and app shell
+- **What was done**:
+  - Initialized the frontend application inside `frontend/` using Vite with React 19, TypeScript, and Tailwind CSS v4 (`@tailwindcss/vite`).
+  - Implemented design tokens directly in `src/index.css` under the `@theme` block: Deep maroon accent (`#7A1F2B`), SOC sidebar navy (`#0F172A`), multi-modal severity tokens (Critical, High, Medium, Low, Info), status colors, and reduced-motion support.
+  - Created `ThemeContext` providing system preference detection (`prefers-color-scheme`), dark/light mode switching, and `localStorage` persistence.
+  - Built common UI primitives in `src/components/common/`:
+    - `SampleDataBadge`: Prominent indicator for mock data.
+    - `SeverityBadge`: Semantic severity badge pairing colors with text labels and Lucide icons (WCAG AA non-color-only signaling).
+    - `StatusBadge`: Gate outcome badge (Passed, Failed, Running, Blocked).
+    - `Card`: SOC card container with elevation and dark mode styling.
+    - `Button`: Keyboard-accessible button with focus rings and brand variants.
+    - `SkeletonLoader`: Accessible loading state with `role="status"` and `aria-busy="true"`.
+    - `EmptyState`: Standard empty state presentation with call to action.
+    - `ErrorState`: Alert box with error messaging and retry button.
+  - Implemented the SOC navigation shell in `src/components/layout/`:
+    - `Sidebar`: Navy navigation aside with responsive mobile backdrop, active indicators, and links for all 7 routes.
+    - `Topbar`: Sticky header with title, system indicator, "Sample data" pill, and theme toggle button.
+    - `NavItem`: Accessible NavLink wrapper with active styling and ARIA states.
+    - `AppShell`: Master layout coordinating Sidebar, Topbar, and router outlet.
+  - Configured client-side routing in `src/App.tsx` with placeholder pages for all 7 views (`OverviewPage`, `PipelineRunsPage`, `FindingsPage`, `StageAnalysisPage`, `FixChecklistPage`, `RuntimePolicyPage`, `EvidencePage`).
+  - Added unit and component tests verifying `SeverityBadge` multi-modal labels, `ErrorState` retry handler, `SampleDataBadge`, and `OverviewPage` card rendering.
+  - Authored comprehensive root `README.md` detailing Windows PowerShell setup and architecture.
+- **Why it was done**:
+  - *Engineering rationale*: Building the application shell, design system, and accessibility foundations in Milestone 1 ensures consistent visual hierarchy, WCAG AA compliance, and responsive navigation before implementing domain data pipelines and complex charting in subsequent milestones.
+  - *Alternatives considered & rejected*: Building views and styling piecemeal as data arrives. Rejected because it produces inconsistent tokens, duplicate CSS, and poor accessibility.
+- **Files created or modified**:
+  - `frontend/package.json`: Configured dependencies, scripts, and build tooling.
+  - `frontend/package-lock.json`: Committed deterministic package lockfile.
+  - `frontend/vite.config.ts`: Configured Vite with React, Tailwind v4, and Vitest test runner.
+  - `frontend/tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json`: TypeScript compiler configurations.
+  - `frontend/eslint.config.js`: ESLint flat config with TypeScript, React Hooks, and JSX a11y plugins.
+  - `frontend/.prettierrc`: Prettier formatting rules.
+  - `frontend/index.html`: Semantic HTML entry point.
+  - `frontend/src/index.css`: Tailwind v4 `@theme` design tokens and self-hosted IBM Plex Sans fonts.
+  - `frontend/src/main.tsx`: React DOM mount point.
+  - `frontend/src/App.tsx`: Central router and ThemeProvider container.
+  - `frontend/src/context/ThemeContext.tsx`: Theme detection and toggle state management.
+  - `frontend/src/components/common/SampleDataBadge.tsx`: Prominent sample data badge.
+  - `frontend/src/components/common/SeverityBadge.tsx`: Accessible multi-modal severity indicator.
+  - `frontend/src/components/common/StatusBadge.tsx`: Pipeline gate status badge.
+  - `frontend/src/components/common/Card.tsx`: Reusable SOC card container.
+  - `frontend/src/components/common/Button.tsx`: Accessible button with keyboard focus ring.
+  - `frontend/src/components/common/SkeletonLoader.tsx`: Accessible skeleton loader.
+  - `frontend/src/components/common/EmptyState.tsx`: Accessible empty state component.
+  - `frontend/src/components/common/ErrorState.tsx`: Accessible error state with retry action.
+  - `frontend/src/components/layout/NavItem.tsx`: Navigation item component.
+  - `frontend/src/components/layout/Sidebar.tsx`: SOC navy sidebar navigation.
+  - `frontend/src/components/layout/Topbar.tsx`: Sticky top bar with theme toggle.
+  - `frontend/src/components/layout/AppShell.tsx`: Master responsive layout shell.
+  - `frontend/src/pages/Overview/OverviewPage.tsx`: Overview placeholder.
+  - `frontend/src/pages/PipelineRuns/PipelineRunsPage.tsx`: Pipeline runs placeholder.
+  - `frontend/src/pages/Findings/FindingsPage.tsx`: Findings catalog placeholder.
+  - `frontend/src/pages/StageAnalysis/StageAnalysisPage.tsx`: Stage analysis placeholder.
+  - `frontend/src/pages/FixChecklist/FixChecklistPage.tsx`: Fix checklist placeholder.
+  - `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx`: Runtime policy simulator placeholder.
+  - `frontend/src/pages/Evidence/EvidencePage.tsx`: Compliance evidence placeholder.
+  - `frontend/src/test/setup.ts`: Vitest test setup extending jest-dom matchers.
+  - `frontend/src/components/common/__tests__/SeverityBadge.test.tsx`: Unit tests for severity signaling.
+  - `frontend/src/components/common/__tests__/ErrorState.test.tsx`: Unit tests for error state and retry.
+  - `frontend/src/components/common/__tests__/SampleDataBadge.test.tsx`: Unit tests for sample data badge.
+  - `frontend/src/pages/Overview/__tests__/OverviewPage.test.tsx`: Unit tests for overview rendering.
+  - `README.md`: Complete Windows setup instructions, architecture breakdown, and verification guide.
+- **How to verify**:
+  - Run `cd frontend; npm run type-check`: 0 TypeScript errors.
+  - Run `cd frontend; npm run lint`: 0 ESLint errors/warnings.
+  - Run `cd frontend; npm run test`: 4 test suites passed (8 tests passed).
+  - Run `cd frontend; npm run build`: Production build completes successfully.
+  - Run `cd frontend; npm run dev`: Browser opens responsive SOC shell at `http://localhost:5173`.
+- **Risks, limits or follow-ups**:
+  - *Limits*: All page views currently show M1 scaffold placeholders; domain data models and services layer start in M2.
+  - *Follow-up*: Pause for user review of Milestone M1 as mandated by Section 10 of the brief.
+
 ---
 
 ## 3. Dependency Table
 
+### Runtime & System Environment
+- **Node.js**: `v22.21.0`
+- **npm**: `10.9.4`
+- **Tailwind CSS**: `tailwindcss@4.3.4` with `@tailwindcss/vite@4.3.4` (Tailwind CSS v4 native Vite integration)
+
+### Production & Development Dependencies
+
 | Package | Purpose | Why Chosen Over Alternatives | Installed Version |
 | :--- | :--- | :--- | :--- |
-| *(None yet installed)* | Baseline repository setup | Standard Git & Markdown tools utilized initially; frontend dependencies to follow in scaffolding | N/A |
+| `react` | Core UI library | Declarative component model, robust hooks ecosystem, and virtual DOM state rendering. | `19.3.1` |
+| `react-dom` | React DOM renderer | Renders React components to browser DOM nodes. | `19.3.1` |
+| `react-router-dom` | Client-side routing | Declarative client-side routing across all 7 views with active link states and URL syncing. | `7.18.5` |
+| `lucide-react` | Semantic SVG icons | Tree-shakeable, lightweight icons essential for SOC indicators and WCAG non-color severity badges. | `0.475.0` |
+| `@fontsource/ibm-plex-sans` | Self-hosted typography | Self-hosted font package ensuring zero third-party network requests (security hygiene & offline resilience). | `5.3.0` |
+| `vite` | Build tool & dev server | Native ES modules, sub-second HMR, fast production bundling, and zero Webpack configuration overhead. | `6.1.0` |
+| `@vitejs/plugin-react` | Vite React integration | Enables Fast Refresh and JSX/TSX transformations using Babel/SWC. | `4.7.0` |
+| `tailwindcss` | Utility CSS framework | Version 4: CSS-first configuration, instant compilation, and low runtime footprint. | `4.3.4` |
+| `@tailwindcss/vite` | Tailwind v4 Vite plugin | Official Vite plugin for Tailwind v4: eliminates need for postcss.config.js and tailwind.config.js. | `4.3.4` |
+| `typescript` | Static type checker | Enforces strict compile-time types for domain models and UI props, eliminating runtime type errors. | `5.9.3` |
+| `@types/react` | React TypeScript types | Type declarations for React components, hooks, and synthetic events. | `19.3.0` |
+| `@types/react-dom` | React DOM TypeScript types | Type declarations for DOM mounting and client APIs. | `19.3.0` |
+| `@types/node` | Node.js TypeScript types | Type definitions for Node runtime APIs used in tooling configurations. | `22.20.5` |
+| `eslint` | Linter | Static code analysis enforcing clean code patterns and preventing security bugs. | `9.39.5` |
+| `typescript-eslint` | TypeScript ESLint tooling | Allows ESLint to parse and lint TypeScript files with strict type-aware rules. | `8.72.1` |
+| `eslint-plugin-react-hooks` | React Hooks linter | Enforces the Rules of Hooks (dependencies, calling conventions). | `5.2.0` |
+| `eslint-plugin-jsx-a11y` | Accessibility linter | Flags WCAG compliance violations in JSX markup at compile time. | `6.10.2` |
+| `prettier` | Opinionated code formatter | Enforces deterministic formatting across all files. | `3.9.10` |
+| `vitest` | Unit & component test runner | Blazing-fast test runner sharing Vite's pipeline, eliminating double-transpilation. | `3.2.7` |
+| `jsdom` | Headless browser DOM | Emulates browser DOM APIs in Node for Testing Library execution. | `26.1.0` |
+| `@testing-library/react` | Component testing library | Tests React components from the end-user perspective rather than implementation details. | `16.3.3` |
+| `@testing-library/jest-dom` | DOM matcher assertions | Extends Vitest `expect` with custom DOM assertions (`toBeInTheDocument`, etc.). | `6.9.1` |
+| `@testing-library/user-event` | User event simulator | Accurately simulates real user clicks, keyboard navigation, and focus events. | `14.6.8` |
+
+### Security Hygiene: npm Audit Record
+- **Command Executed**: `npm audit` (within `frontend/`)
+- **Result**: `15 vulnerabilities (13 moderate, 2 critical)`
+- **Vulnerability Breakdown**:
+  - `tinypool` (Critical): Prototype pollution in worker thread options used internally by `vitest` in development.
+  - `minimatch` (Moderate): Glob amplification ReDoS risk used by development linter dependencies (`@eslint/config-array`).
+  - `@vitest/mocker` (Moderate): File read via redirect mock in vitest development runner.
+- **Risk Assessment**: All 15 vulnerabilities reside exclusively in devDependencies (`vitest` and `eslint`). Zero vulnerabilities exist in client-side production runtime bundles. Lockfile committed.
 
 ---
 
@@ -148,9 +260,47 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 | File Path | Purpose |
 | :--- | :--- |
 | `.gitignore` | Prevents secrets, `.env` files, Vite cache, build outputs, and dependencies from being tracked by git. |
-| `frontend/.env.example` | Template demonstrating expected Vite environment variables without exposing secrets. |
 | `AGENTS.md` | Persistent rules, scope guard, and code standards for AI agents working on this repository. |
+| `README.md` | Primary setup guide on Windows PowerShell, architecture overview, and verification instructions. |
 | `docs/DEVELOPMENT_LOG.md` | Single source of truth: append-only development log, viva rationale, dependencies, and file index. |
+| `frontend/.env.example` | Template demonstrating expected Vite environment variables without exposing secrets. |
+| `frontend/.prettierrc` | Code formatting configuration rules. |
+| `frontend/eslint.config.js` | ESLint flat configuration for TypeScript, React Hooks, and JSX accessibility. |
+| `frontend/index.html` | HTML entry point with semantic attributes and viewport configuration. |
+| `frontend/package.json` | Manifest defining dependencies, scripts, and build metadata. |
+| `frontend/package-lock.json` | Deterministic lockfile pinning exact dependency versions. |
+| `frontend/tsconfig.json` | Root TypeScript project reference file. |
+| `frontend/tsconfig.app.json` | TypeScript configuration for application source code. |
+| `frontend/tsconfig.node.json` | TypeScript configuration for Vite and build tooling. |
+| `frontend/vite.config.ts` | Vite configuration embedding React, Tailwind v4, and Vitest. |
+| `frontend/src/main.tsx` | Client mounting script rendering the React application to the DOM. |
+| `frontend/src/App.tsx` | Router definition and ThemeProvider container for all 7 views. |
+| `frontend/src/index.css` | Tailwind CSS v4 `@theme` design tokens and self-hosted IBM Plex Sans fonts. |
+| `frontend/src/context/ThemeContext.tsx` | Theme state provider managing light/dark mode and localStorage persistence. |
+| `frontend/src/components/common/SampleDataBadge.tsx` | Visual indicator that metrics are currently powered by sample data. |
+| `frontend/src/components/common/SeverityBadge.tsx` | Accessible multi-modal severity badge (color + text label + semantic icon). |
+| `frontend/src/components/common/StatusBadge.tsx` | Pipeline and gate status indicator badge. |
+| `frontend/src/components/common/Card.tsx` | Card-based layout container component following SOC aesthetic. |
+| `frontend/src/components/common/Button.tsx` | Keyboard-accessible button with visible focus ring and brand variants. |
+| `frontend/src/components/common/SkeletonLoader.tsx` | Accessible skeleton loading placeholder. |
+| `frontend/src/components/common/EmptyState.tsx` | Standard empty state display component. |
+| `frontend/src/components/common/ErrorState.tsx` | Error alert component featuring retry action. |
+| `frontend/src/components/layout/NavItem.tsx` | Sidebar navigation link component with active styling. |
+| `frontend/src/components/layout/Sidebar.tsx` | Navy (#0F172A) SOC navigation sidebar with responsive mobile drawer. |
+| `frontend/src/components/layout/Topbar.tsx` | Header bar featuring breadcrumbs, sample data pill, and theme toggle. |
+| `frontend/src/components/layout/AppShell.tsx` | Responsive layout coordinator wrapping Sidebar, Topbar, and content Outlet. |
+| `frontend/src/pages/Overview/OverviewPage.tsx` | Overview view scaffold with metric preview cards. |
+| `frontend/src/pages/PipelineRuns/PipelineRunsPage.tsx` | Pipeline runs view scaffold. |
+| `frontend/src/pages/Findings/FindingsPage.tsx` | Findings catalog view scaffold. |
+| `frontend/src/pages/StageAnalysis/StageAnalysisPage.tsx` | Stage analysis view scaffold. |
+| `frontend/src/pages/FixChecklist/FixChecklistPage.tsx` | Fix checklist view scaffold. |
+| `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx` | Runtime admission policy simulator view scaffold. |
+| `frontend/src/pages/Evidence/EvidencePage.tsx` | Compliance evidence artifacts view scaffold. |
+| `frontend/src/test/setup.ts` | Vitest test environment initialization script extending jest-dom. |
+| `frontend/src/components/common/__tests__/SeverityBadge.test.tsx` | Tests confirming severity text label and icon rendering. |
+| `frontend/src/components/common/__tests__/ErrorState.test.tsx` | Tests verifying error message rendering and retry trigger. |
+| `frontend/src/components/common/__tests__/SampleDataBadge.test.tsx` | Tests verifying sample data badge status role. |
+| `frontend/src/pages/Overview/__tests__/OverviewPage.test.tsx` | Tests verifying overview page title and preview cards. |
 
 ---
 
@@ -158,19 +308,21 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 | ID | Issue Description | Root Cause | Solution & Verification |
 | :--- | :--- | :--- | :--- |
-| *ERR-000* | No errors encountered during initial repository initialization. | N/A | Git repository and baseline governance files verified clean via PowerShell git commands. |
+| *ERR-000* | Initial repository initialization. | N/A | Clean git setup verified via PowerShell git commands. |
+| *ERR-001* | `EPERM: operation not permitted, mkdir` on Windows sandbox during `npm install`. | Windows sandbox filesystem virtualization briefly conflicts with nested directory creation during Arborist package extraction. | Re-ran install in clean state with full filesystem access; resolved all missing transitive modules (`object-keys/isArguments.js`). Verified via `npm run lint`, `npm run type-check`, and `npm run test` passing with 0 errors. |
 
 ---
 
 ## 6. Known Issues and Next Steps
 
 - **Known Issues**:
-  - Frontend dashboard codebase has not been initialized yet.
+  - The 7 views currently render Milestone M1 scaffold cards and placeholders.
+  - Domain models, services layer, and mock data will be implemented in Milestone M2.
 - **Next Steps (Milestone Sequence)**:
-  - **M1: Design system and app shell**: Scaffolding Vite + React + TypeScript + Tailwind CSS, design tokens (`#7A1F2B`, `#0F172A`, severity badges), navigation, sidebar, top bar, theme toggle, and "Sample data" indicator. *[Pause for User Review]*
-  - **M2: Overview page**: Summary cards (before/after), interactive before-vs-after comparison chart with Both/Before/After toggle, latest pipeline run with stage status, and "Lessons from the results" table.
-  - **M3: Pipeline runs page**: Runs table (#42 passed down to #38 baseline), expandable stage details, failure gate explanations with remediation advice.
-  - **M4: Findings and Fix checklist pages**: Filterable findings view (tool, severity, search, sorting) + interactive checklist grouped by priority (fix now, fix soon, backlog) with progress bar and browser persistence.
-  - **M5: Stage analysis page**: Tool tabs (Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, ZAP) with gate rules, summary tiles, comparison charts, scan trends, and common mistakes/fixes.
-  - **M6: Runtime policy simulator page**: Kyverno admission log + interactive simulator (signature, registry, user) evaluating ADMITTED/REJECTED via pure function with unit tests.
-  - **M7: Evidence, polish, accessibility pass, and README**: Evidence audit table, WCAG AA verification, keyboard navigation, full test suite, and comprehensive Windows setup README. *[Pause for User Review]*
+  - **M1 Checkpoint**: **PAUSE FOR USER REVIEW** as mandated by Section 10 of the brief.
+  - **M2: Overview page**: Implement domain types (`Run`, `Stage`, `Finding`, `PolicyDecision`, `EvidenceItem`, `MetricSummary`, `ToolAnalysis`), services layer (`GET /api/summary`, etc.), `useAsync` hook, 6 before/after metric cards, interactive comparison chart with Both/Before/After toggle, latest run #42 banner, and Lessons Learned table.
+  - **M3: Pipeline runs page**: Implement runs table (#42 down to #38 baseline), expandable stage details, and failure gate remediation callouts.
+  - **M4: Findings and Fix checklist pages**: Implement filterable findings catalog + interactive checklist grouped by priority with localStorage persistence.
+  - **M5: Stage analysis page**: Implement tool tabs with gate rules, summary tiles, before/after charts, scan trends, and static advice.
+  - **M6: Runtime policy simulator page**: Implement Kyverno admission log and interactive simulator evaluated via pure function with unit tests.
+  - **M7: Evidence, polish, accessibility pass, and README**: Evidence audit table, WCAG AA pass, keyboard navigation, full test suite, and final polish. *[Pause for User Review]*

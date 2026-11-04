@@ -1,0 +1,59 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+
+@theme {
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Accent & Core Brand */
+  --color-brand-maroon: #7A1F2B;
+  --color-brand-maroon-hover: #631722;
+  --color-brand-maroon-light: #FDF2F4;
+  --color-brand-navy: #0F172A;
+  --color-brand-navy-light: #1E293B;
+
+  /* Severity Tokens */
+  --color-severity-critical: #991B1B;
+  --color-severity-critical-bg: #FEF2F2;
+  --color-severity-critical-border: #F87171;
+  --color-severity-high: #C2410C;
+  --color-severity-high-bg: #FFF7ED;
+  --color-severity-high-border: #FB923C;
+  --color-severity-medium: #D97706;
+  --color-severity-medium-bg: #FFFBEB;
+  --color-severity-medium-border: #FBBF24;
+  --color-severity-low: #2563EB;
+  --color-severity-low-bg: #EFF6FF;
+  --color-severity-low-border: #60A5FA;
+  --color-severity-info: #0284C7;
+  --color-severity-info-bg: #F0F9FF;
+  --color-severity-info-border: #38BDF8;
+
+  /* Gate and Pipeline Status Tokens */
+  --color-status-passed: #16A34A;
+  --color-status-passed-bg: #F0FDF4;
+  --color-status-failed: #DC2626;
+  --color-status-failed-bg: #FEF2F2;
+  --color-status-running: #2563EB;
+  --color-status-running-bg: #EFF6FF;
+  --color-status-blocked: #64748B;
+  --color-status-blocked-bg: #F1F5F9;
+}
+
+/* Accessibility: Focus rings */
+:focus-visible {
+  outline: 2px solid #7A1F2B;
+  outline-offset: 2px;
+}
+
+/* Accessibility: Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
