@@ -102,6 +102,37 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 - **Risks, limits or follow-ups**:
   - *Follow-up*: Present 5-line scope restatement and comprehensive implementation plan; wait for explicit user approval before scaffolding M1.
 
+### [DL-004] 2026-11-04T10:38:00+05:30 — Implementation Plan Amendments & Frontend Folder Relocation
+- **Type**: Change
+- **Milestone**: Milestone 0 — Setup & Governance Finalization
+- **References**: [DL-001]
+- **Previous behaviour**: In DL-001 and DL-002, the dashboard was planned directly in the repository root (with `.env.example` placed at root), and the initial architecture lacked explicit Tailwind v4 Vite integration details, static teaching content segregation, and the `/api/stage-analysis` endpoint.
+- **New behaviour**:
+  - Relocated the front-end application into a dedicated `frontend/` subdirectory (`frontend/package.json`, `frontend/vite.config.ts`, `frontend/src/`, `frontend/.env.example`). Root `.env.example` removed.
+  - Repository root strictly reserved for cross-cutting governance (`AGENTS.md`, `docs/DEVELOPMENT_LOG.md`, `.gitignore`, root `README.md`) and future adjacent directories (`backend/`, `app/`, `terraform/`, `k8s/`).
+  - Adopted Tailwind CSS v4 native Vite integration (`@tailwindcss/vite` plugin, `@import "tailwindcss"` in `src/index.css`, `@theme` design tokens; no `tailwind.config.js` or `postcss.config.js`).
+  - Added domain model `ToolAnalysis` and endpoint `GET /api/stage-analysis`.
+  - Segregated static pedagogical content (lessons table, common developer mistakes) into `src/content/`.
+  - Enforced strict mock switching via `VITE_USE_MOCK_DATA` with no silent fallbacks, artificial skeleton delays, and dev error/loading test triggers.
+  - Confirmed lean state management using a lightweight `useAsync` hook (no React Query or external state managers).
+  - Defined accessible chart standards (text summaries, ARIA labels, visually hidden data tables).
+  - Finalized official evidence report scope: Gitleaks, Checkov, Trivy, ZAP, SonarCloud quality-gate status, Cosign signature, and Kyverno policy report (SARIF excluded).
+  - Scoped Milestone M1 strictly to frontend scaffolding, tooling config, design tokens, theme provider/toggle, common primitives, placeholder routes, and app shell. Data layer deferred to M2.
+- **Why it was done**:
+  - *Engineering rationale*: Moving the application into `frontend/` establishes clean multi-tier repository architecture, ensuring subsequent backend (FastAPI), vulnerable demo application, Terraform, and Kubernetes directories can coexist without configuration collisions. Vite natively reads `.env` files from its project root directory (`frontend/`).
+  - *Alternatives considered & rejected*: Monolithic root scaffolding. Rejected because placing frontend configuration and `node_modules` at the root creates severe clutter and tooling conflicts once backend and infrastructure code are added.
+- **Files created or modified**:
+  - `.env.example`: Removed from root (`git rm .env.example`).
+  - `frontend/.env.example`: Created with client-safe environment variables and security advisory.
+  - `AGENTS.md`: Updated to reflect `frontend/` pathing, scope guard, and the `/api/stage-analysis` endpoint.
+  - `docs/DEVELOPMENT_LOG.md`: Appended entry DL-004, updated File Index and Next Steps.
+- **How to verify**:
+  - Run `git status`: Verify root `.env.example` deletion is staged and `frontend/.env.example` is tracked.
+  - Verify `AGENTS.md` documents the `frontend/` directory boundary.
+- **Risks, limits or follow-ups**:
+  - *Risks*: Working directory discipline: all npm scripts and Vite commands must be run within `frontend/`.
+  - *Follow-up*: Execute Milestone M1 scaffolding within `frontend/` and pause for user review.
+
 ---
 
 ## 3. Dependency Table
@@ -117,7 +148,7 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 | File Path | Purpose |
 | :--- | :--- |
 | `.gitignore` | Prevents secrets, `.env` files, Vite cache, build outputs, and dependencies from being tracked by git. |
-| `.env.example` | Template demonstrating expected Vite environment variables without exposing secrets. |
+| `frontend/.env.example` | Template demonstrating expected Vite environment variables without exposing secrets. |
 | `AGENTS.md` | Persistent rules, scope guard, and code standards for AI agents working on this repository. |
 | `docs/DEVELOPMENT_LOG.md` | Single source of truth: append-only development log, viva rationale, dependencies, and file index. |
 

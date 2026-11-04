@@ -23,10 +23,10 @@ This file defines the mandatory operational constraints, scope guardrails, code 
 ---
 
 ## 2. Scope Guard (STRICT)
-- Build **ONLY** the front-end security dashboard that displays the pipeline results. It is NOT the intentionally vulnerable demo application (built separately later). The backend (FastAPI) is built later, so use typed static sample data behind a services layer.
+- Build **ONLY** the front-end security dashboard that displays the pipeline results. The application lives in the `frontend/` directory (`frontend/package.json`, `frontend/vite.config.ts`, `frontend/src/`, `frontend/.env.example`). It is NOT the intentionally vulnerable demo application (built separately later). The backend (FastAPI) is built later, so use typed static sample data behind a services layer.
 - **Do NOT build**: a Node.js or any backend API, SAST or SCA tooling, OPA/Rego policies, Dockerfiles, Kubernetes files, pre-commit hooks or a pipeline runner.
 - **Never replace a tool named in this brief with another**. If you think scope or tools should change, ask the user first and wait for explicit confirmation.
-- **Environment**: Windows with PowerShell. Never use bash-only commands. Never commit secrets. Provide `.env.example` only.
+- **Environment**: Windows with PowerShell. Never use bash-only commands. Never commit secrets. Provide `frontend/.env.example` only. The repository root will later hold `backend/`, `app/`, `terraform/`, and `k8s/` alongside `frontend/`.
 
 ---
 
@@ -108,4 +108,4 @@ Write for a student reader: explain what each part does and why it exists. Add s
 - **State Handling**: Every view must gracefully handle loading, empty, and error states.
 - **Sample Data Indicator**: A prominent "Sample data" badge must be visible across the UI until the live FastAPI backend is connected.
 - **Pure Logic Verification**: The Kyverno admission decision logic must be isolated in a pure function with comprehensive unit test coverage.
-- **API & Services Layer**: All data access goes through a services layer matching the planned API: `GET /api/summary`, `/api/runs`, `/api/runs/{id}`, `/api/findings`, `/api/policy-decisions`, `/api/evidence`. Moving to the real backend will only require changes in that layer and the `VITE_API_BASE_URL` variable.
+- **API & Services Layer**: All data access goes through a services layer matching the planned API: `GET /api/summary`, `/api/runs`, `/api/runs/{id}`, `/api/findings`, `/api/policy-decisions`, `/api/evidence`, and `/api/stage-analysis`. Moving to the real backend will only require changes in that layer and the `VITE_API_BASE_URL` variable. Mock mode vs real mode is selected strictly via `VITE_USE_MOCK_DATA`. In real mode, a failed request displays `ErrorState` with retry. Mock mode incorporates artificial delay for visible skeleton loaders and a documented dev test trigger.
