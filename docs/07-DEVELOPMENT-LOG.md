@@ -677,6 +677,38 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-017] 2026-11-22T23:10:00+05:30 — Tooltip Overlap Elimination & KPI Typography Refinement
+- **Milestone**: Milestone M2 (Card Visual Hierarchy & Tooltip Polish)
+- **Type**: Fix / Design decision
+- **References**: References `DL-010` (GateRail Redesign), `DL-015` (Signature Interactions), `DL-016` (Icon Layout Fix).
+- **Previous behaviour**:
+  - Hovering or focusing the (?) button on KPI cards spawned a 240px dark popover directly below the label (`top-full left-0`), physically overlapping and obstructing the metric figure (`0 was 12`), the outcome badge (`100% eliminated`), and the baseline change line.
+  - The tooltip popover was clipped at the bottom by `overflow: hidden` on the card container.
+  - The label "CRITICAL CVES" was truncated into "CRITICAL CV..." due to an overzealous `truncate` class on the title span.
+  - Strikethrough was applied across both the word "was" and the figure (`was 12`), looking messy.
+- **New behaviour**:
+  - **Non-Obstructive Tooltip Architecture**:
+    - Repositioned the definition popover to float **ABOVE** the card (`bottom-full left-0 mb-2 w-64 z-50`) with an animated entry and a downward-pointing arrow aligned to the (?) button.
+    - Isolated decorative background circles into their own clipping container (`pointer-events-none absolute inset-0 overflow-hidden rounded-2xl`), eliminating `overflow: hidden` from the root `<article>` so popovers float cleanly without border clipping.
+    - Added comprehensive native `title` attribute to the button as an accessible zero-overlap fallback.
+    - The metric figures, outcome pills, and change lines remain 100% visible and completely unobstructed at all times.
+  - **Typography & Figure Polish**:
+    - Removed `truncate` from the label and subtitle, allowing titles ("CRITICAL CVES", "LEAKED SECRETS", "MISCONFIGURATIONS", "PIPELINE DURATION") and scanner descriptions to display with full clarity and natural text wrapping.
+    - Cleaned up strikethrough styling: formatted as `was <span className="line-through">{previousFigure}</span>`, crossing out only the baseline number.
+    - Shortened baseline change text to `from X vs baseline #38` and reduced card padding to `p-4 sm:p-5`, providing extra breathing room for text and badges.
+- **Why it was done**:
+  - Resolves UI overlap and truncation captured in user screenshot, ensuring definition tooltips never obstruct key figures and that labels are fully legible.
+- **Files created or modified**:
+  - `frontend/src/components/common/KpiCard.tsx`: Floating top tooltip, non-clipping article, clean strikethrough, un-truncated typography.
+  - `docs/07-DEVELOPMENT-LOG.md`: Documented entry `[DL-017]`.
+- **How to verify**:
+  - Run `cd frontend; npm run type-check; npm run lint; npm run test; npm run build`: all 14 test suites passed (65/65 tests passed), zero lint errors, build succeeded.
+  - Hover on (?) in any KPI card: verify tooltip floats above the card, does not cover any numbers or badges, and displays full text without clipping.
+- **Risks, limits or follow-ups**:
+  - All test IDs and accessibility contracts preserved.
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.
