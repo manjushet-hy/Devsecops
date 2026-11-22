@@ -613,6 +613,38 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-015] 2026-11-22T22:50:00+05:30 — Creative Modern Redesign for Gate Rail & Before/After Scrubber
+- **Milestone**: Milestone M2 (Signature Interactions Visual Polish)
+- **Type**: Feature / Design decision
+- **References**: References `DL-010` (GateRail Redesign), `DL-013` (Services Layer), `DL-014` (Layout Containment).
+- **Previous behaviour**:
+  - `GateRail.tsx` rendered with legacy `glass-card` styling, loose run selector chips wrapping onto multiple lines, a disconnected floating Replay button, and flat 2015-style timeline circles.
+  - `BeforeAfterScrubber.tsx` featured a raw unstyled range input, plain strikethrough text, and an uncontained headline (`52 of 55 tracked issues eliminated`) floating awkwardly above a disconnected card.
+- **New behaviour**:
+  - **Modern Gate Rail Architecture**:
+    - Replaced generic timeline stepper with **6 interactive Gate Pods** displaying gate sequence tags (`GATE 01` to `06`), dedicated tool icons (`Key`, `Code2`, `PackageCheck`, `FileSignature`, `Lock`, `Activity`), gate category badges (`Secrets Gate`, `SAST & IaC`, `Container CVE`, `KMS Signature`, `Admission Gate`, `DAST Scan`), live status pills (`✓ Passed`, `✕ Blocked`, `● Running`, `Pending`), and duration tags.
+    - Integrated a unified header with an elevated icon tile, a segmented run selection bar with real-time outcome status dots (emerald, rose, slate), and an inline `Replay run` button with icon.
+    - Added an illuminated connecting rail with glowing animated data packet traveling between gate pods during replay simulations.
+    - Implemented a dynamic security decision banner displaying color-coded status banners (`ShieldCheck` for release admitted, `AlertTriangle` for gate failures) alongside a high-contrast monospace cumulative runtime counter.
+  - **Unified Before/After Executive Showcase**:
+    - Combined the derived headline and metric scrubber into a single cohesive, high-impact comparison card.
+    - Added a header with section badge, dynamic headline (`{eliminated} of 55 tracked issues eliminated`), subtitle, gate overhead pill (`Gates add +6m 33s to each run`), and quick-jump preset buttons (`Before (Baseline)` vs `After (Governed)`).
+    - Designed a creative scrubber track with real-time status indicator (`{percent}% Governed · {count} Fixed`).
+    - Upgraded the 5 metric rows into sleek comparative cards with colored tool icon tiles, live reduction percentage meters (`100% eliminated`), bold monospace figures, baseline reference chips, and outcome badges (`0 Left` / `X Left`).
+- **Why it was done**:
+  - Fulfills user request for a modern, creative, and simple visual presentation that elevates the signature interactive pipeline controls to commercial SaaS grade (Linear/Vercel standard) while retaining 100% test compatibility and accessibility compliance.
+- **Files created or modified**:
+  - `frontend/src/components/mission-control/GateRail.tsx`: Redesigned with 6 gate pods, segmented run selector, illuminated track, and decision telemetry banner.
+  - `frontend/src/components/mission-control/BeforeAfterScrubber.tsx`: Redesigned into unified executive showcase card with preset buttons, reduction meters, and comparison cards.
+  - `docs/07-DEVELOPMENT-LOG.md`: Documented entry `[DL-015]`.
+- **How to verify**:
+  - Run `cd frontend; npm run type-check; npm run lint; npm run test; npm run build`: all 14 test suites passed (65/65 tests passed), zero lint errors, build succeeded.
+  - View dashboard in browser to interact with gate pods, run replay, preset buttons, and morphing metric cards.
+- **Risks, limits or follow-ups**:
+  - All test IDs and accessibility contracts preserved. Ready for user presentation.
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.
