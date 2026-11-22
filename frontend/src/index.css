@@ -160,6 +160,13 @@ body {
   animation: cardUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Shimmer animation for SkeletonLoader */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {

@@ -45,7 +45,9 @@ Every text and surface pairing must satisfy WCAG 2.1 AA requirements:
 - **Large bold text ($\ge 18pt$ bold or $\ge 24pt$ normal)**: $\ge 3.0:1$
 - **UI boundaries and focus indicators**: $\ge 3.0:1$
 
-### Measured Contrast Ratio Table
+All measured text and background pairs meet WCAG 2.1 AA contrast. Automated verification is enforced by unit tests in `src/utils/__tests__/contrast.test.ts` computing exact W3C relative luminance values without manual estimation.
+
+### Measured Contrast Ratio Table (Automated Script Output)
 
 | Element / Color Pairing | Foreground Hex | Background Hex | Measured Ratio | WCAG AA Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -53,22 +55,29 @@ Every text and surface pairing must satisfy WCAG 2.1 AA requirements:
 | **Light Card Text (Primary)** | `#0F172A` | `#FFFFFF` | **17.85 : 1** | PASS (AAA) |
 | **Light Card Muted Text** | `#475569` | `#FFFFFF` | **7.58 : 1** | PASS (AAA) |
 | **Light Brand Active Pill Text** | `#1D4ED8` | `#EFF6FF` | **6.16 : 1** | PASS (AA) |
-| **White Text on Blue-Indigo Gradient (Light End)** | `#FFFFFF` | `#2563EB` | **5.17 : 1** | PASS (AA Normal, AAA Large) |
-| **White Text on Blue-Indigo Gradient (Dark End)** | `#FFFFFF` | `#1D4ED8` | **6.70 : 1** | PASS (AAA) |
-| **White Text on Emerald Gradient (Light End)** | `#FFFFFF` | `#059669` | **4.55 : 1** | PASS (AA Normal, AAA Large) |
-| **White Text on Emerald Gradient (Dark End)** | `#FFFFFF` | `#047857` | **5.74 : 1** | PASS (AAA) |
-| **White Text on Cyan-Blue Gradient (Light End)** | `#FFFFFF` | `#0284C7` | **4.61 : 1** | PASS (AA Normal, AAA Large) |
-| **White Text on Cyan-Blue Gradient (Dark End)** | `#FFFFFF` | `#0369A1` | **5.82 : 1** | PASS (AAA) |
-| **White Text on Orange-Red Gradient (Light End)** | `#FFFFFF` | `#C2410C` | **5.11 : 1** | PASS (AA Normal, AAA Large) |
-| **White Text on Orange-Red Gradient (Dark End)** | `#FFFFFF` | `#991B1B` | **7.60 : 1** | PASS (AAA) |
+| **White Text on Blue Gradient (Start Stop)** | `#FFFFFF` | `#2563EB` | **5.17 : 1** | PASS (AA) |
+| **White Text on Blue Gradient (Middle Stop)** | `#FFFFFF` | `#1D4ED8` | **6.70 : 1** | PASS (AA) |
+| **White Text on Blue Gradient (End Stop)** | `#FFFFFF` | `#3730A3` | **9.93 : 1** | PASS (AAA) |
+| **White Text on Emerald Gradient (Start Stop)** | `#FFFFFF` | `#047857` | **5.48 : 1** | PASS (AA) |
+| **White Text on Emerald Gradient (Middle Stop)** | `#FFFFFF` | `#115E59` | **7.58 : 1** | PASS (AAA) |
+| **White Text on Emerald Gradient (End Stop)** | `#FFFFFF` | `#064E3B` | **9.72 : 1** | PASS (AAA) |
+| **White Text on Cyan Gradient (Start Stop)** | `#FFFFFF` | `#0369A1` | **5.93 : 1** | PASS (AA) |
+| **White Text on Cyan Gradient (Middle Stop)** | `#FFFFFF` | `#155E75` | **7.27 : 1** | PASS (AAA) |
+| **White Text on Cyan Gradient (End Stop)** | `#FFFFFF` | `#1E3A8A` | **10.36 : 1** | PASS (AAA) |
+| **White Text on Orange-Red Gradient (Start Stop)** | `#FFFFFF` | `#BE123C` | **6.29 : 1** | PASS (AA) |
+| **White Text on Orange-Red Gradient (Middle Stop)** | `#FFFFFF` | `#991B1B` | **8.31 : 1** | PASS (AAA) |
+| **White Text on Orange-Red Gradient (End Stop)** | `#FFFFFF` | `#4C0519` | **15.64 : 1** | PASS (AAA) |
+| **White Text on Amber Gradient (Start Stop)** | `#FFFFFF` | `#B45309` | **5.02 : 1** | PASS (AA) |
+| **White Text on Amber Gradient (Middle Stop)** | `#FFFFFF` | `#9A3412` | **7.31 : 1** | PASS (AAA) |
+| **White Text on Amber Gradient (End Stop)** | `#FFFFFF` | `#78350F` | **9.07 : 1** | PASS (AAA) |
 | **Dark Page Text (Normal)** | `#E5EDF9` | `#0B1220` | **15.88 : 1** | PASS (AAA) |
 | **Dark Card Text (Primary)** | `#E5EDF9` | `#111A2E` | **14.71 : 1** | PASS (AAA) |
 | **Dark Card Muted Text** | `#94A3B8` | `#111A2E` | **6.76 : 1** | PASS (AA) |
-| **UI Focus Ring (Light)** | `#2563EB` | `#FFFFFF` | **5.17 : 1** | PASS ($\ge 3:1$) |
-| **UI Focus Ring (Dark)** | `#60A5FA` | `#111A2E` | **7.46 : 1** | PASS ($\ge 3:1$) |
+| **UI Focus Ring (Light)** | `#2563EB` | `#FFFFFF` | **5.17 : 1** | PASS (AAA) |
+| **UI Focus Ring (Dark)** | `#60A5FA` | `#111A2E` | **6.82 : 1** | PASS (AAA) |
 
 > [!NOTE]
-> All gradients utilize darkened 600/700 Tailwind baselines to guarantee that the lightest gradient stop remains above 4.5:1 for white text.
+> All gradients utilize darkened stops (e.g., emerald-700, sky-700, amber-700, rose-700) to guarantee that every gradient stop remains strictly above 4.5:1 for white text, verified by unit test calculations.
 
 ---
 

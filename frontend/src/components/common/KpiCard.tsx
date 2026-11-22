@@ -31,10 +31,10 @@ export interface KpiCardProps {
 
 const GRADIENT_CLASSES: Record<KpiGradientVariant, string> = {
   blue: 'from-blue-600 via-blue-700 to-indigo-800 text-white shadow-blue-500/20',
-  emerald: 'from-emerald-600 via-teal-700 to-emerald-800 text-white shadow-emerald-500/20',
-  cyan: 'from-sky-600 via-cyan-700 to-blue-800 text-white shadow-sky-500/20',
-  'orange-red': 'from-rose-600 via-red-700 to-rose-900 text-white shadow-rose-500/20',
-  amber: 'from-amber-600 via-orange-700 to-amber-800 text-white shadow-amber-500/20',
+  emerald: 'from-emerald-700 via-teal-800 to-emerald-900 text-white shadow-emerald-500/20',
+  cyan: 'from-sky-700 via-cyan-800 to-blue-900 text-white shadow-sky-500/20',
+  'orange-red': 'from-rose-700 via-red-800 to-rose-950 text-white shadow-rose-500/20',
+  amber: 'from-amber-700 via-orange-800 to-amber-900 text-white shadow-amber-500/20',
 };
 
 export const KpiCard: React.FC<KpiCardProps> = ({
