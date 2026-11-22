@@ -98,3 +98,4 @@ export const PlaceholderEmptyState: React.FC<PlaceholderEmptyStateProps> = ({
     </Card>
   );
 };
+

@@ -1,0 +1,140 @@
+# Repository Folder Structure & File Index
+
+> **Product Name:** GateRail · DevSecOps Policy-as-Code  
+> **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
+> **Last updated:** Milestone M1 (Docs Migration), commit pending
+
+This document provides a complete directory tree of the repository and a file index explaining what each file contains and why it exists.
+
+---
+
+## 1. Directory Tree
+
+```
+DevSecops/
+├── .gitignore                          # Git ignore rules for secrets, build outputs, node_modules
+├── AGENTS.md                           # Root stub pointing to docs/01-AGENT-INSTRUCTIONS.md
+├── README.md                           # Root onboarding guide with Windows PowerShell commands
+├── docs/                               # Unified documentation directory (DOCS_PROTOCOL.md)
+│   ├── 00-INDEX.md                     # Map of all documentation files and update triggers
+│   ├── 01-AGENT-INSTRUCTIONS.md        # Governance, scope guard, and code standards
+│   ├── 02-PROJECT-BRIEF.md             # Project requirements, pipeline gates, and viva goals
+│   ├── 03-SYSTEM-ARCHITECTURE.md       # Mermaid architecture diagrams & API contracts
+│   ├── 04-DESIGN-SYSTEM.md             # Tokens, components, palette, and contrast audit
+│   ├── 05-FOLDER-STRUCTURE.md          # Repository tree and file-by-file index
+│   ├── 06-CODE-EXPLANATION.md          # Component, module, and hook technical defense
+│   ├── 07-DEVELOPMENT-LOG.md           # Append-only engineering log (DL-001 onward)
+│   ├── 08-DEPENDENCIES.md              # Package manifest and npm audit records
+│   ├── 09-MOCK-DATA-REGISTER.md        # Inventory of dummy datasets and backend plans
+│   ├── DOCS_PROTOCOL.md                # Permanent documentation governance protocol
+│   ├── design/                         # Design references and specifications
+│   │   ├── DESIGN_BRIEF_v2.md          # Commercial dashboard design brief
+│   │   ├── Screenshot 2026-11-22 115703.png
+│   │   ├── Screenshot 2026-11-22 115721.png
+│   │   └── Screenshot 2026-11-22 115744.png
+│   ├── review/                         # Milestone review packs (M{n}-review.md)
+│   └── screenshots/                    # Milestone visual evidence captures
+├── frontend/                           # GateRail frontend dashboard application
+│   ├── .env.example                    # Non-sensitive client environment template
+│   ├── .prettierrc                     # Prettier deterministic formatting rules
+│   ├── eslint.config.js                # ESLint flat configuration (TS, React Hooks, a11y)
+│   ├── index.html                      # Semantic HTML5 entry point
+│   ├── package.json                    # Package metadata, scripts, and dependencies
+│   ├── package-lock.json               # Deterministic dependency lockfile
+│   ├── tsconfig.json                   # TypeScript project references root
+│   ├── tsconfig.app.json               # Application code TypeScript strict config
+│   ├── tsconfig.node.json              # Build tooling TypeScript configuration
+│   ├── vite.config.ts                  # Vite config (Tailwind v4, React, Vitest)
+│   ├── public/                         # Static web assets (favicon, icons)
+│   └── src/
+│       ├── main.tsx                    # React DOM client mounting script
+│       ├── App.tsx                     # Router outlet & ThemeProvider container
+│       ├── index.css                   # Tailwind v4 theme tokens & typography imports
+│       ├── context/                    # React Context providers (ThemeContext)
+│       ├── utils/                      # Utilities (safeStorage, formatters)
+│       ├── types/                      # TypeScript domain models (missionControl, etc.)
+│       ├── data/                       # Static typed mock datasets
+│       ├── services/                   # Abstracted API & services layer
+│       ├── components/                 # UI components
+│       │   ├── common/                 # Primitives (KpiCard, OutcomeChip, Badges, States)
+│       │   ├── layout/                 # Shell (AppShell, Sidebar, Topbar, Navbar, PageHeader)
+│       │   └── mission-control/        # Signature interactions (GateRail, BeforeAfterScrubber)
+│       ├── pages/                      # 7 Application Views
+│       │   ├── Overview/               # Main operations center view
+│       │   ├── PipelineRuns/           # Runs catalog view
+│       │   ├── Findings/               # Security findings view
+│       │   ├── StageAnalysis/          # Per-tool deep-dive analysis view
+│       │   ├── FixChecklist/           # Prioritized remediation checklist view
+│       │   ├── RuntimePolicy/          # Kyverno admission policy simulator view
+│       │   └── Evidence/               # Compliance audit artifacts view
+│       └── test/                       # Vitest test setup and mock helpers
+├── backend/                            # [Planned] FastAPI REST backend
+├── app/                                # [Planned] Intentionally vulnerable demo microservice
+├── terraform/                          # [Planned] AWS Infrastructure as Code
+└── k8s/                                # [Planned] Kubernetes manifests & Kyverno policies
+```
+
+---
+
+## 2. File Index
+
+| File Path | What It Contains | Why It Exists |
+| :--- | :--- | :--- |
+| `.gitignore` | Ignore rules for keys, credentials, `.env*`, build outputs, logs, and `node_modules`. | Prevents accidental commits of secrets, runtime artifacts, and dependencies. |
+| `AGENTS.md` | 5-line stub pointing to `docs/01-AGENT-INSTRUCTIONS.md`. | Standard agent entry point at repo root for automated IDE tools. |
+| `README.md` | Windows PowerShell setup instructions, verification commands, and architecture summary. | Primary developer and examiner onboarding document at repo root. |
+| `docs/00-INDEX.md` | Catalog of all documentation files with single-line purpose and update trigger. | Central navigational index for the structured `docs/` architecture. |
+| `docs/01-AGENT-INSTRUCTIONS.md` | Complete rules, scope guard, code standards, and review pack protocol. | Enforces strict scope limits and coding standards across all AI agent sessions. |
+| `docs/02-PROJECT-BRIEF.md` | Detailed project specification, AWS architecture, tools, and academic goals. | Single source of truth for the academic final-year project requirements. |
+| `docs/03-SYSTEM-ARCHITECTURE.md` | Mermaid diagrams (pipeline, frontend layers, scanner data flow) and API contracts. | Architectural viva defense reference demonstrating end-to-end data pipelines. |
+| `docs/04-DESIGN-SYSTEM.md` | Palette tokens, typography, component patterns, and WCAG AA contrast audit ratios. | Design specification ensuring visual consistency and accessibility compliance. |
+| `docs/05-FOLDER-STRUCTURE.md` | This file: repository tree and comprehensive file index. | Explains directory organization and purpose of every file to examiners. |
+| `docs/06-CODE-EXPLANATION.md` | Technical explanations, data flows, accessibility, and viva Q&A for all components. | Explains the "why" and mechanics of every frontend module for viva defense. |
+| `docs/07-DEVELOPMENT-LOG.md` | Append-only history of milestones, features, changes, and architectural decisions. | Historical audit trail proving authentic iterative development. |
+| `docs/08-DEPENDENCIES.md` | Complete package manifest with versions, justifications, and security audit records. | Documents why each dependency was chosen over alternatives and tracks CVE hygiene. |
+| `docs/09-MOCK-DATA-REGISTER.md` | Inventory of all static mock data objects, consumer components, and backend mapping. | Tracks transition from mock datasets to future live FastAPI endpoints. |
+| `docs/DOCS_PROTOCOL.md` | Permanent protocol governing the multi-file documentation architecture. | Preserves document integrity and update discipline across tasks. |
+| `frontend/.env.example` | Template demonstrating safe `VITE_` variables with placeholder values. | Provides local configuration guidance without exposing secret keys. |
+| `frontend/.prettierrc` | Formatting rules (single quotes, 2-space indentation, trailing commas). | Enforces deterministic formatting across the frontend codebase. |
+| `frontend/eslint.config.js` | ESLint flat configuration for TypeScript, React Hooks, and JSX accessibility. | Catches syntax bugs, unused imports, and accessibility violations at compile time. |
+| `frontend/index.html` | HTML entry point with metadata, viewport, and title "GateRail · DevSecOps Policy-as-Code". | Web entry point for Vite application mounting. |
+| `frontend/package.json` | Package manifest defining scripts, dependencies, and metadata (`gaterail-dashboard`). | Defines frontend build scripts and dependency graph. |
+| `frontend/package-lock.json` | Deterministic lockfile pinning exact dependency versions. | Ensures reproducible installs across development and CI environments. |
+| `frontend/tsconfig.json` | Root TypeScript configuration file. | Coordinates TypeScript compiler settings across app and node scripts. |
+| `frontend/tsconfig.app.json` | TypeScript configuration for `src/` application code. | Enforces strict type checking across React components and services. |
+| `frontend/tsconfig.node.json` | TypeScript configuration for build tooling (`vite.config.ts`). | Type-checks Vite configuration and build scripts. |
+| `frontend/vite.config.ts` | Vite configuration embedding React, Tailwind v4, and Vitest. | Fast development server and production bundler configuration. |
+| `frontend/src/main.tsx` | React client entry point rendering `<App />` to DOM root. | Initializes React virtual DOM. |
+| `frontend/src/App.tsx` | Client router wrapping `ThemeProvider` and all 7 page routes. | Coordinates routing and theme state for the application. |
+| `frontend/src/index.css` | Tailwind CSS v4 `@theme` design tokens and self-hosted Inter and JetBrains Mono fonts. | Central design token definitions, fonts, and animation keyframes. |
+| `frontend/src/utils/storage.ts` | Defensive `localStorage` wrapper with try/catch and in-memory fallback. | Protects the application from crashing in privacy-restricted browser environments. |
+| `frontend/src/context/ThemeContext.tsx` | Theme state provider managing light/dark mode and persistence. | Manages dark mode toggle and syncs `dark` class to `<html>`. |
+| `frontend/src/types/missionControl.ts` | TypeScript interfaces for stages, runs, metrics, and gate nodes. | Type-safe domain models for pipeline simulation and before/after comparisons. |
+| `frontend/src/data/missionControlData.ts` | Static typed data for stages, runs (#42–#38), and 5 before/after security metrics. | Provides consistent baseline and remediated metrics for dashboard components. |
+| `frontend/src/components/common/Button.tsx` | Accessible button with focus rings and brand variants. | Standard interactive button primitive. |
+| `frontend/src/components/common/Card.tsx` | Card container with rounded corners and subtle border/shadow. | Reusable surface container for dashboard cards. |
+| `frontend/src/components/common/EmptyState.tsx` | Generic empty state component with call-to-action support. | Fallback display for empty datasets. |
+| `frontend/src/components/common/ErrorState.tsx` | Accessible error alert box with retry button. | Displays fetch errors with retry trigger. |
+| `frontend/src/components/common/KpiCard.tsx` | KPI metric card featuring count-up, gradient background, and tool provenance. | Highlights primary security indicators on Overview and detail pages. |
+| `frontend/src/components/common/OutcomeChip.tsx` | Positive outcome chip for resolved/zero metrics (e.g. "Resolved", "Passed"). | Visually celebrates eliminated security vulnerabilities. |
+| `frontend/src/components/common/PlaceholderEmptyState.tsx` | Designed placeholder with custom inline SVG illustrations for upcoming milestones. | Clean, non-distracting placeholder for views pending implementation. |
+| `frontend/src/components/common/SampleDataBadge.tsx` | Visual indicator that data is served from typed mock sources. | Fulfills requirement to indicate mock status until FastAPI backend is live. |
+| `frontend/src/components/common/SeverityBadge.tsx` | Accessible multi-modal severity badge (color + text label + semantic icon). | WCAG AA compliant indicator for Critical, High, Medium, Low findings. |
+| `frontend/src/components/common/SkeletonLoader.tsx` | Accessible skeleton loading placeholder with `role="status"`. | Prevents layout shift during async data loading. |
+| `frontend/src/components/common/StatusBadge.tsx` | Pipeline and gate status badge (Passed, Failed, Running, Skipped). | Displays gate status on runs and pipeline nodes. |
+| `frontend/src/components/layout/AppShell.tsx` | Master responsive layout shell coordinating Sidebar, Topbar, and content Outlet. | Provides consistent navigation, search, and responsive layout across all pages. |
+| `frontend/src/components/layout/Sidebar.tsx` | Collapsible light sidebar with grouped sections (Dashboard, Analysis, Reports). | Primary navigation component with active soft blue pill. |
+| `frontend/src/components/layout/Topbar.tsx` | Top bar with search (Ctrl+K), fullscreen, theme toggle, notifications, user chip. | Header containing search, notifications, user profile, and system utilities. |
+| `frontend/src/components/layout/NavItem.tsx` | Accessible NavLink wrapper with active state styling. | Individual navigation item inside the sidebar. |
+| `frontend/src/components/layout/PageHeader.tsx` | Breadcrumb, page title (H1), and one-line plain-English description. | Standardized header container rendered at the top of each view. |
+| `frontend/src/components/layout/CommandPalette.tsx` | Accessible `Ctrl+K` navigation dialog with search filtering and focus trap. | Quick-access keyboard command palette. |
+| `frontend/src/components/mission-control/GateRail.tsx` | 6-stage interactive gate rail with moving glowing packet, run chips, and replay. | Signature interaction demonstrating fail-secure pipeline execution. |
+| `frontend/src/components/mission-control/BeforeAfterScrubber.tsx` | Interactive slider with morphing metric bars, derived headline, and time pill. | Signature interaction demonstrating before-and-after vulnerability remediation. |
+| `frontend/src/pages/Overview/OverviewPage.tsx` | Overview operations center view uniting KPI cards, quick-links, and gate rail. | Central dashboard landing view for pipeline summary metrics. |
+| `frontend/src/pages/PipelineRuns/PipelineRunsPage.tsx` | Pipeline runs history view scaffold. | Historical log of CI/CD pipeline runs and failure stages. |
+| `frontend/src/pages/Findings/FindingsPage.tsx` | Security findings catalog view scaffold. | Filterable catalog of detected CVEs, secrets, and misconfigurations. |
+| `frontend/src/pages/StageAnalysis/StageAnalysisPage.tsx` | Per-tool deep-dive analysis view scaffold. | Tool-specific breakdown of gate rules and scan trends. |
+| `frontend/src/pages/FixChecklist/FixChecklistPage.tsx` | Prioritized remediation checklist view scaffold. | Interactive checklist for developers to remediate detected issues. |
+| `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx` | Kyverno admission policy simulator view scaffold. | Interactive admission controller simulator and enforcement log. |
+| `frontend/src/pages/Evidence/EvidencePage.tsx` | Compliance evidence artifacts view scaffold. | Audit-ready evidence artifacts from pipeline runs. |
+| `frontend/src/test/setup.ts` | Vitest test initialization extending jest-dom and polyfilling window.matchMedia. | Prepares testing environment for DOM assertion execution. |

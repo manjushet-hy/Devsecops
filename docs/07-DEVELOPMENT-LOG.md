@@ -315,109 +315,103 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - *Limits*: Headless browser screenshot generation inside sandbox blocked by environment windowing constraints; local visual inspection instructed via dev server.
   - *Follow-up*: Pause for user review before proceeding to Milestone M2.
 
+### [DL-008] 2026-11-05T16:05:00+05:30 — Mission Control Operations Center Redesign
+- **Type**: Design decision / Change
+- **Milestone**: M1 Polish & Mission Control Redesign
+- **References**: [DL-005], [DL-007]
+- **Previous behaviour**: The dashboard featured a desktop left sidebar and static placeholder KPI boxes. There was no interactive pipeline gate rail simulation, no live duration accumulation counter, and no before/after morphing scrubber derived from actual tool metrics.
+- **New behaviour**: Fully adopted the Mission Control design specified in `DESIGN_BRIEF.md` and visually referenced in `mission_control_reference.html`:
+  - **Visual Language & Atmosphere**: White and blue theme with deep blue-slate dark mode (`#0A1020`), subtle blue radial mesh background (`index.css`), frosted-glass cards (`backdrop-blur-md`, 20px radius, layered shadows), blue-indigo gradient highlights (`#2563EB` to `#6366F1`), Inter variable font for UI, and JetBrains Mono variable font for code, commit hashes, durations, and tabular figures.
+  - **Top Floating Pill Navigation**: Replaced the desktop left sidebar with a floating top pill menu (`Navbar.tsx`) centered inside a max-w-[1180px] canvas, providing navigation across all 7 views, quick search trigger (`Ctrl+K`), sample data pill, and dark mode toggle.
+  - **Command Palette**: Accessible `Ctrl+K` / `Cmd+K` dialog with search filtering across all views, theme toggle, and keyboard navigation.
+  - **Gate Rail (Signature Interaction 1)**: Horizontal track featuring 6 sequential nodes: Gitleaks (12s), SonarCloud + Checkov (65s), Docker build + Trivy (100s), Cosign + ECR push (22s), Kyverno admission (4s), ZAP scan (190s). Features animated glowing packet traveling along the rail, run switcher chips (#42 Passed, #41 Failed at Trivy, #40 Failed at SonarCloud, #39 Failed at Gitleaks, #38 Baseline), "Replay run" button, plain-English gate outcome descriptions, and a live duration counter adding elapsed gate time to the 32s baseline (reaching 7m 05s for run #42).
+  - **Before/After Scrubber (Signature Interaction 2)**: Slider (0% Before to 100% After) that dynamically recalculates the hero headline: `X of 55 tracked issues eliminated` (52 at 100%), gate time pill displaying `Gates add +6m 33s to each run` (+393s derived directly from gate durations), 5 morphing metric bars with current and previous values (Critical CVEs 12➔0, Leaked secrets 4➔0, Misconfigurations 31➔3, ZAP high alerts 5➔0, Unsigned images 3➔0), initial glide animation respecting `prefers-reduced-motion`, and a visually hidden semantic data table for screen reader accessibility.
+  - **Test Suite & JSDOM Hardening**: Added unit tests covering derived metrics, slider positions, and replay simulations for passed, failed, and baseline runs. Added JSDOM `window.matchMedia` polyfill in `src/test/setup.ts`.
+- **Why it was done**:
+  - *Engineering rationale*: In an academic viva defense and SOC operations dashboard, demonstrating *why* DevSecOps pipelines exist requires presenting the security delta: what happens when code has no controls vs. when every gate actively halts misconfigurations and vulnerabilities. The Gate Rail and Before/After Scrubber provide intuitive visual and dynamic evidence of this pipeline-as-code enforcement.
+  - *Alternatives considered & rejected*:
+    - *Retaining heavy left sidebar*: Rejected because Mission Control layout prioritizes horizontal pipeline track visibility and focused canvas reading.
+    - *Static before-and-after numbers*: Rejected because interactive scrubbing demonstrates progressive remediation across all 5 key metrics and makes the trade-off (security vs +6m 33s runtime) clear to examiners.
+- **Files created or modified**:
+  - `frontend/src/types/missionControl.ts`: Domain models for gate stages, runs, tracked metrics, and gate node statuses.
+  - `frontend/src/data/missionControlData.ts`: Static typed data for stages (durations), runs (#42–#38), and tracked metrics (before/after values).
+  - `frontend/src/index.css`: Mission Control CSS tokens, frosted glass, radial mesh background, and gate animations.
+  - `frontend/src/components/layout/Navbar.tsx`: Top floating pill navigation with brand, links, search button, sample data pill, and theme toggle.
+  - `frontend/src/components/layout/AppShell.tsx`: Centered 1180px container layout using Navbar and router Outlet.
+  - `frontend/src/components/mission-control/GateRail.tsx`: Interactive 6-node pipeline track with packet animation, run chips, replay simulation, and live runtime counter.
+  - `frontend/src/components/mission-control/BeforeAfterScrubber.tsx`: Interactive slider with morphing progress bars, derived headline, gate time pill, and accessible table.
+  - `frontend/src/pages/Overview/OverviewPage.tsx`: Integrated Gate Rail and Scrubber into Overview page.
+  - `frontend/src/test/setup.ts`: Added JSDOM `window.matchMedia` polyfill.
+  - `frontend/src/components/mission-control/__tests__/BeforeAfterScrubber.test.tsx`: Unit tests verifying derived headline and metric bars.
+  - `frontend/src/components/mission-control/__tests__/GateRail.test.tsx`: Unit tests verifying gate simulation, duration counter, and failure node states.
+  - `frontend/src/pages/Overview/__tests__/OverviewPage.test.tsx`: Unit tests verifying Mission Control overview rendering.
+  - `docs/DEVELOPMENT_LOG.md`: Appended entry DL-008, updated File Index, Errors, and Next Steps.
+- **How to verify**:
+  - Run `cd frontend; npm run type-check`: 0 errors.
+  - Run `cd frontend; npm run lint`: 0 errors, 0 warnings.
+  - Run `cd frontend; npm run test`: 8 test suites passed (19 tests passed).
+  - Run `cd frontend; npm run build`: Production bundle generated cleanly in 4.81s.
+  - Run `cd frontend; npm run dev`: Open `http://localhost:5173` to test Gate Rail simulation, run switching (#42 through #38), "Replay run", Before/After slider scrubbing, and `Ctrl+K` command palette.
+- **Risks, limits or follow-ups**:
+  - *Limits*: Scrubber and Gate Rail currently use typed client mock data; API abstraction for live FastAPI integration will be introduced in M2.
+  - *Follow-up*: Pause for user review before proceeding to Milestone M2.
+
+### [DL-009] 2026-11-22T12:25:00+05:30 — Unified Documentation Protocol Migration (DOCS_PROTOCOL.md)
+- **Type**: Change / Refactor
+- **Milestone**: Milestone M1 Polish & Docs Migration
+- **References**: [DL-001], [DL-002], [DL-003], [DL-004], [DL-005], [DL-006], [DL-007], [DL-008]
+- **Previous behaviour**: All architectural documentation, viva rationale, dependency tables, and file indexes were concentrated inside a single large file (`docs/DEVELOPMENT_LOG.md`), and agent rules were duplicated in root `AGENTS.md`.
+- **New behaviour**: Fully restructured the documentation architecture into single-purpose modular documents inside `docs/` adhering to `docs/DOCS_PROTOCOL.md`:
+  - `git mv docs/DEVELOPMENT_LOG.md docs/07-DEVELOPMENT-LOG.md` (preserved full git commit history).
+  - Extracted dependency table and npm audit records into `docs/08-DEPENDENCIES.md`.
+  - Extracted repository tree and file index into `docs/05-FOLDER-STRUCTURE.md`.
+  - Moved full agent guidelines into `docs/01-AGENT-INSTRUCTIONS.md` and replaced root `AGENTS.md` with a 5-line pointer stub.
+  - Created central navigation map in `docs/00-INDEX.md` with update triggers.
+  - Authored comprehensive project brief in `docs/02-PROJECT-BRIEF.md` establishing the GateRail product name and academic context.
+  - Codified end-to-end architecture, layered frontend flow, scanner pipelines, and API contract table in `docs/03-SYSTEM-ARCHITECTURE.md`.
+  - Merged design briefs into `docs/04-DESIGN-SYSTEM.md` including tokens, typography, and mathematical WCAG AA contrast audit ratios.
+  - Created component-by-component viva defense reference in `docs/06-CODE-EXPLANATION.md`.
+  - Established mock dataset inventory and transition tracking in `docs/09-MOCK-DATA-REGISTER.md`.
+  - Updated root `README.md` to point to `docs/00-INDEX.md`.
+- **Old-to-New Path Mapping**:
+  - `docs/DEVELOPMENT_LOG.md` ➔ `docs/07-DEVELOPMENT-LOG.md`
+  - Inline Dependency Table ➔ `docs/08-DEPENDENCIES.md`
+  - Inline File Index ➔ `docs/05-FOLDER-STRUCTURE.md`
+  - `AGENTS.md` (content) ➔ `docs/01-AGENT-INSTRUCTIONS.md`
+  - `AGENTS.md` (root) ➔ 5-line stub pointing to `docs/01-AGENT-INSTRUCTIONS.md`
+- **Why it was done**:
+  - *Engineering rationale*: Modular documentation prevents single-file bloat, guarantees clear ownership per document type, enforces explicit update triggers per engineering event, and provides focused reading for examiners during viva defense.
+  - *Alternatives considered & rejected*: Retaining a monolithic 50KB+ log. Rejected because navigating tokens, API schemas, and viva explanations in one file is error-prone and hard to maintain across multiple agent sessions.
+- **Files created or modified**:
+  - `docs/00-INDEX.md`: Master documentation map.
+  - `docs/01-AGENT-INSTRUCTIONS.md`: Complete agent rules and review pack template.
+  - `AGENTS.md`: 5-line stub pointing to `docs/01-AGENT-INSTRUCTIONS.md`.
+  - `docs/02-PROJECT-BRIEF.md`: Project scope, tools, and academic goals.
+  - `docs/03-SYSTEM-ARCHITECTURE.md`: Architecture diagrams and API contract.
+  - `docs/04-DESIGN-SYSTEM.md`: Design tokens, components, and contrast ratios.
+  - `docs/05-FOLDER-STRUCTURE.md`: Repository tree and file index.
+  - `docs/06-CODE-EXPLANATION.md`: Component walkthroughs and viva defense Q&A.
+  - `docs/07-DEVELOPMENT-LOG.md`: Renamed log with DL-009 and migration pointers.
+  - `docs/08-DEPENDENCIES.md`: Dependency manifest and npm audit log.
+  - `docs/09-MOCK-DATA-REGISTER.md`: Mock dataset registry.
+  - `README.md`: Updated to link to `docs/00-INDEX.md`.
+- **How to verify**:
+  - Verify every file exists in `docs/` (`00` to `09`).
+  - Run `git status` to verify file renames and additions.
+- **Risks, limits or follow-ups**:
+  - Proceed to Step 2 & 3: Restate design goals and implement GateRail commercial admin template redesign per `DESIGN_BRIEF_v2.md`.
+
 ---
 
 ## 3. Dependency Table
 
-### Runtime & System Environment
-- **Node.js**: `v22.21.0`
-- **npm**: `10.9.4`
-- **Tailwind CSS**: `tailwindcss@4.3.4` with `@tailwindcss/vite@4.3.4` (Tailwind CSS v4 native Vite integration)
-
-### Production & Development Dependencies
-
-| Package | Purpose | Why Chosen Over Alternatives | Installed Version |
-| :--- | :--- | :--- | :--- |
-| `react` | Core UI library | Declarative component model, robust hooks ecosystem, and virtual DOM state rendering. | `19.3.1` |
-| `react-dom` | React DOM renderer | Renders React components to browser DOM nodes. | `19.3.1` |
-| `react-router-dom` | Client-side routing | Declarative client-side routing across all 7 views with active link states and URL syncing. | `7.18.5` |
-| `lucide-react` | Semantic SVG icons | Tree-shakeable, lightweight icons essential for SOC indicators and WCAG non-color severity badges. | `0.475.0` |
-| `@fontsource-variable/inter` | Variable UI typography | Clean, modern SaaS aesthetic (Linear/Vercel standard) self-hosted with variable axes. | `5.3.0` |
-| `@fontsource-variable/jetbrains-mono` | Monospace typography | High legibility for commit hashes, paths, code, and tabular numbers across metrics. | `5.3.0` |
-| `vite` | Build tool & dev server | Native ES modules, sub-second HMR, fast production bundling, and zero Webpack configuration overhead. | `6.1.0` |
-| `@vitejs/plugin-react` | Vite React integration | Enables Fast Refresh and JSX/TSX transformations using Babel/SWC. | `4.7.0` |
-| `tailwindcss` | Utility CSS framework | Version 4: CSS-first configuration, instant compilation, and low runtime footprint. | `4.3.4` |
-| `@tailwindcss/vite` | Tailwind v4 Vite plugin | Official Vite plugin for Tailwind v4: eliminates need for postcss.config.js and tailwind.config.js. | `4.3.4` |
-| `typescript` | Static type checker | Enforces strict compile-time types for domain models and UI props, eliminating runtime type errors. | `5.9.3` |
-| `@types/react` | React TypeScript types | Type declarations for React components, hooks, and synthetic events. | `19.3.0` |
-| `@types/react-dom` | React DOM TypeScript types | Type declarations for DOM mounting and client APIs. | `19.3.0` |
-| `@types/node` | Node.js TypeScript types | Type definitions for Node runtime APIs used in tooling configurations. | `22.20.5` |
-| `eslint` | Linter | Static code analysis enforcing clean code patterns and preventing security bugs. | `9.39.5` |
-| `typescript-eslint` | TypeScript ESLint tooling | Allows ESLint to parse and lint TypeScript files with strict type-aware rules. | `8.72.1` |
-| `eslint-plugin-react-hooks` | React Hooks linter | Enforces the Rules of Hooks (dependencies, calling conventions). | `5.2.0` |
-| `eslint-plugin-jsx-a11y` | Accessibility linter | Flags WCAG compliance violations in JSX markup at compile time. | `6.10.2` |
-| `prettier` | Opinionated code formatter | Enforces deterministic formatting across all files. | `3.9.10` |
-| `vitest` | Unit & component test runner | Blazing-fast test runner sharing Vite's pipeline, eliminating double-transpilation. | `3.2.7` |
-| `jsdom` | Headless browser DOM | Emulates browser DOM APIs in Node for Testing Library execution. | `26.1.0` |
-| `@testing-library/react` | Component testing library | Tests React components from the end-user perspective rather than implementation details. | `16.3.3` |
-| `@testing-library/jest-dom` | DOM matcher assertions | Extends Vitest `expect` with custom DOM assertions (`toBeInTheDocument`, etc.). | `6.9.1` |
-| `@testing-library/user-event` | User event simulator | Accurately simulates real user clicks, keyboard navigation, and focus events. | `14.6.8` |
-
-### Security Hygiene: npm Audit Record
-- **Command Executed**: `npm audit` (within `frontend/`)
-- **Result**: `15 vulnerabilities (13 moderate, 2 critical)`
-- **Vulnerability Breakdown**:
-  - `tinypool` (Critical): Prototype pollution in worker thread options used internally by `vitest` in development.
-  - `minimatch` (Moderate): Glob amplification ReDoS risk used by development linter dependencies (`@eslint/config-array`).
-  - `@vitest/mocker` (Moderate): File read via redirect mock in vitest development runner.
-- **Risk Assessment**: All 15 vulnerabilities reside exclusively in devDependencies (`vitest` and `eslint`). Zero vulnerabilities exist in client-side production runtime bundles. Lockfile committed.
+> **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.
 
 ---
 
 ## 4. File Index
 
-| File Path | Purpose |
-| :--- | :--- |
-| `.gitignore` | Prevents secrets, `.env` files, Vite cache, build outputs, and dependencies from being tracked by git. |
-| `AGENTS.md` | Persistent rules, scope guard, and code standards for AI agents working on this repository. |
-| `README.md` | Primary setup guide on Windows PowerShell, architecture overview, and verification instructions. |
-| `docs/DEVELOPMENT_LOG.md` | Single source of truth: append-only development log, viva rationale, dependencies, and file index. |
-| `frontend/.env.example` | Template demonstrating expected Vite environment variables without exposing secrets. |
-| `frontend/.prettierrc` | Code formatting configuration rules. |
-| `frontend/eslint.config.js` | ESLint flat configuration for TypeScript, React Hooks, and JSX accessibility. |
-| `frontend/index.html` | HTML entry point with semantic attributes and viewport configuration. |
-| `frontend/package.json` | Manifest defining dependencies, scripts, and build metadata. |
-| `frontend/package-lock.json` | Deterministic lockfile pinning exact dependency versions. |
-| `frontend/tsconfig.json` | Root TypeScript project reference file. |
-| `frontend/tsconfig.app.json` | TypeScript configuration for application source code. |
-| `frontend/tsconfig.node.json` | TypeScript configuration for Vite and build tooling. |
-| `frontend/vite.config.ts` | Vite configuration embedding React, Tailwind v4, and Vitest. |
-| `frontend/src/main.tsx` | Client mounting script rendering the React application to the DOM. |
-| `frontend/src/App.tsx` | Router definition and ThemeProvider container for all 7 views. |
-| `frontend/src/index.css` | Tailwind CSS v4 `@theme` design tokens and self-hosted Inter and JetBrains Mono variable fonts. |
-| `frontend/src/utils/storage.ts` | Defensive LocalStorage wrapper with try/catch and in-memory dictionary fallback. |
-| `frontend/src/context/ThemeContext.tsx` | Theme state provider managing light/dark mode and localStorage persistence. |
-| `frontend/src/components/common/SampleDataBadge.tsx` | Visual indicator that metrics are currently powered by sample data. |
-| `frontend/src/components/common/SeverityBadge.tsx` | Accessible multi-modal severity badge (color + text label + semantic icon; Low=Slate, Info=Violet). |
-| `frontend/src/components/common/StatusBadge.tsx` | Pipeline and gate status indicator badge. |
-| `frontend/src/components/common/OutcomeChip.tsx` | Positive outcome indicator chip (e.g. "Resolved", "Gate passed") for zero/resolved metric values. |
-| `frontend/src/components/common/KpiCard.tsx` | SaaS metric card component with definition tooltips, tabular figures, and mini progress bars. |
-| `frontend/src/components/common/Card.tsx` | Card-based layout container component with 16px radius and layered shadows. |
-| `frontend/src/components/common/Button.tsx` | Keyboard-accessible button with blue focus ring and brand variants. |
-| `frontend/src/components/common/SkeletonLoader.tsx` | Accessible skeleton loading placeholder. |
-| `frontend/src/components/common/EmptyState.tsx` | Standard empty state display component. |
-| `frontend/src/components/common/ErrorState.tsx` | Error alert component featuring retry action. |
-| `frontend/src/components/common/PlaceholderEmptyState.tsx` | Designed empty states featuring bespoke inline SVG illustrations for pending milestones. |
-| `frontend/src/components/layout/NavItem.tsx` | Sidebar navigation link component with active blue tint and icon rail collapse support. |
-| `frontend/src/components/layout/Sidebar.tsx` | White-and-blue SaaS sidebar collapsible to an icon rail, with mobile drawer. |
-| `frontend/src/components/layout/Topbar.tsx` | Header bar featuring Command Palette search trigger, sample data pill, and theme toggle. |
-| `frontend/src/components/layout/PageHeader.tsx` | Dedicated header component rendering page title and description once per view. |
-| `frontend/src/components/layout/CommandPalette.tsx` | Accessible keyboard-first navigation dialog with search filtering and focus trap. |
-| `frontend/src/components/layout/AppShell.tsx` | Responsive layout coordinator wrapping Sidebar, Topbar, and content Outlet. |
-| `frontend/src/pages/Overview/OverviewPage.tsx` | Overview view featuring product-grade KPI cards and 6-stage pipeline architecture. |
-| `frontend/src/pages/PipelineRuns/PipelineRunsPage.tsx` | Pipeline runs view scaffold with designed empty state. |
-| `frontend/src/pages/Findings/FindingsPage.tsx` | Findings catalog view scaffold with designed empty state. |
-| `frontend/src/pages/StageAnalysis/StageAnalysisPage.tsx` | Stage analysis view scaffold with designed empty state. |
-| `frontend/src/pages/FixChecklist/FixChecklistPage.tsx` | Fix checklist view scaffold with designed empty state. |
-| `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx` | Runtime admission policy simulator view scaffold with designed empty state. |
-| `frontend/src/pages/Evidence/EvidencePage.tsx` | Compliance evidence artifacts view scaffold with designed empty state. |
-| `frontend/src/test/setup.ts` | Vitest test environment initialization script extending jest-dom. |
-| `frontend/src/components/common/__tests__/SeverityBadge.test.tsx` | Tests confirming severity text label and icon rendering. |
-| `frontend/src/components/common/__tests__/KpiCard.test.tsx` | Tests verifying KPI card rendering, tabular numbers, and outcome chips. |
-| `frontend/src/components/common/__tests__/ErrorState.test.tsx` | Tests verifying error message rendering and retry trigger. |
-| `frontend/src/components/common/__tests__/SampleDataBadge.test.tsx` | Tests verifying sample data badge status role. |
-| `frontend/src/components/layout/__tests__/CommandPalette.test.tsx` | Tests verifying command palette filtering and escape handling. |
-| `frontend/src/pages/Overview/__tests__/OverviewPage.test.tsx` | Tests verifying overview page title and preview cards. |
+> **Migration Pointer:** The complete repository directory tree and comprehensive file index have been moved to [`docs/05-FOLDER-STRUCTURE.md`](file:///d:/DevSecops/docs/05-FOLDER-STRUCTURE.md) per `DOCS_PROTOCOL.md`.
 
 ---
 
@@ -427,13 +421,14 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 | :--- | :--- | :--- | :--- |
 | *ERR-000* | Initial repository initialization. | N/A | Clean git setup verified via PowerShell git commands. |
 | *ERR-001* | `EPERM: operation not permitted, mkdir` on Windows sandbox during `npm install`. | Windows sandbox filesystem virtualization briefly conflicts with nested directory creation during Arborist package extraction. | Re-ran install in clean state with full filesystem access; resolved all missing transitive modules (`object-keys/isArguments.js`). Verified via `npm run lint`, `npm run type-check`, and `npm run test` passing with 0 errors. |
+| *ERR-002* | `TypeError: window.matchMedia is not a function` during Vitest runs in JSDOM environment. | JSDOM does not implement CSS Media Queries (`window.matchMedia`) by default, causing `prefers-reduced-motion` queries to throw exceptions in component tests. | Added defensive check (`typeof window.matchMedia === 'function'`) in components and added standard mock implementation in `frontend/src/test/setup.ts`. Verified by running `npm run test` (8 test suites, 19 tests all passing). |
 
 ---
 
 ## 6. Known Issues and Next Steps
 
 - **Known Issues**:
-  - The 7 views currently render Milestone M1 scaffold cards and placeholders.
+  - The 6 non-overview views currently render Milestone M1 scaffold cards and placeholders.
   - Domain models, services layer, and mock data will be implemented in Milestone M2.
 - **Next Steps (Milestone Sequence)**:
   - **M1 Checkpoint**: **PAUSE FOR USER REVIEW** as mandated by Section 10 of the brief.

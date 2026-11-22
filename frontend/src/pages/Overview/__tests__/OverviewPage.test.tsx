@@ -1,6 +1,6 @@
 /**
  * OverviewPage Component Tests
- * Verifies that the initial overview view renders the page title and preview cards.
+ * Verifies that the Mission Control Overview view mounts the dynamic scrubber and gate rail.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -8,12 +8,12 @@ import { render, screen } from '@testing-library/react';
 import { OverviewPage } from '../OverviewPage';
 
 describe('OverviewPage', () => {
-  it('renders the executive overview title and metric preview cards', () => {
+  it('renders the Mission Control headline and signature interaction sections', () => {
     render(<OverviewPage />);
-    expect(screen.getByText('Executive Security Overview')).toBeInTheDocument();
-    expect(screen.getByText('Critical CVEs')).toBeInTheDocument();
-    expect(screen.getByText('Leaked Secrets')).toBeInTheDocument();
-    expect(screen.getByText('Latest Run Status')).toBeInTheDocument();
+    expect(
+      screen.getByText(/tracked issues eliminated/i)
+    ).toBeInTheDocument();
+    expect(screen.getByText('Before and after')).toBeInTheDocument();
+    expect(screen.getByText('Gate rail')).toBeInTheDocument();
   });
 });
-

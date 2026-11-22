@@ -27,3 +27,4 @@ describe('KpiCard', () => {
     expect(screen.getByText('Resolved')).toBeInTheDocument();
   });
 });
+

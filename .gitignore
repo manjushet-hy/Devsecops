@@ -35,6 +35,7 @@ pnpm-debug.log*
 # OS and Editor artifacts
 .DS_Store
 Thumbs.db
+*.zip
 .vscode/
 .idea/
 *.swp

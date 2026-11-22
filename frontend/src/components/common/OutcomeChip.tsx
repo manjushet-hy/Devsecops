@@ -32,3 +32,4 @@ export const OutcomeChip: React.FC<OutcomeChipProps> = ({
     </span>
   );
 };
+

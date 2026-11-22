@@ -1,63 +1,32 @@
 /**
- * SaaS AppShell Layout Component
- * Coordinates the master application layout:
- * - Collapsible icon rail / expanded white-and-blue sidebar
- * - Minimalist top bar with Command Palette trigger
+ * Mission Control AppShell Layout Component
+ * Modern layout matching mission_control_reference.html:
+ * - Floating top pill navigation with brand logo, quick search, and theme toggle
  * - Global accessible Command Palette modal
- * - Max content container (~1440px) on 8-pixel spacing grid
+ * - Centered max-width (1180px) content container with soft radial ambient mesh
  */
 
 import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { Sidebar } from './Sidebar';
-import { Topbar } from './Topbar';
+import { Navbar } from './Navbar';
 import { CommandPalette } from './CommandPalette';
-import { safeStorage } from '../../utils/storage';
-
-const SIDEBAR_COLLAPSED_KEY = 'devsecops_sidebar_collapsed';
 
 export const AppShell: React.FC = () => {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
-  // Initialize sidebar collapsed state from safeStorage
-  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
-    return safeStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
-  });
-
-  const handleToggleCollapse = () => {
-    setIsCollapsed((prev) => {
-      const next = !prev;
-      safeStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
-      return next;
-    });
-  };
-
   return (
-    <div className="flex min-h-screen bg-slate-50/70 font-sans text-slate-900 transition-colors duration-200 dark:bg-[#0B1220] dark:text-slate-100">
-      {/* Navigation Sidebar */}
-      <Sidebar
-        isMobileOpen={mobileOpen}
-        onMobileClose={() => setMobileOpen(false)}
-        isCollapsed={isCollapsed}
-        onToggleCollapse={handleToggleCollapse}
-      />
+    <div className="min-h-screen">
+      <div className="mx-auto max-w-[1180px] px-4 pt-3 pb-14 sm:px-5">
+        {/* Floating Top Navbar */}
+        <Navbar onOpenCommandPalette={() => setCommandPaletteOpen(true)} />
 
-      {/* Main Execution View */}
-      <div className="flex flex-1 flex-col overflow-x-hidden">
-        <Topbar
-          onMenuToggle={() => setMobileOpen((prev) => !prev)}
-          onOpenCommandPalette={() => setCommandPaletteOpen(true)}
-        />
-
-        <main id="main-content" className="flex-1 p-6 lg:p-8">
-          <div className="mx-auto max-w-[1440px]">
-            <Outlet />
-          </div>
+        {/* Primary Page Outlet */}
+        <main id="main-content" className="pt-2">
+          <Outlet />
         </main>
       </div>
 
-      {/* Accessible Command Palette */}
+      {/* Accessible Command Palette Dialog */}
       <CommandPalette
         isOpen={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}

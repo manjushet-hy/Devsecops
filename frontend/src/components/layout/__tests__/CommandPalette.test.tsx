@@ -34,3 +34,4 @@ describe('CommandPalette', () => {
     expect(screen.getByText('Runtime Policy')).toBeInTheDocument();
   });
 });
+
