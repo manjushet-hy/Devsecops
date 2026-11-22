@@ -2,7 +2,7 @@
 
 > **Product Name:** GateRail · DevSecOps Policy-as-Code  
 > **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
-> **Last updated:** Milestone M1 (GateRail Clean-up), commit pending
+> **Last updated:** Milestone M2 (Review Fixes & Services Layer Integration)
 
 This repository maintains single-purpose, structured documentation inside `docs/`. Every file has a specific purpose and a defined update trigger.
 

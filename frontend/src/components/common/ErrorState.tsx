@@ -8,13 +8,15 @@ import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from './Button';
 
-interface ErrorStateProps {
+export interface ErrorStateProps {
+  title?: string;
   message?: string;
   onRetry?: () => void;
   className?: string;
 }
 
 export const ErrorState: React.FC<ErrorStateProps> = ({
+  title = 'Pipeline Data Error',
   message = 'Failed to load security pipeline data. Please verify network connectivity.',
   onRetry,
   className = '',
@@ -29,7 +31,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
         <AlertTriangle className="h-6 w-6" aria-hidden="true" />
       </div>
       <h3 className="mt-3 text-sm font-semibold text-red-900 dark:text-red-200">
-        Pipeline Data Error
+        {title}
       </h3>
       <p className="mt-1 max-w-md text-xs text-red-700 dark:text-red-300">{message}</p>
       {onRetry && (

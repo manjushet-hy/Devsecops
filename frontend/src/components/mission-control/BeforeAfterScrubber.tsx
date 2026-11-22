@@ -16,14 +16,19 @@ import {
   GATE_STAGES,
   formatDuration,
 } from '../../data/missionControlData';
+import { TrackedMetric } from '../../types/models';
 
-interface BeforeAfterScrubberProps {
+export interface BeforeAfterScrubberProps {
+  metrics?: TrackedMetric[];
+  addedTimeFormatted?: string;
   initialProgress?: number; // 0 (Before) to 1 (After)
   className?: string;
   onProgressChange?: (progress: number, eliminated: number, total: number) => void;
 }
 
 export const BeforeAfterScrubber: React.FC<BeforeAfterScrubberProps> = ({
+  metrics = TRACKED_METRICS,
+  addedTimeFormatted,
   initialProgress = 0,
   className = '',
   onProgressChange,
@@ -31,10 +36,10 @@ export const BeforeAfterScrubber: React.FC<BeforeAfterScrubberProps> = ({
   const [progress, setProgress] = useState<number>(initialProgress);
   const animationFrameRef = useRef<number | null>(null);
 
-  // Total baseline issues (55)
+  // Total baseline issues
   const totalBefore = useMemo(
-    () => TRACKED_METRICS.reduce((sum, m) => sum + m.before, 0),
-    []
+    () => metrics.reduce((sum, m) => sum + m.before, 0),
+    [metrics]
   );
 
   // Added pipeline gate execution time (+6m 33s)
@@ -43,9 +48,11 @@ export const BeforeAfterScrubber: React.FC<BeforeAfterScrubberProps> = ({
     []
   );
 
-  // Current interpolated values for all 5 metrics
+  const formattedGateTime = addedTimeFormatted || `+${formatDuration(totalGateTime)}`;
+
+  // Current interpolated values for all metrics
   const currentMetrics = useMemo(() => {
-    return TRACKED_METRICS.map((metric) => {
+    return metrics.map((metric) => {
       const interpolated = metric.before + (metric.after - metric.before) * progress;
       const rounded = Math.round(interpolated);
       const barPercent = Math.max((rounded / metric.before) * 100, 1.5);
@@ -55,7 +62,7 @@ export const BeforeAfterScrubber: React.FC<BeforeAfterScrubberProps> = ({
         barPercent,
       };
     });
-  }, [progress]);
+  }, [metrics, progress]);
 
   // Derived count of eliminated issues
   const currentTotalRemaining = useMemo(
@@ -146,7 +153,7 @@ export const BeforeAfterScrubber: React.FC<BeforeAfterScrubberProps> = ({
             data-testid="gate-time-pill"
             className="rounded-full border border-[var(--bd)] bg-[var(--cd)] px-3 py-1 text-xs font-semibold text-[var(--mu)]"
           >
-            Gates add +{formatDuration(totalGateTime)} to each run
+            Gates add {formattedGateTime.startsWith('+') ? formattedGateTime : `+${formattedGateTime}`} to each run
           </span>
         </div>
 

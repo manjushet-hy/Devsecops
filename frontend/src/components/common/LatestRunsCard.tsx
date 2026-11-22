@@ -8,13 +8,22 @@
  */
 
 import React from 'react';
-import { PIPELINE_RUNS } from '../../data/missionControlData';
+import { Run } from '../../types/models';
+import { MOCK_RUNS } from '../../services/mockData';
 import { StatusBadge } from './StatusBadge';
 import { GitCommit, GitBranch, Clock } from 'lucide-react';
 
-export const LatestRunsCard: React.FC = () => {
+export interface LatestRunsCardProps {
+  runs?: Run[];
+  className?: string;
+}
+
+export const LatestRunsCard: React.FC<LatestRunsCardProps> = ({
+  runs = MOCK_RUNS,
+  className = '',
+}) => {
   return (
-    <div className="overflow-x-auto">
+    <div className={`overflow-x-auto ${className}`}>
       <table className="w-full text-left text-xs">
         <thead className="border-b border-slate-100 bg-slate-50/75 dark:border-slate-800 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
           <tr>
@@ -26,7 +35,7 @@ export const LatestRunsCard: React.FC = () => {
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
-          {PIPELINE_RUNS.map((run) => (
+          {runs.map((run) => (
             <tr
               key={run.id}
               className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40"

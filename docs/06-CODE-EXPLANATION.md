@@ -145,9 +145,59 @@ This document provides a technical walkthrough for each frontend component, hook
 ## 9. `PipelineDurationChart.tsx` (Pipeline Duration Trend Area Chart)
 - **Purpose**: Displays execution duration across pipeline runs (#38 baseline through #42 hardened release).
 - **Where Used**: `OverviewPage.tsx`, `PipelineRunsPage.tsx`.
-- **Data Source**: `PIPELINE_RUNS` in `missionControlData.ts`.
-- **How It Works**: Uses Recharts `AreaChart` with an SVG linear gradient fill (`#2563EB`), subtle horizontal dashed gridlines, and a custom tooltip displaying run outcome and failure stage.
+- **Data Source**: `Run[]` prop from `runService.ts` via services layer.
+- **How It Works**: Uses Recharts `AreaChart` with an SVG linear gradient fill (`#2563EB`), interactive toggle buttons (All, Passed, Failed), subtle horizontal dashed gridlines, a custom tooltip displaying run outcome and failure stage, and a hidden semantic table (`.sr-only`) for accessibility.
 - **Viva Defense Question & Answer**:
   - *Question*: "What does the sudden drop in duration for Run #39 represent?"
   - *Answer*: "Run #39 failed at Gate 1 (Gitleaks) after only 12 seconds due to an exposed AWS key. Because the pipeline is fail-secure, execution halted immediately, preventing wasted cloud compute on subsequent stages like container builds and ZAP scans."
+
+---
+
+## 10. `SkeletonLoader.tsx` (Accessible Loading Shimmer Placeholder)
+- **Purpose**: Displays an animated shimmer placeholder while asynchronous data is fetching, preventing Cumulative Layout Shift (CLS).
+- **Where Used**: `OverviewPage.tsx`, detail pages during data loading.
+- **Accessibility Notes**: Features `role="status"`, `aria-busy="true"`, and a hidden screen reader announcement (`<span className="sr-only">Loading content...</span>`).
+- **Why Restored**: Mandatory design rule requiring clear loading, empty, and error states on every page.
+
+---
+
+## 11. `EmptyState.tsx` (Generic Empty State Primitive)
+- **Purpose**: Displays a friendly message, icon, and optional action button when catalog queries or filters return zero records.
+- **Where Used**: Catalog views and fallback empty states.
+- **Inputs (Props)**: `title`, `description`, `icon`, `actionLabel`, `onAction`.
+- **Why Restored**: Ensures views never present blank containers or silent blanks when datasets are cleared or filters match zero items.
+
+---
+
+## 12. `LessonsTable.tsx` (Lessons from the Results Table)
+- **Purpose**: Translates quantitative pipeline metrics into qualitative engineering takeaways and academic viva defense insights.
+- **Where Used**: `OverviewPage.tsx`.
+- **Data Source**: `MetricSummary` prop from `summaryService.ts` hydrated into text from `src/content/lessons.ts`.
+- **How It Works**:
+  1. Interpolates exact metric deltas (e.g., "12 Critical CVEs eliminated", "4 secrets blocked", "+6m 33s gate overhead").
+  2. Renders expandable viva defense tip cards with explicit answers to common examiner questions.
+  3. Includes accessible hidden table (`<table className="sr-only">`) for screen readers.
+
+---
+
+## 13. `useAsync.ts` (Asynchronous State Management Hook)
+- **Purpose**: Manages `{ data, loading, error, execute }` lifecycle for data-fetching views.
+- **Where Used**: `OverviewPage.tsx` and all forthcoming detail pages.
+- **How It Works**: Executes the async promise on mount (if `immediate: true`), provides unmount protection via `isMountedRef`, and exposes an `execute()` function to support clean retry flows on failure.
+
+---
+
+## 14. `api.ts` (Transport Client & Strict Mock Switch)
+- **Purpose**: Centralizes HTTP requests to the backend with explicit mode control.
+- **Features**:
+  - Controlled strictly by `VITE_USE_MOCK_DATA`.
+  - **No silent fallbacks**: If real backend mode is active and the network fails, throws an explicit `ApiError`.
+  - **Dev simulation**: Supports `?simulate=loading` (infinitely pending promise) and `?simulate=error` (simulated 500 error) for visual and automated testing.
+
+---
+
+## 15. `contrast.ts` & `pipelineTime.ts` (Automated Pure Calculations)
+- **`contrast.ts`**: Calculates exact WCAG 2.1 relative luminance and contrast ratios for all design tokens and gradient stops, replacing manual estimations with verifiable unit tests (`contrast.test.ts`).
+- **`pipelineTime.ts`**: Pure calculation functions deriving gate overhead (+6m 33s / 393s) and total run execution time (7m 05s / 425s) from stage durations and baseline (32s), tested in `pipelineTime.test.ts`.
+
 

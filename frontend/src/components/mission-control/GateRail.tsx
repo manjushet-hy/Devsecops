@@ -9,39 +9,47 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  GATE_STAGES,
-  PIPELINE_RUNS,
+  MOCK_STAGES,
+  MOCK_RUNS,
   BASELINE_RUN_SECONDS,
-  formatDuration,
-} from '../../data/missionControlData';
-import { GateNodeStatus, PipelineRun } from '../../types/missionControl';
+} from '../../services/mockData';
+import { formatDuration } from '../../utils/pipelineTime';
+import { GateNodeStatus } from '../../types/missionControl';
+import { Stage, Run } from '../../types/models';
 
-interface GateRailProps {
-  onRunChange?: (run: PipelineRun) => void;
+export interface GateRailProps {
+  stages?: Stage[];
+  runs?: Run[];
+  onRunChange?: (run: Run) => void;
   className?: string;
 }
 
-export const GateRail: React.FC<GateRailProps> = ({ onRunChange, className = '' }) => {
+export const GateRail: React.FC<GateRailProps> = ({
+  stages = MOCK_STAGES,
+  runs = MOCK_RUNS,
+  onRunChange,
+  className = '',
+}) => {
   const [selectedRunIndex, setSelectedRunIndex] = useState(0);
   const [nodeStatuses, setNodeStatuses] = useState<GateNodeStatus[]>(
-    () => Array(GATE_STAGES.length).fill('passed')
+    () => Array(stages.length).fill('passed')
   );
   const [packetPosition, setPacketPosition] = useState<number>(100);
   const [packetIsBad, setPacketIsBad] = useState<boolean>(false);
   const [fillWidth, setFillWidth] = useState<number>(100);
   const [currentRunSeconds, setCurrentRunSeconds] = useState<number>(
-    BASELINE_RUN_SECONDS + GATE_STAGES.reduce((acc, s) => acc + s.durationSeconds, 0)
+    BASELINE_RUN_SECONDS + stages.reduce((acc, s) => acc + s.durationSeconds, 0)
   );
-  const [statusMessage, setStatusMessage] = useState<string>(PIPELINE_RUNS[0].message);
+  const [statusMessage, setStatusMessage] = useState<string>(runs[0]?.message || '');
   const [isReplaying, setIsReplaying] = useState<boolean>(false);
 
   const activeTokenRef = useRef(0);
 
-  const selectedRun = PIPELINE_RUNS[selectedRunIndex];
+  const selectedRun = runs[selectedRunIndex] || runs[0];
 
   // Replay animation sequence for a selected run
   const runSimulation = useCallback(
-    async (run: PipelineRun) => {
+    async (run: Run) => {
       const token = ++activeTokenRef.current;
       setIsReplaying(true);
 
@@ -51,7 +59,7 @@ export const GateRail: React.FC<GateRailProps> = ({ onRunChange, className = '' 
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       // Reset state for new run
-      setNodeStatuses(Array(GATE_STAGES.length).fill('idle'));
+      setNodeStatuses(Array(stages.length).fill('idle'));
       setPacketPosition(0);
       setPacketIsBad(false);
       setFillWidth(0);
@@ -62,14 +70,14 @@ export const GateRail: React.FC<GateRailProps> = ({ onRunChange, className = '' 
 
       // Handle baseline run with no gates (-2)
       if (run.failedStageIndex === -2) {
-        setNodeStatuses(Array(GATE_STAGES.length).fill('skipped'));
+        setNodeStatuses(Array(stages.length).fill('skipped'));
         setStatusMessage(run.message);
         setIsReplaying(false);
         return;
       }
 
       // Step through each gate sequentially
-      for (let i = 0; i < GATE_STAGES.length; i++) {
+      for (let i = 0; i < stages.length; i++) {
         if (activeTokenRef.current !== token) return;
 
         // Node starts running
@@ -79,7 +87,7 @@ export const GateRail: React.FC<GateRailProps> = ({ onRunChange, className = '' 
           return next;
         });
 
-        const percent = (i / (GATE_STAGES.length - 1)) * 100;
+        const percent = (i / (stages.length - 1)) * 100;
         setPacketPosition(percent);
 
         // Step duration (skip or reduce if user prefers reduced motion)
@@ -93,7 +101,7 @@ export const GateRail: React.FC<GateRailProps> = ({ onRunChange, className = '' 
           setNodeStatuses((prev) => {
             const next = [...prev];
             next[i] = 'failed';
-            for (let j = i + 1; j < GATE_STAGES.length; j++) {
+            for (let j = i + 1; j < stages.length; j++) {
               next[j] = 'skipped';
             }
             return next;
@@ -105,7 +113,7 @@ export const GateRail: React.FC<GateRailProps> = ({ onRunChange, className = '' 
         }
 
         // Gate passed
-        accumulatedSeconds += GATE_STAGES[i].durationSeconds;
+        accumulatedSeconds += stages[i].durationSeconds;
         setCurrentRunSeconds(accumulatedSeconds);
         setFillWidth(percent);
 
@@ -120,44 +128,63 @@ export const GateRail: React.FC<GateRailProps> = ({ onRunChange, className = '' 
       setStatusMessage(run.message);
       setIsReplaying(false);
     },
-    []
+    [stages]
   );
 
   const handleSelectRun = (index: number) => {
     setSelectedRunIndex(index);
-    const run = PIPELINE_RUNS[index];
-    onRunChange?.(run);
-    runSimulation(run);
+    const run = runs[index];
+    if (run) {
+      onRunChange?.(run);
+      runSimulation(run);
+    }
   };
 
   const handleReplayClick = () => {
-    runSimulation(selectedRun);
+    if (!isReplaying && selectedRun) {
+      runSimulation(selectedRun);
+    }
   };
 
-  // Run initial animation on mount
+  // Initial load simulation or setup
   useEffect(() => {
-    runSimulation(PIPELINE_RUNS[0]);
-  }, [runSimulation]);
+    if (selectedRun) {
+      if (selectedRun.failedStageIndex === -1) {
+        setNodeStatuses(Array(stages.length).fill('passed'));
+        setPacketPosition(100);
+        setPacketIsBad(false);
+        setFillWidth(100);
+        setCurrentRunSeconds(
+          BASELINE_RUN_SECONDS + stages.reduce((acc, s) => acc + s.durationSeconds, 0)
+        );
+      }
+    }
+  }, [selectedRun, stages]);
 
   return (
     <section
-      aria-label="Pipeline gates"
-      className={`glass-card p-5 sm:p-6 transition-all duration-300 ${className}`}
+      aria-label="DevSecOps Gate Rail"
+      className={`glass-card p-5 sm:p-6 ${className}`}
     >
-      {/* Header with Run Selector Chips and Replay Button */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold tracking-tight text-[var(--tx)] sm:text-lg">
-          Gate rail
-        </h2>
+      {/* Top Header: Title, Description, Run Chips & Replay Button */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 className="text-base font-semibold tracking-tight text-[var(--tx)] sm:text-lg">
+            Gate rail
+          </h2>
+          <p className="mt-0.5 text-xs text-[var(--mu)] sm:text-sm">
+            Six automated checkpoints from commit to cluster. A failure at any gate stops the build immediately.
+          </p>
+        </div>
 
+        {/* Run Selector Chips & Replay Button */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Run Selection Chips */}
           <div
-            className="flex flex-wrap gap-1.5"
             role="group"
-            aria-label="Choose a pipeline run to inspect"
+            aria-label="Select pipeline run"
+            className="flex flex-wrap gap-1.5"
           >
-            {PIPELINE_RUNS.map((run, idx) => {
+            {runs.map((run, idx) => {
               const isSelected = idx === selectedRunIndex;
               return (
                 <button
@@ -218,9 +245,9 @@ export const GateRail: React.FC<GateRailProps> = ({ onRunChange, className = '' 
           />
         </div>
 
-        {/* Six Stage Nodes */}
+        {/* Stage Nodes */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-6 sm:gap-1">
-          {GATE_STAGES.map((stage, idx) => {
+          {stages.map((stage, idx) => {
             const status = nodeStatuses[idx];
 
             return (

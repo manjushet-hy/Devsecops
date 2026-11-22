@@ -494,6 +494,83 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-012] 2026-11-22T22:20:00+05:30 — Automated WCAG 2.1 Contrast Calculator & Primitives Restoration
+- **Milestone**: Milestone M1 Review Fixes & Accessibility Hardening
+- **Type**: Fix
+- **References**: References `DL-006` (Contrast measurement), `DL-007` (Redesign), `DL-011` (GateRail Clean-Up).
+- **Previous behaviour**:
+  - `docs/04-DESIGN-SYSTEM.md` contained inaccurate manual contrast calculations (erroneously reporting white on `#059669` as 4.55:1 and white on `#0284C7` as 4.61:1).
+  - Several KPI gradient stops in `KpiCard.tsx` failed the WCAG AA 4.5:1 threshold for normal text.
+  - `SkeletonLoader` and `EmptyState` had been removed during dead-code pruning, leaving views without standardized loading shimmer and empty state components.
+- **New behaviour**:
+  - Implemented an automated WCAG 2.1 relative luminance and contrast calculation module (`src/utils/contrast.ts`) and unit test suite (`src/utils/__tests__/contrast.test.ts`).
+  - Confirmed via automated formula that white text on `#059669` (emerald-600) yields 3.77:1 and white on `#0284C7` (sky-600) yields 4.10:1, confirming the failure for normal text.
+  - Darkened all gradient stops across all 5 KPI gradients (Blue, Emerald, Cyan, Orange-Red, Amber) so that every stop (start, middle, end) achieves $\ge 5.0:1$ for white text (exceeding WCAG 2.1 AA normal text 4.5:1 and AAA large text 4.5:1).
+  - Restored `SkeletonLoader` (shimmer animation, `role="status"`, `aria-busy="true"`, screen reader text) and generic `EmptyState` (no-results message with optional action) from `pre-cleanup` tag, restyled with GateRail visual tokens.
+  - Replaced audit table in `docs/04-DESIGN-SYSTEM.md` with exact output from the script and updated compliance claim to "all measured text and background pairs meet WCAG 2.1 AA contrast".
+- **Why it was done**:
+  - *Engineering rationale*: Eliminates human calculation errors by embedding automated WCAG relative luminance algorithms into the CI test suite. Loading, empty, and error states are mandatory architectural requirements across every dashboard page.
+- **Files created or modified**:
+  - `frontend/src/utils/contrast.ts`: WCAG relative luminance and contrast computation utility.
+  - `frontend/src/utils/__tests__/contrast.test.ts`: Automated unit test suite asserting $\ge 4.5:1$ on all gradient stops and $\ge 3.0:1$ for large/UI elements (31 passing tests).
+  - `frontend/src/components/common/KpiCard.tsx`: Updated `GRADIENT_CLASSES` to darkened stops.
+  - `frontend/src/components/common/SkeletonLoader.tsx`: Restored accessible shimmer skeleton loader.
+  - `frontend/src/components/common/EmptyState.tsx`: Restored generic empty state component.
+  - `frontend/src/components/common/__tests__/SkeletonLoader.test.tsx` & `EmptyState.test.tsx`: Unit tests for restored components.
+  - `frontend/src/index.css`: Added `@keyframes shimmer`.
+  - `docs/04-DESIGN-SYSTEM.md`: Updated contrast table with exact script output and verified compliance claim.
+  - `docs/05-FOLDER-STRUCTURE.md` & `docs/06-CODE-EXPLANATION.md`: Documented restored components.
+- **How to verify**:
+  - Run `cd frontend; npx vitest run src/utils/__tests__/contrast.test.ts`: 31 tests passed.
+  - Run `cd frontend; npx vitest run src/components/common/__tests__/`: all unit tests passed.
+
+---
+
+### [DL-013] 2026-11-22T22:25:00+05:30 — Milestone M2: Services Layer, Derived Timing & Overview Integration
+- **Milestone**: Milestone M2 (Overview Page & Services Layer Integration)
+- **Type**: Feature / Refactor
+- **References**: References `DL-003` (Front-end brief), `DL-010` (GateRail redesign), `DL-012` (Contrast fix).
+- **Previous behaviour**:
+  - `OverviewPage.tsx` directly imported static mock arrays from `src/data/missionControlData.ts` without an abstracted services layer or asynchronous state lifecycle.
+  - Pipeline duration overhead (+6m 33s) was hardcoded in JSX rather than derived through pure arithmetic from stage durations.
+  - `api.ts` and services endpoints (`GET /api/summary`, `GET /api/runs`, `GET /api/runs/{id}`) did not exist.
+  - Qualitative lessons learned were missing from the Overview operations center.
+  - Charts lacked interactive toggles and screen reader accessible tables.
+- **New behaviour**:
+  - Created formal TypeScript domain models in `src/types/models.ts` (`MetricSummary`, `Run`, `Stage`, `TrackedMetric`, `ToolRemediation`, `PipelineTimingSummary`, `Finding`, `PolicyDecision`, `EvidenceItem`).
+  - Created pure duration calculation utility `src/utils/pipelineTime.ts` with unit test `pipelineTime.test.ts`, deriving gate overhead (+6m 33s / 393s) and total run time (7m 05s / 425s).
+  - Created API transport layer `src/services/api.ts` with strict `VITE_USE_MOCK_DATA` switching (no silent fallback to mock on network error), artificial mock delay, and dev-only `?simulate=loading` and `?simulate=error` query parameter handlers.
+  - Created mock database `src/services/mockData.ts` and services `summaryService.ts` (`GET /api/summary`) and `runService.ts` (`GET /api/runs`, `GET /api/runs/{id}`).
+  - Created `useAsync.ts` custom hook with unmount protection, data, loading, error states, and retry support.
+  - Created qualitative lessons repository `src/content/lessons.ts` and `LessonsTable.tsx` component with expandable viva defense insights.
+  - Refactored `OverviewPage.tsx` to read 100% of figures from the services layer with zero hardcoded values, featuring skeleton loading, error retry, and empty state handling.
+  - Added interactive run filter toggles (All, Passed, Failed) and accessible hidden data tables (`.sr-only`) to `PipelineDurationChart.tsx` and `RemediationDonutRings.tsx`.
+  - Renamed reference screenshots on disk to `reference-1-dashboard.png`, `reference-2-analytics.png`, `reference-3-lms.png`.
+  - Updated `docs/09-MOCK-DATA-REGISTER.md` with exhaustive mapping of datasets, files, components, and future backend endpoints.
+- **Why it was done**:
+  - Fulfills Milestone M2 requirements for a decoupled, production-grade frontend architecture that transitions seamlessly to the live FastAPI backend by flipping `VITE_USE_MOCK_DATA=false`.
+- **Files created or modified**:
+  - `frontend/src/types/models.ts` & `frontend/src/types/index.ts`
+  - `frontend/src/utils/pipelineTime.ts` & `frontend/src/utils/__tests__/pipelineTime.test.ts`
+  - `frontend/src/services/api.ts`, `mockData.ts`, `summaryService.ts`, `runService.ts`, `index.ts`
+  - `frontend/src/hooks/useAsync.ts` & `frontend/src/hooks/__tests__/useAsync.test.ts`
+  - `frontend/src/content/lessons.ts` & `frontend/src/components/common/LessonsTable.tsx`
+  - `frontend/src/components/mission-control/BeforeAfterScrubber.tsx` & `GateRail.tsx`
+  - `frontend/src/components/charts/RemediationDonutRings.tsx` & `PipelineDurationChart.tsx`
+  - `frontend/src/components/charts/__tests__/PipelineDurationChart.test.tsx`
+  - `frontend/src/components/common/LatestRunsCard.tsx`
+  - `frontend/src/pages/Overview/OverviewPage.tsx` & `OverviewPage.test.tsx`
+  - `docs/00-INDEX.md`, `docs/05-FOLDER-STRUCTURE.md`, `docs/06-CODE-EXPLANATION.md`, `docs/09-MOCK-DATA-REGISTER.md`
+- **How to verify**:
+  - Run `cd frontend; npm run type-check`: 0 errors.
+  - Run `cd frontend; npm run lint`: 0 errors.
+  - Run `cd frontend; npm run test`: 12 test suites passed (46 tests passed).
+  - Run `cd frontend; npm run build`: 0 errors, clean production bundle.
+- **Risks, limits or follow-ups**:
+  - Milestone M2 is 100% complete. Ready for user review before proceeding to Milestone M3 (Pipeline Runs Page).
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.

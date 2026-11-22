@@ -51,13 +51,15 @@ DevSecops/
 │       ├── App.tsx                     # Router outlet & ThemeProvider container
 │       ├── index.css                   # Tailwind v4 theme tokens & typography imports
 │       ├── context/                    # React Context providers (ThemeContext)
-│       ├── utils/                      # Utilities (safeStorage, formatters)
-│       ├── types/                      # TypeScript domain models (missionControl, etc.)
-│       ├── data/                       # Static typed mock datasets
-│       ├── services/                   # Abstracted API & services layer
+│       ├── content/                    # Qualitative content & takeaways (lessons.ts)
+│       ├── hooks/                      # Custom React hooks (useAsync)
+│       ├── utils/                      # Utilities (contrast, pipelineTime, safeStorage)
+│       ├── types/                      # TypeScript domain models (models.ts, missionControl.ts)
+│       ├── data/                       # Static typed mock datasets (legacy fallback)
+│       ├── services/                   # Abstracted API & services layer (api, mockData, summaryService, runService)
 │       ├── components/                 # UI components
 │       │   ├── charts/                 # Visualizations (RemediationDonutRings, PipelineDurationChart)
-│       │   ├── common/                 # Primitives (KpiCard, Badges, States, QuickLinkCard, LatestRunsCard)
+│       │   ├── common/                 # Primitives (KpiCard, Badges, States, EmptyState, SkeletonLoader, LessonsTable)
 │       │   ├── layout/                 # Shell (AppShell, Sidebar, Topbar, PageHeader, NavItem, CommandPalette)
 │       │   └── mission-control/        # Signature interactions (GateRail, BeforeAfterScrubber)
 │       ├── pages/                      # 7 Application Views
@@ -109,11 +111,23 @@ DevSecops/
 | `frontend/src/App.tsx` | Client router wrapping `ThemeProvider` and all 7 page routes. | Coordinates routing and theme state for the application. |
 | `frontend/src/index.css` | Tailwind CSS v4 `@theme` design tokens and self-hosted Inter and JetBrains Mono fonts. | Central design token definitions, fonts, and animation keyframes. |
 | `frontend/src/utils/storage.ts` | Defensive `localStorage` wrapper with try/catch and in-memory fallback. | Protects the application from crashing in privacy-restricted browser environments. |
+| `frontend/src/utils/contrast.ts` | WCAG 2.1 relative luminance and automated contrast audit calculator. | Eliminates manual contrast calculations and verifies token compliance. |
+| `frontend/src/utils/pipelineTime.ts` | Pure functions deriving pipeline timing and stage duration overhead. | Calculates +6m 33s gate overhead and 7m 05s total runtime with unit tests. |
+| `frontend/src/hooks/useAsync.ts` | Standardized asynchronous state manager coordinating loading, data, and error lifecycle. | Powers data fetching, loading skeletons, and error retries across views. |
+| `frontend/src/services/api.ts` | API transport layer with strict mock/real mode switching and simulation flags. | Connects to FastAPI backend with zero silent fallback to mock. |
+| `frontend/src/services/mockData.ts` | Central mock data repository providing ground-truth metrics, stages, and runs. | Powers mock mode responses matching real FastAPI JSON contracts. |
+| `frontend/src/services/summaryService.ts` | Summary service exposing GET /api/summary contract. | Provides aggregated KPIs, timing summaries, and tool remediations. |
+| `frontend/src/services/runService.ts` | Run service exposing GET /api/runs and GET /api/runs/{id} contracts. | Provides pipeline run histories and stage execution details. |
+| `frontend/src/content/lessons.ts` | Qualitative lessons from the results with viva defense notes. | Provides academic commentary hydrated with dynamic metric numbers. |
+| `frontend/src/types/models.ts` | Formal TypeScript domain models for stages, runs, metrics, and findings. | Type-safe API contracts for the entire application. |
 | `frontend/src/context/ThemeContext.tsx` | Theme state provider managing light/dark mode and persistence. | Manages dark mode toggle and syncs `dark` class to `<html>`. |
 | `frontend/src/types/missionControl.ts` | TypeScript interfaces for stages, runs, metrics, and gate nodes. | Type-safe domain models for pipeline simulation and before/after comparisons. |
 | `frontend/src/data/missionControlData.ts` | Static typed data for stages, runs (#42–#38), and 5 before/after security metrics. | Provides consistent baseline and remediated metrics for dashboard components. |
 | `frontend/src/components/common/Button.tsx` | Accessible button with focus rings and brand variants. | Standard interactive button primitive. |
 | `frontend/src/components/common/Card.tsx` | Card container with rounded corners and subtle border/shadow. | Reusable surface container for dashboard cards. |
+| `frontend/src/components/common/EmptyState.tsx` | Generic empty state component with contextual icon and optional call-to-action. | Restored for query/filter empty states across all pages. |
+| `frontend/src/components/common/SkeletonLoader.tsx` | Accessible loading shimmer placeholder with `role="status"` and `aria-busy="true"`. | Restored to prevent layout shift during asynchronous data loading. |
+| `frontend/src/components/common/LessonsTable.tsx` | Comparative analysis table and cards with expandable viva defense guidance. | Translates quantitative metrics into defendable engineering takeaways. |
 | `frontend/src/components/common/ErrorState.tsx` | Accessible error alert box with retry button. | Displays fetch errors with retry trigger. |
 | `frontend/src/components/common/KpiCard.tsx` | KPI metric card featuring count-up, gradient background, and tool provenance. | Highlights primary security indicators on Overview and detail pages. |
 | `frontend/src/components/common/PlaceholderEmptyState.tsx` | Designed placeholder with custom inline SVG illustrations for upcoming milestones. | Clean, non-distracting placeholder for views pending implementation. |
