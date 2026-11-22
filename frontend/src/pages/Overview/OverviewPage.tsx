@@ -127,10 +127,10 @@ export const OverviewPage: React.FC = () => {
             ))}
           </section>
 
-          {/* 3. Six Quick-Link Cards Row */}
+          {/* 3. Six Quick-Link Cards in Balanced 3-Column Grid */}
           <section
             aria-label="Quick Navigation"
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"
           >
             <QuickLinkCard
               to="/runs"

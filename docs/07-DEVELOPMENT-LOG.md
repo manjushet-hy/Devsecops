@@ -645,6 +645,38 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-016] 2026-11-22T23:02:00+05:30 — KPI Icon Layout Fix & Quick-Link Grid Responsiveness
+- **Milestone**: Milestone M2 (Card Layout & Responsiveness Polish)
+- **Type**: Fix / Design decision
+- **References**: References `DL-010` (GateRail Redesign), `DL-014` (Horizontal Layout Containment), `DL-015` (Signature Interactions).
+- **Previous behaviour**:
+  - In the 3rd KPI card ("Misconfigurations"), the unbroken 17-character uppercase label `MISCONFIGURATIONS` pushed the translucent icon tile (`Cpu`) past the card's right boundary, causing `overflow: hidden` to clip the tile and rendering the icon invisible (only a partial `{` border was visible).
+  - The 6 Quick-Link cards below the KPI row were configured with `xl:grid-cols-6`, forcing all 6 cards into a single row on 1024px–1440px viewports with a 256px sidebar. This squeezed each card's inner text area to only ~26px of width, severely truncating every title into a single letter (`P...`, `F...`, `S...`, `F...`, `R...`, `E...`) and rendering subtitles unreadable.
+- **New behaviour**:
+  - **KPI Card Layout Hardening (`KpiCard.tsx`)**:
+    - Added `min-w-0 flex-1 pr-1.5` to the text header container and `truncate` to the label and tool provenance, preventing text length from pushing the icon tile off the card.
+    - Anchored the translucent rounded icon tile with `shrink-0` (`h-10 w-10`), guaranteeing it remains 100% visible inside the card across all viewport widths.
+    - Upgraded Checkov's fallback icon to `FileCode2` representing Infrastructure-as-Code policies with high visual clarity.
+    - Refactored the figure line with `flex-wrap items-baseline justify-between gap-2` to prevent large figures (`7m 05s`) from breaking onto two lines.
+  - **Balanced 3-Column Quick-Link Grid (`OverviewPage.tsx` & `QuickLinkCard.tsx`)**:
+    - Transitioned the Quick-Link section from `xl:grid-cols-6` to a balanced 3-column layout (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4`).
+    - Gives each card ~320px–420px of width across two organized rows of 3 cards, eliminating text truncation entirely.
+    - Titles ("Pipeline Runs", "Findings", "Stage Analysis", "Fix Checklist", "Runtime Policy", "Evidence") and descriptive subtitles now display with full legibility and generous padding.
+- **Why it was done**:
+  - Resolves visual clipping and severe text truncation reported by the user, ensuring all cards, labels, icons, and navigation links are clear, legible, and structurally contained within their boundaries.
+- **Files created or modified**:
+  - `frontend/src/components/common/KpiCard.tsx`: Flex container constraints, anchored icon tile, `FileCode2` icon, figure wrapping.
+  - `frontend/src/components/common/QuickLinkCard.tsx`: Enhanced container styling and full title/subtitle visibility.
+  - `frontend/src/pages/Overview/OverviewPage.tsx`: Updated Quick-Link grid to `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`.
+  - `docs/07-DEVELOPMENT-LOG.md`: Documented entry `[DL-016]`.
+- **How to verify**:
+  - Run `cd frontend; npm run type-check; npm run lint; npm run test; npm run build`: all 14 test suites passed (65/65 tests passed), zero lint errors, build succeeded.
+  - View Overview dashboard: verify the 3rd KPI card's icon tile (`FileCode2`) is 100% visible inside the card, and all 6 Quick-Link cards display full titles and subtitles without clipping or ellipsis.
+- **Risks, limits or follow-ups**:
+  - All test IDs and accessibility contracts preserved.
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.

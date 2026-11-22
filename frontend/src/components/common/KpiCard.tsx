@@ -11,7 +11,17 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { HelpCircle, ArrowDownRight, ArrowUpRight, ShieldCheck, Flame, Key, Cpu, Clock, type LucideIcon } from 'lucide-react';
+import {
+  HelpCircle,
+  ArrowDownRight,
+  ArrowUpRight,
+  ShieldCheck,
+  Flame,
+  Key,
+  FileCode2,
+  Clock,
+  type LucideIcon,
+} from 'lucide-react';
 
 export type KpiGradientVariant = 'blue' | 'emerald' | 'cyan' | 'orange-red' | 'amber';
 
@@ -102,7 +112,7 @@ export const KpiCard: React.FC<KpiCardProps> = ({
     if (IconComponent) return <IconComponent className="h-5 w-5" />;
     if (tool.toLowerCase().includes('trivy')) return <Flame className="h-5 w-5" />;
     if (tool.toLowerCase().includes('gitleaks')) return <Key className="h-5 w-5" />;
-    if (tool.toLowerCase().includes('checkov')) return <Cpu className="h-5 w-5" />;
+    if (tool.toLowerCase().includes('checkov')) return <FileCode2 className="h-5 w-5" />;
     if (tool.toLowerCase().includes('time') || label.toLowerCase().includes('time')) return <Clock className="h-5 w-5" />;
     return <ShieldCheck className="h-5 w-5" />;
   };
@@ -128,13 +138,13 @@ export const KpiCard: React.FC<KpiCardProps> = ({
       />
 
       {/* Top Header: Label, tooltip, and Translucent Icon Tile */}
-      <div className="relative z-10 flex items-start justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs font-semibold tracking-wider uppercase text-white/90">
+      <div className="relative z-10 flex items-start justify-between gap-2.5">
+        <div className="min-w-0 flex-1 pr-1.5">
+          <div className="flex items-center gap-1 min-w-0">
+            <span className="text-[11px] sm:text-xs font-bold tracking-wide uppercase text-white/95 truncate">
               {label}
             </span>
-            <div className="relative inline-flex items-center">
+            <div className="relative inline-flex items-center shrink-0">
               <button
                 type="button"
                 onMouseEnter={() => setShowTooltip(true)}
@@ -158,12 +168,12 @@ export const KpiCard: React.FC<KpiCardProps> = ({
               )}
             </div>
           </div>
-          <span className="mt-1 inline-block text-[11px] font-medium text-white/75">
+          <span className="mt-1 block text-[11px] font-medium text-white/80 truncate">
             Measured by <span className="font-semibold">{tool}</span>
           </span>
         </div>
 
-        {/* Translucent rounded icon tile */}
+        {/* Translucent rounded icon tile - securely anchored */}
         <div
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20 backdrop-blur-sm text-white transition-transform group-hover:scale-105"
           aria-hidden="true"
@@ -172,21 +182,23 @@ export const KpiCard: React.FC<KpiCardProps> = ({
         </div>
       </div>
 
-      {/* Main Metric Figure */}
-      <div className="relative z-10 mt-4 flex items-baseline gap-3">
-        <span
-          data-testid="kpi-figure"
-          className="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-white"
-        >
-          {displayValue}
-        </span>
-        {previousFigure !== undefined && previousFigure !== figure && (
-          <span className="font-mono text-xs text-white/60 line-through">
-            was {previousFigure}
+      {/* Main Metric Figure & Outcome */}
+      <div className="relative z-10 mt-4 flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex items-baseline gap-2">
+          <span
+            data-testid="kpi-figure"
+            className="font-mono text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums text-white"
+          >
+            {displayValue}
           </span>
-        )}
+          {previousFigure !== undefined && previousFigure !== figure && (
+            <span className="font-mono text-xs text-white/70 line-through">
+              was {previousFigure}
+            </span>
+          )}
+        </div>
         {outcome && (
-          <span className="ml-auto inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
+          <span className="inline-flex items-center rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm shrink-0">
             {outcome}
           </span>
         )}
