@@ -450,6 +450,50 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-011] 2026-11-22T14:45:00+05:30 — GateRail Clean-Up & Legacy Asset Removal
+- **Milestone**: Milestone M1 (GateRail Clean-Up & Legacy Asset Removal)
+- **Type**: Change / Refactor
+- **References**: References `DL-008` (Mission Control Redesign), `DL-009` (Documentation Restructuring), `DL-010` (GateRail Product-Grade Redesign).
+- **Previous behaviour**:
+  - Working tree contained leftovers from superseded designs: obsolete `files/` directory containing `DESIGN_BRIEF.md` and `mission_control_reference.html`.
+  - Unused UI components remained in the source tree: `Navbar.tsx` (old floating pill navbar), `OutcomeChip.tsx` (replaced by inline badges and KPI patterns), `EmptyState.tsx` (superseded by `PlaceholderEmptyState.tsx`), and `SkeletonLoader.tsx`.
+  - Binary reference screenshots (`Screenshot 2026-11-22 115703.png`, `Screenshot 2026-11-22 115721.png`, `Screenshot 2026-11-22 115744.png`) were tracked in git source control.
+  - `docs/04-DESIGN-SYSTEM.md` contained pointers referring readers back to earlier briefs for full Gate Rail and Scrubber specifications.
+  - Lingering comments and titles referenced "Mission Control" or "DevSecOps Console" instead of "GateRail".
+- **New behaviour**:
+  - Created safety tag `pre-cleanup` at clean commit `babe50d` without rewriting git history.
+  - Fully enriched `docs/04-DESIGN-SYSTEM.md` so that it is 100% self-contained, containing exhaustive technical specifications for the Gate Rail track (6 sequential nodes, timing, status states, packet animation, replay logic), the Before/After Scrubber (5 metrics, dynamic headline, time pill, glide animation, screen reader table), design tokens, and accessibility/tone guidelines. Removed all references to earlier briefs.
+  - Removed obsolete files via `git rm`: `files/DESIGN_BRIEF.md`, `files/mission_control_reference.html`, `frontend/src/components/layout/Navbar.tsx`, `frontend/src/components/common/OutcomeChip.tsx`, `frontend/src/components/common/EmptyState.tsx`, and `frontend/src/components/common/SkeletonLoader.tsx`. Removed empty `files/` directory.
+  - Untracked reference screenshots from git history via `git rm --cached` while preserving them on disk for design fidelity reference, adding `docs/design/reference-*.png` and `docs/design/Screenshot*.png` to `.gitignore`.
+  - Audited dependencies via `depcheck`: verified zero unused dependencies in `package.json` (fonts and tailwind plugins are active and verified).
+  - Renamed all lingering references in comments, tests, and documentation (`frontend/src/index.css`, `OverviewPage.test.tsx`, `missionControl.ts`, `missionControlData.ts`, `docs/02-PROJECT-BRIEF.md`, `docs/03-SYSTEM-ARCHITECTURE.md`, `docs/05-FOLDER-STRUCTURE.md`, `docs/00-INDEX.md`) to GateRail.
+- **Why it was done**:
+  - *Engineering rationale*: Establishes a clean, uncluttered, production-grade codebase with zero dead code or misleading assets prior to Milestone M2 feature implementation. Self-contained documentation ensures students and examiners need only read the official `docs/` suite to understand every system design decision and interaction contract.
+  - *Alternatives considered & rejected*:
+    - *Git history rewriting (rebase/filter-repo)*: Rejected because altering commit history destroys auditability and violates project safety rules.
+    - *Deleting reference screenshots from disk*: Rejected because retaining them locally enables visual regression reference while keeping git repository clones lightweight.
+- **Files created or modified**:
+  - `.gitignore`: Added ignore patterns for reference screenshots (`docs/design/reference-*.png`, `docs/design/Screenshot*.png`).
+  - `docs/04-DESIGN-SYSTEM.md`: Self-contained specification of Gate Rail track, Scrubber, tone rules, and WCAG AA contrast.
+  - `docs/05-FOLDER-STRUCTURE.md`: Updated directory tree and file index to remove deleted components and document charts/layout modules.
+  - `docs/03-SYSTEM-ARCHITECTURE.md`: Synchronized presentation component graph.
+  - `docs/02-PROJECT-BRIEF.md`: Standardized overview naming to GateRail.
+  - `docs/00-INDEX.md`: Updated milestone status.
+  - `frontend/src/index.css`: Updated brand palette header comment to GateRail.
+  - `frontend/src/pages/Overview/__tests__/OverviewPage.test.tsx`: Updated test suite description to GateRail.
+  - `frontend/src/types/missionControl.ts` & `frontend/src/data/missionControlData.ts`: Updated module comments to GateRail.
+  - Removed files: `files/DESIGN_BRIEF.md`, `files/mission_control_reference.html`, `frontend/src/components/layout/Navbar.tsx`, `frontend/src/components/common/OutcomeChip.tsx`, `frontend/src/components/common/EmptyState.tsx`, `frontend/src/components/common/SkeletonLoader.tsx`.
+- **How to verify**:
+  - Run `cd frontend; npm run type-check`: 0 errors.
+  - Run `cd frontend; npm run lint`: 0 errors.
+  - Run `cd frontend; npm run test`: 8 test suites passed (19 tests passed).
+  - Run `cd frontend; npm run build`: 0 errors, clean production bundle.
+  - Run `git status`: clean working tree with only intended changes.
+- **Risks, limits or follow-ups**:
+  - The working tree is completely clean and standardized on GateRail. Ready for Milestone M2 (Overview real domain models, services layer, and full data integration).
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.

@@ -1,5 +1,5 @@
 /**
- * Mission Control Mock Data Store
+ * GateRail Mock Data Store
  * Ground truth figures for pipeline gate timings, historical runs, and before/after comparisons.
  */
 

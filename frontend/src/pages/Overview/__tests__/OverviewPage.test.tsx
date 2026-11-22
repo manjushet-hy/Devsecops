@@ -1,6 +1,6 @@
 /**
  * OverviewPage Component Tests
- * Verifies that the Mission Control Overview view mounts the dynamic scrubber and gate rail.
+ * Verifies that the GateRail Overview view mounts the dynamic scrubber and gate rail.
  */
 
 import { describe, it, expect } from 'vitest';

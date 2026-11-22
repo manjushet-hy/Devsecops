@@ -44,3 +44,8 @@ Thumbs.db
 # Pipeline & Scanner temporary outputs / raw scan dumps
 tmp/
 temp/
+
+# Reference design screenshots (kept locally on disk, not tracked in git)
+docs/design/reference-*.png
+docs/design/Screenshot*.png
+

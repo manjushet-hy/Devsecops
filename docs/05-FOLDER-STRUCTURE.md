@@ -56,8 +56,9 @@ DevSecops/
 │       ├── data/                       # Static typed mock datasets
 │       ├── services/                   # Abstracted API & services layer
 │       ├── components/                 # UI components
-│       │   ├── common/                 # Primitives (KpiCard, OutcomeChip, Badges, States)
-│       │   ├── layout/                 # Shell (AppShell, Sidebar, Topbar, Navbar, PageHeader)
+│       │   ├── charts/                 # Visualizations (RemediationDonutRings, PipelineDurationChart)
+│       │   ├── common/                 # Primitives (KpiCard, Badges, States, QuickLinkCard, LatestRunsCard)
+│       │   ├── layout/                 # Shell (AppShell, Sidebar, Topbar, PageHeader, NavItem, CommandPalette)
 │       │   └── mission-control/        # Signature interactions (GateRail, BeforeAfterScrubber)
 │       ├── pages/                      # 7 Application Views
 │       │   ├── Overview/               # Main operations center view
@@ -113,14 +114,11 @@ DevSecops/
 | `frontend/src/data/missionControlData.ts` | Static typed data for stages, runs (#42–#38), and 5 before/after security metrics. | Provides consistent baseline and remediated metrics for dashboard components. |
 | `frontend/src/components/common/Button.tsx` | Accessible button with focus rings and brand variants. | Standard interactive button primitive. |
 | `frontend/src/components/common/Card.tsx` | Card container with rounded corners and subtle border/shadow. | Reusable surface container for dashboard cards. |
-| `frontend/src/components/common/EmptyState.tsx` | Generic empty state component with call-to-action support. | Fallback display for empty datasets. |
 | `frontend/src/components/common/ErrorState.tsx` | Accessible error alert box with retry button. | Displays fetch errors with retry trigger. |
 | `frontend/src/components/common/KpiCard.tsx` | KPI metric card featuring count-up, gradient background, and tool provenance. | Highlights primary security indicators on Overview and detail pages. |
-| `frontend/src/components/common/OutcomeChip.tsx` | Positive outcome chip for resolved/zero metrics (e.g. "Resolved", "Passed"). | Visually celebrates eliminated security vulnerabilities. |
 | `frontend/src/components/common/PlaceholderEmptyState.tsx` | Designed placeholder with custom inline SVG illustrations for upcoming milestones. | Clean, non-distracting placeholder for views pending implementation. |
 | `frontend/src/components/common/SampleDataBadge.tsx` | Visual indicator that data is served from typed mock sources. | Fulfills requirement to indicate mock status until FastAPI backend is live. |
 | `frontend/src/components/common/SeverityBadge.tsx` | Accessible multi-modal severity badge (color + text label + semantic icon). | WCAG AA compliant indicator for Critical, High, Medium, Low findings. |
-| `frontend/src/components/common/SkeletonLoader.tsx` | Accessible skeleton loading placeholder with `role="status"`. | Prevents layout shift during async data loading. |
 | `frontend/src/components/common/StatusBadge.tsx` | Pipeline and gate status badge (Passed, Failed, Running, Skipped). | Displays gate status on runs and pipeline nodes. |
 | `frontend/src/components/layout/AppShell.tsx` | Master responsive layout shell coordinating Sidebar, Topbar, and content Outlet. | Provides consistent navigation, search, and responsive layout across all pages. |
 | `frontend/src/components/layout/Sidebar.tsx` | Collapsible light sidebar with grouped sections (Dashboard, Analysis, Reports). | Primary navigation component with active soft blue pill. |

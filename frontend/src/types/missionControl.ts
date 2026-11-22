@@ -1,5 +1,5 @@
 /**
- * Mission Control Pipeline & Metrics Type Definitions
+ * GateRail Pipeline & Metrics Type Definitions
  * Typed contracts for the 6-stage gate rail, pipeline runs, and before/after comparison metrics.
  */
 

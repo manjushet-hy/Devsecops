@@ -51,7 +51,7 @@ Clarity beats cleverness. The student must be able to explain, defend, and demon
 
 ## 4. The 7 Application Views
 
-1. **Overview (`/`)**: Main Mission Control operations center featuring 4 gradient KPI cards, quick-link navigation cards, the interactive Gate Rail track with replay simulation, the Before/After Scrubber, tool remediation progress rings, and recent pipeline executions.
+1. **Overview (`/`)**: Main GateRail operations center featuring 4 gradient KPI cards, quick-link navigation cards, the interactive Gate Rail track with replay simulation, the Before/After Scrubber, tool remediation progress rings, and recent pipeline executions.
 2. **Pipeline Runs (`/runs`)**: History of pipeline executions (#42 down to #38 baseline), run duration trends, and expandable gate-by-gate stage execution breakdowns with remediation advice for failed gates.
 3. **Findings (`/findings`)**: Searchable, filterable security findings catalog across all tools with severity badges (Critical, High, Medium, Low), "why it matters" explanations, and developer fix guidance.
 4. **Stage Analysis (`/stages`)**: Tool-by-tool deep dives (Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, ZAP) with gate rules, before/after trend charts, and common developer mistake callouts.

@@ -66,9 +66,9 @@ flowchart TD
     end
 
     subgraph ComponentLayer["Component Primitives & Layout"]
-        Layout["AppShell / Sidebar / Topbar / Navbar"]
-        Common["KpiCard / SeverityBadge / OutcomeChip / StatusBadge"]
-        MissionControl["GateRail Track / BeforeAfterScrubber"]
+        Layout["AppShell / Sidebar / Topbar / PageHeader"]
+        Common["KpiCard / SeverityBadge / StatusBadge / QuickLinkCard"]
+        GateRailComponents["GateRail Track / BeforeAfterScrubber / DurationChart / DonutRings"]
     end
 
     subgraph HooksLayer["State & Hooks Layer"]
