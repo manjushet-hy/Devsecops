@@ -23,8 +23,8 @@ export const LatestRunsCard: React.FC<LatestRunsCardProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`overflow-x-auto ${className}`}>
-      <table className="w-full text-left text-xs">
+    <div className={`overflow-x-auto w-full max-w-full ${className}`}>
+      <table className="w-full min-w-[640px] text-left text-xs">
         <thead className="border-b border-slate-100 bg-slate-50/75 dark:border-slate-800 dark:bg-slate-900/50 text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider text-[11px]">
           <tr>
             <th scope="col" className="px-4 py-3">Run</th>

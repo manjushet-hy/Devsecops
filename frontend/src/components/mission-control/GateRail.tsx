@@ -164,7 +164,7 @@ export const GateRail: React.FC<GateRailProps> = ({
   return (
     <section
       aria-label="DevSecOps Gate Rail"
-      className={`glass-card p-5 sm:p-6 ${className}`}
+      className={`glass-card p-5 sm:p-6 min-w-0 overflow-hidden w-full ${className}`}
     >
       {/* Top Header: Title, Description, Run Chips & Replay Button */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

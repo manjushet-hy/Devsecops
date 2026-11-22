@@ -34,7 +34,7 @@ export const AppShell: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] dark:bg-[#0B1220] transition-colors duration-200">
+    <div className="flex min-h-screen w-full max-w-full overflow-x-hidden bg-[#F8FAFC] dark:bg-[#0B1220] transition-colors duration-200">
       {/* Sidebar Navigation */}
       <Sidebar
         isMobileOpen={isMobileOpen}
@@ -44,7 +44,7 @@ export const AppShell: React.FC = () => {
       />
 
       {/* Main Content Column */}
-      <div className="flex flex-1 flex-col min-w-0">
+      <div className="flex flex-1 flex-col min-w-0 w-full max-w-full overflow-x-hidden">
         {/* Top Header */}
         <Topbar
           onMenuToggle={() => setIsMobileOpen(true)}
@@ -55,9 +55,9 @@ export const AppShell: React.FC = () => {
         {/* Primary Page Canvas */}
         <main
           id="main-content"
-          className="flex-1 px-4 py-6 sm:px-8 sm:py-8"
+          className="flex-1 w-full max-w-full px-4 py-6 sm:px-8 sm:py-8 overflow-x-hidden"
         >
-          <div className="mx-auto max-w-[1440px]">
+          <div className="mx-auto w-full max-w-[1440px] min-w-0">
             <Outlet />
           </div>
         </main>

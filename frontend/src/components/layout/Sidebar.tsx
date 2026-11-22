@@ -89,7 +89,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <aside
         id="main-sidebar"
         aria-label="GateRail Main Navigation"
-        className={`fixed top-0 bottom-0 left-0 z-40 flex flex-col border-r border-slate-200/90 bg-white transition-all duration-200 ease-in-out dark:border-slate-800/80 dark:bg-[#111A2E] lg:static ${
+        className={`fixed top-0 bottom-0 left-0 z-40 flex flex-col shrink-0 border-r border-slate-200/90 bg-white transition-all duration-200 ease-in-out dark:border-slate-800/80 dark:bg-[#111A2E] lg:static ${
           isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         } ${isCollapsed ? 'lg:w-20' : 'lg:w-64'} w-72`}
       >

@@ -119,7 +119,7 @@ export const BeforeAfterScrubber: React.FC<BeforeAfterScrubberProps> = ({
   };
 
   return (
-    <div className={`space-y-6 ${className}`}>
+    <div className={`space-y-6 min-w-0 overflow-hidden w-full ${className}`}>
       {/* Signature Tight-Tracked Headline */}
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight text-[var(--tx)] sm:text-5xl lg:text-[52px] leading-tight">
@@ -143,7 +143,7 @@ export const BeforeAfterScrubber: React.FC<BeforeAfterScrubberProps> = ({
       </div>
 
       {/* Before and After Card Container */}
-      <section aria-label="Before and after comparison" className="glass-card p-5 sm:p-6">
+      <section aria-label="Before and after comparison" className="glass-card p-5 sm:p-6 min-w-0 overflow-hidden w-full">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-semibold tracking-tight text-[var(--tx)] sm:text-lg">
             Before and after

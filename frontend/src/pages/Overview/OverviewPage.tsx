@@ -62,7 +62,7 @@ export const OverviewPage: React.FC = () => {
   const { data, loading, error, execute } = useAsync<OverviewData>(fetchOverviewData, true);
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-8 pb-12 w-full max-w-full min-w-0 overflow-hidden">
       {/* 1. Page Header with Breadcrumb */}
       <PageHeader
         title="Overview"

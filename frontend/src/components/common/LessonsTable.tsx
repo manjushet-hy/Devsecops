@@ -26,7 +26,7 @@ export const LessonsTable: React.FC<LessonsTableProps> = ({ summary, className =
   return (
     <section
       data-testid="lessons-table"
-      className={`rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/60 ${className}`}
+      className={`rounded-2xl border border-slate-200/80 bg-white/80 p-6 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/60 min-w-0 overflow-hidden w-full ${className}`}
     >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-5 dark:border-slate-800">

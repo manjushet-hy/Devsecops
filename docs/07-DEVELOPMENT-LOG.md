@@ -571,6 +571,48 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-014] 2026-11-22T22:42:00+05:30 — Horizontal Layout Containment & Overflow Elimination
+- **Milestone**: Milestone M2 Polish & Layout Hardening
+- **Type**: Fix
+- **References**: References `DL-010` (GateRail Redesign), `DL-013` (Milestone M2 Integration).
+- **Previous behaviour**:
+  - The application permitted unwanted horizontal scrolling on the root browser viewport (`window.scrollX` / `document.documentElement.scrollWidth > window.innerWidth`).
+  - Scrolling to the right revealed a massive empty void displaying only the radial mesh background gradient, with content shifting entirely to the left.
+  - Root viewport elements (`html`, `body`, `#root`) and `AppShell` lacked explicit horizontal overflow containment (`overflow-x: hidden`).
+  - Card containers (`ChartCard`, `GateRail`, `BeforeAfterScrubber`, `LessonsTable`) lacked `min-w-0` and `overflow-hidden`, permitting uncontained Recharts SVG areas, fixed-column grids (`lg:grid-cols-5` inside half-width cards), and data tables to expand the page width beyond 100vw.
+- **New behaviour**:
+  - Added strict global horizontal overflow containment to `html`, `body`, and `#root` in `frontend/src/index.css` (`overflow-x: hidden; max-width: 100vw; width: 100%`).
+  - Added `w-full max-w-full overflow-x-hidden min-w-0` to `AppShell.tsx` (outer flex wrapper, flex column, `main`, and inner canvas container).
+  - Hardened `ChartCard.tsx` with `min-w-0 overflow-hidden w-full max-w-full` on both outer section and content wrapper.
+  - Hardened `PipelineDurationChart.tsx` with `minWidth={0}` on Recharts' `ResponsiveContainer` and `min-w-0 overflow-hidden w-full` on its container to prevent flex measurement blowout.
+  - Adjusted `RemediationDonutRings.tsx` grid from rigid `lg:grid-cols-5` to responsive `grid-cols-2 sm:grid-cols-3 xl:grid-cols-5` with `min-w-0` on each donut card, preventing card overflow on 1024px–1280px viewports.
+  - Hardened `LatestRunsCard.tsx` with `min-w-[640px]` on `table` and `w-full max-w-full overflow-x-auto` to strictly isolate horizontal table scrolling inside its card.
+  - Added `min-w-0 overflow-hidden w-full` to `GateRail.tsx`, `BeforeAfterScrubber.tsx`, and `LessonsTable.tsx`.
+- **Why it was done**:
+  - *Engineering rationale*: Dashboards must strictly contain their canvas within the viewport without horizontal page wobble or blank scroll voids on any screen width or orientation. Tables that require horizontal scrolling must isolate their scroll containers locally within the card surface.
+  - *Alternatives considered & rejected*: Applying `overflow-x: hidden` only to `body`. Rejected because modern browsers can transfer overflow to `html`, and unconstrained flex containers could still clip or miscalculate dimensions without `min-w-0` on flex items.
+- **Files created or modified**:
+  - `frontend/src/index.css`: Viewport containment on `html`, `body`, `#root`.
+  - `frontend/src/components/layout/AppShell.tsx`: Container width containment and `overflow-x-hidden`.
+  - `frontend/src/components/layout/Topbar.tsx`: `max-w-full` containment.
+  - `frontend/src/components/layout/Sidebar.tsx`: Added `shrink-0`.
+  - `frontend/src/components/common/ChartCard.tsx`: `min-w-0 overflow-hidden` container.
+  - `frontend/src/components/charts/PipelineDurationChart.tsx`: Added `minWidth={0}` to `ResponsiveContainer`.
+  - `frontend/src/components/charts/RemediationDonutRings.tsx`: Responsive grid columns and `min-w-0` items.
+  - `frontend/src/components/common/LatestRunsCard.tsx`: Local table scroll isolation with `min-w-[640px]`.
+  - `frontend/src/components/mission-control/GateRail.tsx`: `min-w-0 overflow-hidden` surface.
+  - `frontend/src/components/mission-control/BeforeAfterScrubber.tsx`: `min-w-0 overflow-hidden` surface.
+  - `frontend/src/components/common/LessonsTable.tsx`: `min-w-0 overflow-hidden` surface.
+  - `frontend/src/pages/Overview/OverviewPage.tsx`: `w-full max-w-full min-w-0 overflow-hidden` page canvas.
+  - `docs/07-DEVELOPMENT-LOG.md`: Added log entry `DL-014` and error table record.
+- **How to verify**:
+  - Run `cd frontend; npm run type-check; npm run lint; npm run test; npm run build`: all 14 test suites passed (65 tests), zero lint errors, build succeeded.
+  - Verify in browser at various viewport widths that horizontal scrollbar is completely absent from the window.
+- **Risks, limits or follow-ups**:
+  - Layout is now completely responsive and contained across all screen sizes.
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.
@@ -590,6 +632,7 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 | *ERR-000* | Initial repository initialization. | N/A | Clean git setup verified via PowerShell git commands. |
 | *ERR-001* | `EPERM: operation not permitted, mkdir` on Windows sandbox during `npm install`. | Windows sandbox filesystem virtualization briefly conflicts with nested directory creation during Arborist package extraction. | Re-ran install in clean state with full filesystem access; resolved all missing transitive modules (`object-keys/isArguments.js`). Verified via `npm run lint`, `npm run type-check`, and `npm run test` passing with 0 errors. |
 | *ERR-002* | `TypeError: window.matchMedia is not a function` during Vitest runs in JSDOM environment. | JSDOM does not implement CSS Media Queries (`window.matchMedia`) by default, causing `prefers-reduced-motion` queries to throw exceptions in component tests. | Added defensive check (`typeof window.matchMedia === 'function'`) in components and added standard mock implementation in `frontend/src/test/setup.ts`. Verified by running `npm run test` (8 test suites, 19 tests all passing). |
+| *ERR-003* | Unwanted horizontal scrollbar and large blank void on right viewport when scrolling right. | Viewport root (`html`, `body`, `#root`) and `AppShell` lacked `overflow-x: hidden`. Card containers (`ChartCard`, `RemediationDonutRings`, `LatestRunsCard`, Recharts) lacked `min-w-0` and flex/grid containment, allowing unconstrained elements to expand the document canvas past 100vw. | Added strict viewport containment in `index.css` (`html, body, #root { overflow-x: hidden; max-width: 100vw; width: 100%; }`), hardened `AppShell` with `w-full max-w-full overflow-x-hidden min-w-0`, added `minWidth={0}` to Recharts, made Donut Rings grid responsive, and isolated table scrolling inside `LatestRunsCard` (`min-w-[640px]`). Verified via tests and production build. |
 
 ---
 

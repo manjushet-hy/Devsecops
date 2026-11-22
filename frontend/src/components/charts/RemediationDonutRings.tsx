@@ -23,7 +23,7 @@ export const RemediationDonutRings: React.FC<RemediationDonutRingsProps> = ({
   const circumference = 2 * Math.PI * radius;
 
   return (
-    <div className={`pt-2 ${className}`}>
+    <div className={`pt-2 min-w-0 overflow-hidden w-full ${className}`}>
       {/* Screen Reader Table */}
       <table className="sr-only">
         <caption>Vulnerability remediation percentage and counts by security tool</caption>
@@ -55,7 +55,7 @@ export const RemediationDonutRings: React.FC<RemediationDonutRingsProps> = ({
       </p>
 
       {/* Visual Donut Rings Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5 sm:gap-4">
         {remediations.map((ring) => {
           const strokeDashoffset = circumference - (ring.percentage / 100) * circumference;
 
@@ -63,7 +63,7 @@ export const RemediationDonutRings: React.FC<RemediationDonutRingsProps> = ({
             <div
               key={ring.tool}
               data-testid={`donut-ring-${ring.tool.toLowerCase().replace(/\s+/g, '-')}`}
-              className="flex flex-col items-center rounded-xl p-3 text-center transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40"
+              className="flex flex-col items-center rounded-xl p-3 text-center transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/40 min-w-0"
             >
               {/* SVG Circular Donut Ring */}
               <div className="relative flex h-24 w-24 items-center justify-center">
