@@ -29,3 +29,4 @@ This register tracks every dummy and sample dataset currently powering the GateR
 1. **Zero Component Refactoring**: All UI components consume data exclusively through TypeScript interfaces defined in `src/types/`. When the FastAPI backend is connected, only the services layer (`src/services/apiService.ts`) changes.
 2. **Mock Mode Switching**: Controlled via `VITE_USE_MOCK_DATA=true/false` in `frontend/.env`.
 3. **Simulated Latency**: In mock mode, the service layer will simulate 300–600ms network latency to test skeleton loading states and responsive transitions.
+

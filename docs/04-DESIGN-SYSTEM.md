@@ -115,3 +115,4 @@ Every text and surface pairing must satisfy WCAG 2.1 AA requirements:
 ### 5. Signature Interactions
 - **Gate Rail**: 6-node sequential track (Gitleaks, SonarCloud + Checkov, Docker build + Trivy, Cosign + ECR, Kyverno, ZAP), moving glowing packet, run chips (#42 to #38), "Replay run" button, and live duration counter.
 - **Before/After Scrubber**: Range slider morphing between baseline before and remediated after states, dynamically updating headline (`52 of 55 tracked issues eliminated`) and 5 progress bars.
+

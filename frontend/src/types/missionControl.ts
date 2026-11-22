@@ -13,6 +13,12 @@ export interface GateStage {
 export interface PipelineRun {
   id: number;
   label: string;
+  name: string;
+  status: 'Passed' | 'Failed';
+  commitHash: string;
+  branch: string;
+  duration: string;
+  durationSeconds: number;
   failedStageIndex: number; // -1 for all passed, 0-5 for failed stage index, -2 for baseline (no gates)
   message: string;
 }

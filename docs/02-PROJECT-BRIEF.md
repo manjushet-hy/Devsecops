@@ -73,3 +73,4 @@ To guarantee rigorous consistency across the dashboard, all views utilize the ex
 - **Baseline Execution Time**: 32 seconds
 - **Added Pipeline Gate Time**: +6m 33s (+393 seconds total: Gitleaks 12s, SonarCloud + Checkov 65s, Docker + Trivy 100s, Cosign + ECR 22s, Kyverno 4s, ZAP 190s)
 - **Total Run #42 Duration**: 7m 05s (425s)
+

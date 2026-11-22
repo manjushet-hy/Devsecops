@@ -137,4 +137,12 @@ DevSecops/
 | `frontend/src/pages/FixChecklist/FixChecklistPage.tsx` | Prioritized remediation checklist view scaffold. | Interactive checklist for developers to remediate detected issues. |
 | `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx` | Kyverno admission policy simulator view scaffold. | Interactive admission controller simulator and enforcement log. |
 | `frontend/src/pages/Evidence/EvidencePage.tsx` | Compliance evidence artifacts view scaffold. | Audit-ready evidence artifacts from pipeline runs. |
+| `frontend/public/favicon.svg` | Original SVG shield-gate favicon mark. | Browser tab icon adhering to GateRail visual branding. |
+| `frontend/src/components/common/Logo.tsx` | GateRail brand logo component with shield-gate mark and subtitle. | Standardized brand identity component used across sidebar and headers. |
+| `frontend/src/components/common/QuickLinkCard.tsx` | Quick navigation card with colored icon tile, bold title, and subtitle. | Provides rapid navigation from Overview to detailed analysis views. |
+| `frontend/src/components/common/ChartCard.tsx` | Standard 16px radius surface container with header, "View details" link, and takeaway caption. | Encapsulates analytical charts and summary tables with consistent styling. |
+| `frontend/src/components/charts/RemediationDonutRings.tsx` | SVG circular donut progress rings showing percentage fixed per tool. | Visualizes remediation progress across Trivy, Gitleaks, Checkov, ZAP, and Kyverno. |
+| `frontend/src/components/charts/PipelineDurationChart.tsx` | Recharts responsive smooth area chart of pipeline durations (#38–#42). | Visualizes run time progression and gate overhead across pipeline runs. |
+| `frontend/src/components/common/LatestRunsCard.tsx` | Summary table displaying latest pipeline runs (#42 down to #38). | Highlights recent CI/CD pipeline outcomes, durations, and gate decisions. |
 | `frontend/src/test/setup.ts` | Vitest test initialization extending jest-dom and polyfilling window.matchMedia. | Prepares testing environment for DOM assertion execution. |
+

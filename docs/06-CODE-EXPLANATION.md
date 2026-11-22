@@ -101,3 +101,53 @@ This document provides a technical walkthrough for each frontend component, hook
 - **Accessibility Notes**:
   - Tooltips accessible via keyboard focus and hover.
   - Uses `.tabular-nums` ensuring fixed-width character rendering to prevent visual jitter.
+
+---
+
+## 6. `QuickLinkCard.tsx` (Navigation Quick-Link Card)
+- **Purpose**: Provides a compact, visually rich link to one of the 6 detailed dashboard sections.
+- **Where Used**: `OverviewPage.tsx` quick navigation row.
+- **Inputs (Props)**:
+  - `to`: Destination route.
+  - `title`: Page title.
+  - `subtitle`: One-line plain-English description.
+  - `icon`: Lucide SVG icon.
+  - `iconColorClass`, `iconBgClass`: Custom icon container colors.
+- **How It Works**: Wraps an accessible `Link` from `react-router-dom` with a colored icon tile, bold title, and arrow hover slide.
+- **Viva Defense Question & Answer**:
+  - *Question*: "Why provide quick links on the Overview page if you already have a sidebar?"
+  - *Answer*: "The Overview page serves as an executive operations landing view. Quick-link cards surface contextual sub-summaries (e.g. '55 tracked issues & fixes') that guide non-technical stakeholders directly to relevant deep dives without navigating menu trees."
+
+---
+
+## 7. `ChartCard.tsx` (Universal Chart Container)
+- **Purpose**: Encapsulates data visualizations and summary tables in a consistent 16px radius surface with title, icon, right-aligned 'View details' link, and a computed takeaway caption.
+- **Where Used**: `OverviewPage.tsx`, `PipelineRunsPage.tsx`, `StageAnalysisPage.tsx`.
+- **Inputs (Props)**: `title`, `icon`, `viewDetailsTo`, `takeawayCaption`, `children`.
+- **Why Built This Way**: Enforces design rule 6: every chart must have a plain-English takeaway caption computed from the data so users understand the conclusion without analyzing axes.
+
+---
+
+## 8. `RemediationDonutRings.tsx` (Per-Tool Remediation Donut Rings)
+- **Purpose**: Displays the percentage of vulnerabilities remediated for each security tool as an SVG circular progress ring.
+- **Where Used**: `OverviewPage.tsx`, `StageAnalysisPage.tsx`.
+- **Data Source**: Derived directly from `TRACKED_METRICS` in `missionControlData.ts`.
+- **How It Works**:
+  1. Computes percentage: `Math.round(((before - after) / before) * 100)`.
+  2. Renders SVG `<circle>` with `strokeDasharray` equal to circumference ($2\pi r$) and `strokeDashoffset` scaled to percentage.
+  3. Displays bold percentage in the ring center, tool name, and raw counts (`before ➔ after`) below.
+- **Viva Defense Question & Answer**:
+  - *Question*: "Why use individual donut rings instead of a single stacked bar chart?"
+  - *Answer*: "Each security tool operates at a different pipeline gate (SAST vs. Container CVE vs. Secret scanning). Donut rings evaluate each tool's remediation performance independently on a 0–100% scale, preventing high misconfiguration counts (31) from visually drowning out critical secret leaks (4)."
+
+---
+
+## 9. `PipelineDurationChart.tsx` (Pipeline Duration Trend Area Chart)
+- **Purpose**: Displays execution duration across pipeline runs (#38 baseline through #42 hardened release).
+- **Where Used**: `OverviewPage.tsx`, `PipelineRunsPage.tsx`.
+- **Data Source**: `PIPELINE_RUNS` in `missionControlData.ts`.
+- **How It Works**: Uses Recharts `AreaChart` with an SVG linear gradient fill (`#2563EB`), subtle horizontal dashed gridlines, and a custom tooltip displaying run outcome and failure stage.
+- **Viva Defense Question & Answer**:
+  - *Question*: "What does the sudden drop in duration for Run #39 represent?"
+  - *Answer*: "Run #39 failed at Gate 1 (Gitleaks) after only 12 seconds due to an exposed AWS key. Because the pipeline is fail-secure, execution halted immediately, preventing wasted cloud compute on subsequent stages like container builds and ZAP scans."
+

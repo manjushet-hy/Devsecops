@@ -137,3 +137,4 @@ All data access goes through the services layer matching this planned API. In mo
 | `/api/policy-decisions` | `GET` | `PolicyDecision[]` | Log of Kyverno admission decisions (admit vs. reject), pod specs, violations, and rule IDs. | **Planned** (M6) |
 | `/api/stage-analysis` | `GET` | `ToolAnalysis[]` | Deep-dive metrics per security tool: gate rules, before/after categories, scan duration history, and pass rates. | **Planned** (M5) |
 | `/api/evidence` | `GET` | `EvidenceItem[]` | Cryptographic signatures, Cosign attestation bundles, and raw tool scan artifacts for audit download. | **Planned** (M7) |
+

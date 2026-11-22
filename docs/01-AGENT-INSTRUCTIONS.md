@@ -93,3 +93,4 @@ At the end of every milestone, create `docs/review/M{n}-review.md` (150 lines ma
 - Lint (`npm run lint`), type-check (`npm run type-check`), and tests (`npm run test`) pass with 0 errors.
 - Every change is tracked in `docs/07-DEVELOPMENT-LOG.md` and related docs files.
 - README explains setup on Windows PowerShell and repository architecture.
+

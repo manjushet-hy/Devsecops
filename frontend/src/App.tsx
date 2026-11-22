@@ -30,6 +30,7 @@ export const App: React.FC = () => {
             <Route path="/stages" element={<StageAnalysisPage />} />
             <Route path="/checklist" element={<FixChecklistPage />} />
             <Route path="/runtime-policy" element={<RuntimePolicyPage />} />
+            <Route path="/policy" element={<RuntimePolicyPage />} />
             <Route path="/evidence" element={<EvidencePage />} />
             {/* Catch-all redirect to Overview */}
             <Route path="*" element={<Navigate to="/" replace />} />

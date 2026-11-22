@@ -1,116 +1,210 @@
 /**
  * KPI Metric Card Component
- * Premium SaaS metric card adhering to the Linear/Vercel SOC design pattern:
- * - Metric label and definition tooltip
- * - Large tabular figure
- * - Change chip (-100%, 12 ➔ 0)
- * - Visual mini-bar or sparkline indicator
- * - Security tool origin badge
- * - Outcome chip (Resolved / Gate Passed) for resolved/zero metrics
+ * Commercial admin-template gradient card adhering to DESIGN_BRIEF_v2.md:
+ * - Gradient background with soft translucent decorative circles
+ * - Translucent rounded icon tile top right
+ * - Label (small, white) with (?) definition tooltip
+ * - Large bold figure (~36px, tabular figures) with count-up animation
+ * - Change line with arrow and "vs baseline run #38"
+ * - Tool provenance badge
+ * - Hover lift 2px and gentle sheen
  */
 
-import React, { useState } from 'react';
-import { HelpCircle } from 'lucide-react';
-import { OutcomeChip } from './OutcomeChip';
+import React, { useState, useEffect } from 'react';
+import { HelpCircle, ArrowDownRight, ArrowUpRight, ShieldCheck, Flame, Key, Cpu, Clock, type LucideIcon } from 'lucide-react';
 
-interface KpiCardProps {
+export type KpiGradientVariant = 'blue' | 'emerald' | 'cyan' | 'orange-red' | 'amber';
+
+export interface KpiCardProps {
   label: string;
   figure: string | number;
-  changeChip?: string;
   previousFigure?: string | number;
   tool: string;
   definition: string;
+  gradient?: KpiGradientVariant;
+  changeDirection?: 'down' | 'up' | 'neutral';
+  changeText?: string;
+  icon?: LucideIcon;
   outcome?: string;
-  miniBarPercent?: number; // 0 to 100 representing reduction or progress
   className?: string;
 }
+
+const GRADIENT_CLASSES: Record<KpiGradientVariant, string> = {
+  blue: 'from-blue-600 via-blue-700 to-indigo-800 text-white shadow-blue-500/20',
+  emerald: 'from-emerald-600 via-teal-700 to-emerald-800 text-white shadow-emerald-500/20',
+  cyan: 'from-sky-600 via-cyan-700 to-blue-800 text-white shadow-sky-500/20',
+  'orange-red': 'from-rose-600 via-red-700 to-rose-900 text-white shadow-rose-500/20',
+  amber: 'from-amber-600 via-orange-700 to-amber-800 text-white shadow-amber-500/20',
+};
 
 export const KpiCard: React.FC<KpiCardProps> = ({
   label,
   figure,
-  changeChip,
   previousFigure,
   tool,
   definition,
+  gradient = 'blue',
+  changeDirection = 'down',
+  changeText,
+  icon: IconComponent,
   outcome,
-  miniBarPercent = 100,
   className = '',
 }) => {
   const [showTooltip, setShowTooltip] = useState(false);
+  const [displayValue, setDisplayValue] = useState<number | string>(() => {
+    return typeof figure === 'number' ? 0 : figure;
+  });
+
+  // Animated count-up for numeric figures on load
+  useEffect(() => {
+    if (typeof figure !== 'number') {
+      setDisplayValue(figure);
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      setDisplayValue(figure);
+      return;
+    }
+
+    const duration = 650;
+    const startTime = performance.now();
+    const startVal = 0;
+    const endVal = figure;
+
+    let frameId: number;
+    const animate = (time: number) => {
+      const elapsed = time - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // Ease out cubic
+      const ease = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(startVal + (endVal - startVal) * ease);
+      setDisplayValue(current);
+
+      if (progress < 1) {
+        frameId = requestAnimationFrame(animate);
+      } else {
+        setDisplayValue(endVal);
+      }
+    };
+
+    frameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frameId);
+  }, [figure]);
+
+  // Default icons mapped to tools if not explicitly passed
+  const FallbackIcon = () => {
+    if (IconComponent) return <IconComponent className="h-5 w-5" />;
+    if (tool.toLowerCase().includes('trivy')) return <Flame className="h-5 w-5" />;
+    if (tool.toLowerCase().includes('gitleaks')) return <Key className="h-5 w-5" />;
+    if (tool.toLowerCase().includes('checkov')) return <Cpu className="h-5 w-5" />;
+    if (tool.toLowerCase().includes('time') || label.toLowerCase().includes('time')) return <Clock className="h-5 w-5" />;
+    return <ShieldCheck className="h-5 w-5" />;
+  };
+
+  const gradientClass = GRADIENT_CLASSES[gradient];
+
+  // Derive change label if not provided
+  const deltaText = changeText || (previousFigure !== undefined ? `from ${previousFigure} vs baseline run #38` : 'vs baseline run #38');
 
   return (
     <article
-      className={`group relative rounded-2xl border border-slate-200/90 bg-white p-5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover dark:border-slate-800/80 dark:bg-[#111A2E] ${className}`}
+      data-testid="kpi-card"
+      className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br p-5 sm:p-6 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${gradientClass} ${className}`}
     >
-      {/* Top row: Label, tool badge, and tooltip */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <span className="text-xs font-medium tracking-tight text-slate-500 dark:text-slate-400">
-            {label}
-          </span>
-          <div className="relative inline-flex items-center">
-            <button
-              type="button"
-              onMouseEnter={() => setShowTooltip(true)}
-              onMouseLeave={() => setShowTooltip(false)}
-              onFocus={() => setShowTooltip(true)}
-              onBlur={() => setShowTooltip(false)}
-              className="rounded p-0.5 text-slate-400 hover:text-slate-600 focus-visible:outline-blue-600 dark:text-slate-500 dark:hover:text-slate-300"
-              aria-label={`Definition for ${label}`}
-            >
-              <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-            {showTooltip && (
-              <div
-                role="tooltip"
-                className="absolute top-full left-0 z-20 mt-1 w-56 rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+      {/* Translucent decorative background circles bottom right */}
+      <div
+        className="pointer-events-none absolute -right-6 -bottom-6 h-32 w-32 rounded-full bg-white/10 blur-xl transition-transform group-hover:scale-110"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -right-2 -bottom-2 h-20 w-20 rounded-full bg-white/5"
+        aria-hidden="true"
+      />
+
+      {/* Top Header: Label, tooltip, and Translucent Icon Tile */}
+      <div className="relative z-10 flex items-start justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-semibold tracking-wider uppercase text-white/90">
+              {label}
+            </span>
+            <div className="relative inline-flex items-center">
+              <button
+                type="button"
+                onMouseEnter={() => setShowTooltip(true)}
+                onMouseLeave={() => setShowTooltip(false)}
+                onFocus={() => setShowTooltip(true)}
+                onBlur={() => setShowTooltip(false)}
+                className="rounded p-0.5 text-white/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                aria-label={`Definition for ${label}`}
               >
-                {definition}
-              </div>
-            )}
+                <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              {showTooltip && (
+                <div
+                  role="tooltip"
+                  className="absolute top-full left-0 z-30 mt-1 w-60 rounded-xl border border-slate-700 bg-slate-900/95 p-3 text-xs text-slate-100 shadow-2xl backdrop-blur-md"
+                >
+                  <p className="font-semibold text-blue-400 mb-1">{label}</p>
+                  <p className="text-slate-300 leading-relaxed">{definition}</p>
+                  <p className="mt-2 text-[10px] font-mono text-slate-400">Scanner: {tool}</p>
+                </div>
+              )}
+            </div>
           </div>
+          <span className="mt-1 inline-block text-[11px] font-medium text-white/75">
+            Measured by <span className="font-semibold">{tool}</span>
+          </span>
         </div>
 
-        <span className="font-mono rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-          {tool}
-        </span>
+        {/* Translucent rounded icon tile */}
+        <div
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/20 backdrop-blur-sm text-white transition-transform group-hover:scale-105"
+          aria-hidden="true"
+        >
+          <FallbackIcon />
+        </div>
       </div>
 
-      {/* Main figure and change info */}
-      <div className="mt-3 flex items-baseline justify-between">
-        <div className="flex items-baseline gap-2">
-          <span className="font-mono text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums dark:text-slate-100">
-            {figure}
+      {/* Main Metric Figure */}
+      <div className="relative z-10 mt-4 flex items-baseline gap-3">
+        <span
+          data-testid="kpi-figure"
+          className="font-mono text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums text-white"
+        >
+          {displayValue}
+        </span>
+        {previousFigure !== undefined && previousFigure !== figure && (
+          <span className="font-mono text-xs text-white/60 line-through">
+            was {previousFigure}
           </span>
-          {previousFigure !== undefined && (
-            <span className="font-mono text-xs text-slate-400 line-through dark:text-slate-500">
-              was {previousFigure}
-            </span>
-          )}
-        </div>
-
-        {outcome ? (
-          <OutcomeChip label={outcome} />
-        ) : (
-          changeChip && (
-            <span className="font-mono inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">
-              {changeChip}
-            </span>
-          )
+        )}
+        {outcome && (
+          <span className="ml-auto inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
+            {outcome}
+          </span>
         )}
       </div>
 
-      {/* Mini-bar progress/sparkline representation */}
-      <div className="mt-4">
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 transition-all duration-500 dark:from-blue-500 dark:to-indigo-500"
-            style={{ width: `${miniBarPercent}%` }}
-            aria-hidden="true"
-          />
-        </div>
+      {/* Change line with arrow vs baseline run #38 */}
+      <div className="relative z-10 mt-3 flex items-center gap-1.5 text-xs text-white/85">
+        {changeDirection === 'down' ? (
+          <span className="inline-flex items-center text-emerald-200">
+            <ArrowDownRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </span>
+        ) : changeDirection === 'up' ? (
+          <span className="inline-flex items-center text-amber-200">
+            <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </span>
+        ) : null}
+        <span className="font-medium truncate">{deltaText}</span>
       </div>
     </article>
   );
 };
-

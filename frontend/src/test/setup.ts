@@ -19,4 +19,11 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 });
 
+// Polyfill ResizeObserver for Recharts in JSDOM environment
+global.ResizeObserver = class ResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+
 

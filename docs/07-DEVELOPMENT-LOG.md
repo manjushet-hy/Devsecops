@@ -401,6 +401,53 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 - **Risks, limits or follow-ups**:
   - Proceed to Step 2 & 3: Restate design goals and implement GateRail commercial admin template redesign per `DESIGN_BRIEF_v2.md`.
 
+### [DL-010] 2026-11-22T12:48:00+05:30 — Product-Grade GateRail Redesign (DESIGN_BRIEF_v2.md)
+- **Type**: Feature / Design decision
+- **Milestone**: Milestone M1 Polish & GateRail Product Redesign
+- **References**: [DL-007], [DL-008], [DL-009]
+- **Previous behaviour**: The dashboard utilized a preliminary floating pill menu and lacked the commercial admin template structure shown in the design references (grouped sidebar sections, gradient KPI cards with decorative circles and count-up, quick links row, and responsive area/donut charts).
+- **New behaviour**: Fully implemented the commercial admin dashboard visual language specified in `docs/design/DESIGN_BRIEF_v2.md`:
+  - **Product Identity**: Established official product name **GateRail** (subtitle: *DevSecOps Policy-as-Code*). Created original SVG shield-gate logo mark (`Logo.tsx`), SVG favicon (`public/favicon.svg`), updated `package.json` name to `gaterail-dashboard`, and configured dynamic document title synchronization (`{title} · GateRail`). Academic viva title remains *DevSecOps Pipeline with Policy-as-Code*.
+  - **Grouped Sidebar Navigation**: Built white sidebar with uppercase section headers (**DASHBOARD**, **ANALYSIS**, **REPORTS**), soft blue active pill (`bg-blue-50 text-blue-700`), desktop icon rail collapse (persisted via `safeStorage`), and "Sample data" footer info card.
+  - **Product Topbar**: Added sidebar collapse toggle, wide search field with `Ctrl K` hint opening Command Palette, fullscreen toggle, theme toggle (dark/light), notification bell with red dot and recent failed run dropdown, and user profile chip ("Project Team", role "Admin").
+  - **Standard Page Header Template**: Unified breadcrumb navigation (Home > section > page), bold H1, and plain-English descriptions across all views.
+  - **Gradient KPI Cards**: Created gradient metric cards (Blue, Emerald, Cyan, Orange-Red, Amber) featuring small uppercase label with (?) definition tooltip, large 36px bold tabular figure with animated count-up on load, delta trend line ("vs baseline run #38"), translucent top-right icon tile, soft decorative circles, and hover lift.
+  - **Quick-Link Cards Row**: Implemented 6-card grid (Pipeline runs, Findings, Stage analysis, Fix checklist, Runtime policy, Evidence) with colored line icon tiles and subtitles.
+  - **Analytical Visualizations**: Installed `recharts@3.11.0` and built `PipelineDurationChart` area chart with linear gradient fill and custom tooltip. Created `RemediationDonutRings` SVG circular progress rings showing fixed percentage per security tool.
+  - **Recent Runs Card**: Created summary table displaying recent pipeline runs (#42 down to #38) with status badges, commit hashes, branches, durations, and gate outcomes.
+  - **Preserved Core Interactions**: Seamlessly integrated Gate Rail with Replay animation and Before/After Scrubber into the new layout.
+- **Why it was done**:
+  - *Engineering rationale*: Transforms the project from a prototype into a commercial-grade security operations center adhering to the visual standard of Linear, Vercel, and modern admin templates. Grouped navigation, quick links, and computed takeaway captions ensure first-time users and examiners understand any screen in seconds.
+  - *Alternatives considered & rejected*: Retaining the floating top pill menu. Rejected per `DESIGN_BRIEF_v2.md` because a persistent sidebar with grouped sections and top search header provides vastly superior scalability as additional analytical views (M3–M7) are built.
+- **Files created or modified**:
+  - `frontend/package.json`: Updated name to `gaterail-dashboard` and added `recharts`.
+  - `frontend/public/favicon.svg`: Created original SVG shield-gate icon.
+  - `frontend/index.html`: Linked favicon and set default title.
+  - `frontend/src/components/common/Logo.tsx`: Created brand logo component.
+  - `frontend/src/components/common/KpiCard.tsx`: Upgraded with gradients, count-up animation, and baseline comparison.
+  - `frontend/src/components/common/QuickLinkCard.tsx`: Created 6-card quick navigation row component.
+  - `frontend/src/components/common/ChartCard.tsx`: Created universal chart container with header and takeaway caption.
+  - `frontend/src/components/charts/RemediationDonutRings.tsx`: Created tool remediation donut rings.
+  - `frontend/src/components/charts/PipelineDurationChart.tsx`: Created Recharts area duration trend chart.
+  - `frontend/src/components/common/LatestRunsCard.tsx`: Created latest runs summary table.
+  - `frontend/src/components/layout/Sidebar.tsx`: Implemented grouped navigation with soft blue active pill and sample data footer.
+  - `frontend/src/components/layout/Topbar.tsx`: Implemented wide search, notifications, fullscreen, and user profile chip.
+  - `frontend/src/components/layout/PageHeader.tsx`: Implemented breadcrumbs and dynamic document title synchronization.
+  - `frontend/src/components/layout/AppShell.tsx`: Reconnected Sidebar and Topbar in 1440px canvas.
+  - `frontend/src/pages/Overview/OverviewPage.tsx`: Integrated KPI cards, quick links, Gate Rail, Scrubber, donut rings, duration chart, and runs table.
+  - `frontend/src/types/missionControl.ts` & `frontend/src/data/missionControlData.ts`: Enriched `PipelineRun` models.
+  - `frontend/src/test/setup.ts`: Added ResizeObserver mock for Recharts.
+  - `docs/04-DESIGN-SYSTEM.md`: Updated with gradient contrast ratios.
+  - `docs/05-FOLDER-STRUCTURE.md`, `docs/06-CODE-EXPLANATION.md`, `docs/08-DEPENDENCIES.md`: Synchronized documentation.
+- **How to verify**:
+  - Run `cd frontend; npm run type-check`: 0 errors.
+  - Run `cd frontend; npm run lint`: 0 errors, 0 warnings.
+  - Run `cd frontend; npm run test`: 8 test suites passed (19 tests passed).
+  - Run `cd frontend; npm run build`: Production bundle built cleanly in 13.03s.
+  - Run `cd frontend; npm run dev`: Open `http://localhost:5173` to test the complete UI.
+- **Risks, limits or follow-ups**:
+  - Milestone M1 is complete; pause for user review before proceeding to Milestone M2.
+
 ---
 
 ## 3. Dependency Table

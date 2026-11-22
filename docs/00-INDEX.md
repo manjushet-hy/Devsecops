@@ -21,3 +21,4 @@ This repository maintains single-purpose, structured documentation inside `docs/
 | [`design/`](file:///d:/DevSecops/docs/design/) | Design references, specification briefs (`DESIGN_BRIEF_v2.md`), and visual screenshots. | When new design briefs or UI templates are provided. |
 | [`screenshots/`](file:///d:/DevSecops/docs/screenshots/) | Milestone visual verification captures (light, dark, and mobile viewport screenshots). | At milestone completion checkpoints. |
 | [`review/`](file:///d:/DevSecops/docs/review/) | Milestone review packs (`M{n}-review.md`) summarizing goals, commits, verification runs, and viva highlights. | At the completion of each milestone review gate. |
+

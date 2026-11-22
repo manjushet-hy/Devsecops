@@ -23,6 +23,7 @@ This document catalogs every runtime, development, and system dependency utilize
 | `react` | Core UI component model | Declarative component model, robust hooks ecosystem, and virtual DOM state rendering. | `19.3.1` |
 | `react-dom` | React DOM renderer | Renders React components to browser DOM nodes. | `19.3.1` |
 | `react-router-dom` | Client-side routing | Declarative client-side routing across all 7 views with active link states and URL synchronization. | `7.18.5` |
+| `recharts` | Responsive SVG charts | Declarative, component-based SVG charting library tailored for pipeline execution metrics and duration trends. | `3.11.0` |
 | `lucide-react` | Semantic SVG icons | Tree-shakeable, lightweight icons essential for SOC indicators and WCAG non-color severity badges. | `0.475.0` |
 | `@fontsource-variable/inter` | Variable UI typography | Clean, modern SaaS aesthetic (Linear/Vercel standard) self-hosted with variable axes. | `5.3.0` |
 | `@fontsource-variable/jetbrains-mono` | Monospace typography | High legibility for commit hashes, paths, code, and tabular numbers across metrics. | `5.3.0` |
@@ -55,3 +56,4 @@ This document catalogs every runtime, development, and system dependency utilize
   - `minimatch` (Moderate): Glob amplification ReDoS risk used by development linter dependencies (`@eslint/config-array`).
   - `@vitest/mocker` (Moderate): File read via redirect mock in vitest development runner.
 - **Risk Assessment**: All 15 vulnerabilities reside exclusively in devDependencies (`vitest` and `eslint`). Zero vulnerabilities exist in client-side production runtime bundles. Lockfile committed.
+
