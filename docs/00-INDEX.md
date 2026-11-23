@@ -2,7 +2,7 @@
 
 > **Product Name:** GateRail · DevSecOps Policy-as-Code  
 > **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
-> **Last updated:** Milestone M2 (Review Fixes & Services Layer Integration)
+> **Last updated:** Milestone B1 (Contract-First FastAPI Backend & Real Verification)
 
 This repository maintains single-purpose, structured documentation inside `docs/`. Every file has a specific purpose and a defined update trigger.
 
@@ -17,8 +17,25 @@ This repository maintains single-purpose, structured documentation inside `docs/
 | [`06-CODE-EXPLANATION.md`](file:///d:/DevSecops/docs/06-CODE-EXPLANATION.md) | In-depth breakdown of every module, component, hook, and service: purpose, data flow, accessibility, tests, and viva defense Q&A. | Whenever components, hooks, utilities, or services are added, refactored, or modified. |
 | [`07-DEVELOPMENT-LOG.md`](file:///d:/DevSecops/docs/07-DEVELOPMENT-LOG.md) | Append-only engineering log tracking every milestone, feature, change, architectural decision, and error solution. | Every single task before completion (append-only entry `DL-xxx`). |
 | [`08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) | Package manifest cataloging every runtime and development dependency, version, justification over alternatives, and security audit. | Whenever packages are installed, upgraded, or uninstalled. |
-| [`09-MOCK-DATA-REGISTER.md`](file:///d:/DevSecops/docs/09-MOCK-DATA-REGISTER.md) | Inventory of all static/mock datasets, consumed components, mock-to-real transition plan, and future FastAPI endpoints. | Whenever mock datasets are added, expanded, or transitioned to real backend endpoints. |
+| [`09-TEST-CASES-AND-RESULTS.md`](file:///d:/DevSecops/docs/09-TEST-CASES-AND-RESULTS.md) | Master register of all backend (Pytest) and frontend (Vitest) test specifications, assertions, and execution results. | Whenever test suites are modified, new tests added, or execution results recorded. |
 | [`design/`](file:///d:/DevSecops/docs/design/) | Design references, specification briefs (`DESIGN_BRIEF_v2.md`), and visual screenshots. | When new design briefs or UI templates are provided. |
 | [`screenshots/`](file:///d:/DevSecops/docs/screenshots/) | Milestone visual verification captures (light, dark, and mobile viewport screenshots). | At milestone completion checkpoints. |
-| [`review/`](file:///d:/DevSecops/docs/review/) | Milestone review packs (`M{n}-review.md`) summarizing goals, commits, verification runs, and viva highlights. | At the completion of each milestone review gate. |
+| [`review/`](file:///d:/DevSecops/docs/review/) | Milestone review packs (`M{n}-review.md`, `B{n}-review.md`) summarizing goals, commits, verification runs, and viva highlights. | At the completion of each milestone review gate. |
+
+---
+
+## Milestone Status Overview
+
+| Milestone | Scope / Deliverable | Status | Review Pack |
+| :--- | :--- | :--- | :--- |
+| **M0** | Setup, repository initialization, and governance logs | **Completed** | [`docs/review/M0-review.md`](file:///d:/DevSecops/docs/review/M0-review.md) |
+| **M1** | GateRail product design, tokens, WCAG AA contrast, responsive shell | **Completed** | [`docs/review/M1-review.md`](file:///d:/DevSecops/docs/review/M1-review.md) |
+| **M2** | Overview operations center, GateRail track with Replay, Scrubber, KPI cards | **Completed** | [`docs/review/M2-review.md`](file:///d:/DevSecops/docs/review/M2-review.md) |
+| **B1** | Contract-first FastAPI backend, 1:1 Pydantic models, sample data, 12 pytest tests | **Completed** | [`docs/review/B1-review.md`](file:///d:/DevSecops/docs/review/B1-review.md) |
+| **M3** | Pipeline runs history catalog and stage execution details | Planned | Pending M3 |
+| **M4** | Findings catalog and prioritized Fix Checklist | Planned | Pending M4 |
+| **M5** | Per-tool Stage Analysis views | Planned | Pending M5 |
+| **M6** | Kyverno Runtime Policy simulator | Planned | Pending M6 |
+| **M7** | Compliance Evidence, accessibility audit, final polish | Planned | Pending M7 |
+
 

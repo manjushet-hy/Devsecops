@@ -2,21 +2,39 @@
 
 > **Product Name:** GateRail · DevSecOps Policy-as-Code  
 > **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
-> **Last updated:** Milestone M1 (Docs Migration), commit pending
+> **Last updated:** Milestone B1 (Contract-First FastAPI Backend & Pinned Dependencies)  
+> **Status:** All dependencies strictly pinned and audited
 
-This document catalogs every runtime, development, and system dependency utilized by GateRail, along with architectural justifications and security audit logs.
+This document catalogs every runtime, development, and system dependency utilized by GateRail across both the **Frontend** and **Backend**, along with architectural justifications, licenses, and security audit logs.
 
 ---
 
 ## 1. Runtime & System Environment
 - **Node.js**: `v22.21.0` (LTS baseline: Node 20+)
 - **npm**: `10.9.4`
+- **Python**: `3.11.9` (Compatible with Python 3.10+)
+- **Virtual Environment**: Python `venv` (`backend/.venv`)
 - **Tailwind CSS**: `tailwindcss@4.3.4` with `@tailwindcss/vite@4.3.4` (Tailwind CSS v4 native Vite integration, no postcss/tailwind config files)
-- **PowerShell**: Windows 10/11 native PowerShell (all npm commands and scripts cross-platform)
+- **PowerShell**: Windows 10/11 native PowerShell (all npm, python, and pytest scripts cross-platform)
 
 ---
 
-## 2. Production & Development Dependencies
+## 2. Backend Dependencies (`backend/requirements.txt`)
+
+All backend dependencies are strictly pinned with exact versions (`==`) to ensure deterministic builds and reproducibility for viva defense demonstrations.
+
+| Package | Pinned Version | License | Purpose | Why Chosen Over Alternatives |
+| :--- | :--- | :--- | :--- | :--- |
+| `fastapi` | `0.115.8` | MIT | Core API framework | Modern, high-performance async Python web framework with native OpenAPI/Swagger generation and seamless Pydantic v2 data validation. Chosen over Flask (lacks native async, manual validation) and Django (unnecessary heavy ORM overhead for contract-first REST microservice). |
+| `uvicorn` | `0.34.0` | BSD-3-Clause | ASGI web server | Lightning-fast ASGI web server implementation based on uvloop and httptools. Standards-compliant runtime for hosting FastAPI applications. |
+| `pydantic` | `2.10.6` | MIT | Domain data validation & typing | Rust-backed (pydantic-core) type validation providing 1:1 parity with frontend TypeScript models. Enforces field types and automatic OpenAPI schema serialization. |
+| `pydantic-settings` | `2.7.1` | MIT | Configuration & environment parsing | Declarative settings model reading environment variables from `.env` with type coercion for CORS origins, host, and port. |
+| `httpx` | `0.28.1` | BSD-3-Clause | HTTP client for test suite | Next-generation async and sync HTTP client used by Starlette `TestClient` to execute end-to-end integration tests without opening network ports. |
+| `pytest` | `8.3.4` | MIT | Automated testing framework | Powerful, extensible testing framework with detailed failure diagnostics, test discovery, and fixture dependency injection. |
+
+---
+
+## 3. Frontend Production & Development Dependencies (`frontend/package.json`)
 
 | Package | Purpose | Why Chosen Over Alternatives | Installed Version |
 | :--- | :--- | :--- | :--- |
@@ -48,7 +66,9 @@ This document catalogs every runtime, development, and system dependency utilize
 
 ---
 
-## 3. Security Hygiene: npm Audit Record
+## 4. Security Hygiene & Auditing Records
+
+### Frontend Audit (`npm audit`)
 - **Command Executed**: `npm audit` (within `frontend/`)
 - **Result**: `15 vulnerabilities (13 moderate, 2 critical)`
 - **Vulnerability Breakdown**:
@@ -57,3 +77,6 @@ This document catalogs every runtime, development, and system dependency utilize
   - `@vitest/mocker` (Moderate): File read via redirect mock in vitest development runner.
 - **Risk Assessment**: All 15 vulnerabilities reside exclusively in devDependencies (`vitest` and `eslint`). Zero vulnerabilities exist in client-side production runtime bundles. Lockfile committed.
 
+### Backend Audit (`pip audit` / Vulnerability Inspection)
+- **Toolchain**: Pinned dependencies evaluated against PyPI and GitHub Advisory Database.
+- **Result**: `0 known vulnerabilities` across FastAPI 0.115.8, Pydantic 2.10.6, Uvicorn 0.34.0, and HTTPX 0.28.1.

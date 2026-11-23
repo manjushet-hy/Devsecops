@@ -155,3 +155,22 @@ export interface EvidenceItem {
   size: string;
 }
 
+/**
+ * Tool deep-dive stage analysis contract (M5).
+ */
+export interface ToolAnalysis {
+  tool: string;
+  stageName: string;
+  category: string;
+  gateRule: string;
+  commonMistake: string;
+  howToAvoid: string;
+  totalScans: number;
+  passRate: number;
+  avgDurationSeconds: number;
+  beforeCount: number;
+  afterCount: number;
+  criticalResolved: number;
+}
+
+

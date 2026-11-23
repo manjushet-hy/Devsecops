@@ -200,4 +200,33 @@ This document provides a technical walkthrough for each frontend component, hook
 - **`contrast.ts`**: Calculates exact WCAG 2.1 relative luminance and contrast ratios for all design tokens and gradient stops, replacing manual estimations with verifiable unit tests (`contrast.test.ts`).
 - **`pipelineTime.ts`**: Pure calculation functions deriving gate overhead (+6m 33s / 393s) and total run execution time (7m 05s / 425s) from stage durations and baseline (32s), tested in `pipelineTime.test.ts`.
 
+---
+
+## 16. Backend Architecture & Contract-First Microservice (`backend/`)
+
+- **Purpose**: Provides a dedicated, high-performance REST API backend for the GateRail platform built with FastAPI, Pydantic v2, and Uvicorn.
+- **Why Contract-First Without Database in Milestone B1**:
+  - *Engineering Rationale*: Establishing and locking down the API contract and data schemas before introducing databases, ORMs, or ingestion pipelines prevents schema drift between frontend and backend.
+  - *Reliability*: Enables full end-to-end frontend verification (`VITE_USE_MOCK_DATA=false`) against deterministic ground-truth figures.
+- **Component Breakdown**:
+  - `app/main.py`: Application entry point. Instantiates `FastAPI(title="GateRail API", version="1.0.0")`, binds `CORSMiddleware` strictly allowing `http://localhost:5173`, registers all routers under `/api`, and exposes root service metadata at `/`.
+  - `app/config.py`: Type-safe settings management using `pydantic_settings.BaseSettings` with `SettingsConfigDict`. Parses `ALLOWED_ORIGINS`, `HOST`, `PORT`, and `ENVIRONMENT` with fallback defaults.
+  - `app/models/schemas.py`: Domain data models built with Pydantic v2. Field names match frontend TypeScript interfaces in `frontend/src/types/models.ts` 1:1 (using camelCase attributes such as `durationSeconds`, `failedStageIndex`, `totalTracked`, `totalEliminated`).
+  - `app/data/sample_data.py`: Central sample data repository providing ground-truth metrics for 5 historical runs (#42 to #38), 6 pipeline stages, 4 KPIs, 8 findings across all scanners, 5 Kyverno admission decisions, 5 compliance evidence artifacts, and 7 tool analyses.
+  - `app/routers/`: Modular route controllers:
+    - `health.py`: `GET /api/health` returning service readiness, timestamp, version, and operating mode (`static sample data`).
+    - `summary.py`: `GET /api/summary` returning the executive KPI summary, timing overhead, and before/after metrics.
+    - `runs.py`: `GET /api/runs` (list of 5 runs) and `GET /api/runs/{id}` (single run lookup with standard 404 handler when not found).
+    - `findings.py`: `GET /api/findings` catalog of findings across all security tools.
+    - `policy.py`: `GET /api/policy-decisions` Kyverno cluster admission audit logs.
+    - `evidence.py`: `GET /api/evidence` cryptographic signatures and audit artifacts.
+    - `stage_analysis.py`: `GET /api/stage-analysis` per-tool deep-dive metrics and avoidance advice.
+  - `tests/test_api.py`: 12 automated pytest test cases using Starlette/HTTPX `TestClient` verifying HTTP status codes, schema response shapes against Pydantic models, 404 error responses, and CORS preflight headers.
+- **Viva Defense Question & Answer**:
+  - *Question*: "Why choose FastAPI over Flask or Django for this DevSecOps microservice?"
+  - *Answer*: "FastAPI provides asynchronous request handling, automatic OpenAPI/Swagger documentation at `/docs`, and native integration with Pydantic v2 for compile-time and runtime type validation. Django includes heavy ORM and template engines unnecessary for a microservice, while Flask lacks native asynchronous handling and automatic schema generation."
+  - *Question*: "How do you prevent unauthorized origins from querying the security API in production?"
+  - *Answer*: "The backend enforces CORS restrictions via FastAPI `CORSMiddleware` reading allowed origins from environment configuration (`ALLOWED_ORIGINS`). Cross-origin requests from unauthorized web domains are rejected at the preflight stage, preventing cross-site scripting (XSS) or cross-site request forgery (CSRF) abuse."
+
+
 

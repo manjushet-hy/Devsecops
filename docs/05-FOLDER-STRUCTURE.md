@@ -25,7 +25,7 @@ DevSecops/
 │   ├── 06-CODE-EXPLANATION.md          # Component, module, and hook technical defense
 │   ├── 07-DEVELOPMENT-LOG.md           # Append-only engineering log (DL-001 onward)
 │   ├── 08-DEPENDENCIES.md              # Package manifest and npm audit records
-│   ├── 09-MOCK-DATA-REGISTER.md        # Inventory of dummy datasets and backend plans
+│   ├── 09-TEST-CASES-AND-RESULTS.md    # Master register of all backend & frontend test cases and execution results
 │   ├── DOCS_PROTOCOL.md                # Permanent documentation governance protocol
 │   ├── design/                         # Design references and specifications
 │   │   ├── DESIGN_BRIEF_v2.md          # Commercial dashboard design brief
@@ -57,6 +57,7 @@ DevSecops/
 │       ├── types/                      # TypeScript domain models (models.ts, missionControl.ts)
 │       ├── data/                       # Static typed mock datasets (legacy fallback)
 │       ├── services/                   # Abstracted API & services layer (api, mockData, summaryService, runService)
+│       │   └── __tests__/              # API transport & real switching test suite (api.test.ts)
 │       ├── components/                 # UI components
 │       │   ├── charts/                 # Visualizations (RemediationDonutRings, PipelineDurationChart)
 │       │   ├── common/                 # Primitives (KpiCard, Badges, States, EmptyState, SkeletonLoader, LessonsTable)
@@ -71,7 +72,32 @@ DevSecops/
 │       │   ├── RuntimePolicy/          # Kyverno admission policy simulator view
 │       │   └── Evidence/               # Compliance audit artifacts view
 │       └── test/                       # Vitest test setup and mock helpers
-├── backend/                            # [Planned] FastAPI REST backend
+├── backend/                            # FastAPI REST API Backend (Milestone B1)
+│   ├── .env.example                    # Non-sensitive backend environment configuration template
+│   ├── requirements.txt                # Pinned Python dependencies (FastAPI, Pydantic, Uvicorn, Pytest, HTTPX)
+│   ├── app/                            # Application package
+│   │   ├── __init__.py                 # Package marker
+│   │   ├── main.py                     # FastAPI application factory, router mount & CORS middleware
+│   │   ├── config.py                   # Pydantic Settings configuration & environment parser
+│   │   ├── models/                     # Domain schemas
+│   │   │   ├── __init__.py
+│   │   │   └── schemas.py              # Pydantic models matching frontend TS contracts 1:1
+│   │   ├── data/                       # Sample data repository
+│   │   │   ├── __init__.py
+│   │   │   └── sample_data.py          # Ground-truth sample data (runs, stages, KPIs, timing, findings)
+│   │   └── routers/                    # Endpoint route controllers
+│   │       ├── __init__.py
+│   │       ├── health.py               # GET /api/health endpoint
+│   │       ├── summary.py              # GET /api/summary endpoint
+│   │       ├── runs.py                 # GET /api/runs & GET /api/runs/{id} endpoints
+│   │       ├── findings.py             # GET /api/findings endpoint
+│   │       ├── policy.py               # GET /api/policy-decisions endpoint
+│   │       ├── evidence.py             # GET /api/evidence endpoint
+│   │       └── stage_analysis.py       # GET /api/stage-analysis endpoint
+│   └── tests/                          # Automated Pytest suite
+│       ├── __init__.py
+│       ├── conftest.py                 # TestClient fixture
+│       └── test_api.py                 # 12 endpoint contract and CORS tests
 ├── app/                                # [Planned] Intentionally vulnerable demo microservice
 ├── terraform/                          # [Planned] AWS Infrastructure as Code
 └── k8s/                                # [Planned] Kubernetes manifests & Kyverno policies
@@ -95,8 +121,24 @@ DevSecops/
 | `docs/06-CODE-EXPLANATION.md` | Technical explanations, data flows, accessibility, and viva Q&A for all components. | Explains the "why" and mechanics of every frontend module for viva defense. |
 | `docs/07-DEVELOPMENT-LOG.md` | Append-only history of milestones, features, changes, and architectural decisions. | Historical audit trail proving authentic iterative development. |
 | `docs/08-DEPENDENCIES.md` | Complete package manifest with versions, justifications, and security audit records. | Documents why each dependency was chosen over alternatives and tracks CVE hygiene. |
-| `docs/09-MOCK-DATA-REGISTER.md` | Inventory of all static mock data objects, consumer components, and backend mapping. | Tracks transition from mock datasets to future live FastAPI endpoints. |
+| `docs/09-TEST-CASES-AND-RESULTS.md` | Master register of all backend (Pytest) and frontend (Vitest) test specifications, assertions, and execution results. | Single source of truth for test verification, mock data inventory, and contract testing. |
 | `docs/DOCS_PROTOCOL.md` | Permanent protocol governing the multi-file documentation architecture. | Preserves document integrity and update discipline across tasks. |
+| `backend/.env.example` | Configuration template for FastAPI server port, host, environment, and CORS origins. | Safe template for backend configuration without committing secrets. |
+| `backend/requirements.txt` | Strictly pinned Python dependency manifest (FastAPI, Uvicorn, Pydantic, HTTPX, Pytest). | Ensures deterministic and reproducible Python environment for backend execution. |
+| `backend/app/main.py` | FastAPI application instance, CORS middleware, router registration, and root endpoint. | Central backend entry point running on port 8000. |
+| `backend/app/config.py` | Settings class using Pydantic Settings with CORS origins parsing. | Parses `.env` configuration safely with sensible development defaults. |
+| `backend/app/models/schemas.py` | Pydantic v2 schemas mirroring frontend TypeScript contracts 1:1. | Enforces strict validation and serialization for API requests and responses. |
+| `backend/app/data/sample_data.py` | Ground-truth sample data (5 runs, 6 stages, 4 KPIs, timing, 8 findings, 5 policies, 5 evidence, 7 tool analyses). | Powers backend responses with exact fidelity to frontend ground-truth figures. |
+| `backend/app/routers/health.py` | Health check router serving GET /api/health with status, version, timestamp, and mode. | Used by monitors and Docker/Kube probes to verify service readiness. |
+| `backend/app/routers/summary.py` | Summary router serving GET /api/summary with KPIs, timing, and before/after metrics. | Primary API endpoint consumed by OverviewPage and KPI cards. |
+| `backend/app/routers/runs.py` | Runs router serving GET /api/runs (list) and GET /api/runs/{id} (detail with 404 handler). | Provides execution run history (#42 down to #38 baseline). |
+| `backend/app/routers/findings.py` | Findings router serving GET /api/findings with 8 findings across all tools. | Powers future Findings catalog and Fix checklist views. |
+| `backend/app/routers/policy.py` | Policy router serving GET /api/policy-decisions with Kyverno admission decisions. | Powers future Runtime policy simulator and audit logs. |
+| `backend/app/routers/evidence.py` | Evidence router serving GET /api/evidence with cryptographic signatures and scan logs. | Powers future Evidence artifact download view. |
+| `backend/app/routers/stage_analysis.py` | Stage analysis router serving GET /api/stage-analysis with per-tool pass rates and advice. | Powers future Stage analysis tool tabs. |
+| `backend/tests/conftest.py` | Pytest fixtures providing synchronous TestClient instance. | Configures lightweight testing client without opening network sockets. |
+| `backend/tests/test_api.py` | 12 automated test cases verifying status codes, schema shapes, 404s, and CORS headers. | Asserts API contract fidelity with 100% pass rate. |
+| `frontend/src/services/__tests__/api.test.ts` | 8 frontend unit tests verifying mock/real switching, no silent fallback, and error handling. | Asserts frontend transport layer behavior and error resilience. |
 | `frontend/.env.example` | Template demonstrating safe `VITE_` variables with placeholder values. | Provides local configuration guidance without exposing secret keys. |
 | `frontend/.prettierrc` | Formatting rules (single quotes, 2-space indentation, trailing commas). | Enforces deterministic formatting across the frontend codebase. |
 | `frontend/eslint.config.js` | ESLint flat configuration for TypeScript, React Hooks, and JSX accessibility. | Catches syntax bugs, unused imports, and accessibility violations at compile time. |

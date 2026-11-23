@@ -20,7 +20,7 @@ All project specifications, architecture diagrams, code explanations, and viva d
 - 🔍 [`docs/06-CODE-EXPLANATION.md`](docs/06-CODE-EXPLANATION.md) — Component walkthroughs, data flow, accessibility, and viva defense Q&A
 - 📝 [`docs/07-DEVELOPMENT-LOG.md`](docs/07-DEVELOPMENT-LOG.md) — Append-only engineering log (`DL-001` onward)
 - 📦 [`docs/08-DEPENDENCIES.md`](docs/08-DEPENDENCIES.md) — Dependency justifications and npm security audit records
-- 🗃️ [`docs/09-MOCK-DATA-REGISTER.md`](docs/09-MOCK-DATA-REGISTER.md) — Inventory of dummy datasets and backend mapping
+- 🧪 [`docs/09-TEST-CASES-AND-RESULTS.md`](docs/09-TEST-CASES-AND-RESULTS.md) — Master register of all backend and frontend test cases and execution results
 
 ---
 
@@ -46,10 +46,37 @@ This dashboard visualizes the results of an automated security pipeline orchestr
 ### Prerequisites
 - **Node.js**: v20+ or v22+ (tested on Node `v22.21.0`)
 - **npm**: v10+ (tested on npm `10.9.4`)
+- **Python**: v3.10+ (tested on Python `3.11.9`)
 - **PowerShell**: Windows 10/11 native PowerShell
 
-### Quick Start
-1. Open PowerShell and navigate into the `frontend` folder:
+---
+
+### Backend Quick Start (FastAPI REST Service)
+1. Open PowerShell and navigate into the `backend` folder:
+   ```powershell
+   cd backend
+   ```
+2. Create and activate a Python virtual environment:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
+3. Install pinned backend dependencies:
+   ```powershell
+   pip install -r requirements.txt
+   ```
+4. Start the FastAPI development server via Uvicorn:
+   ```powershell
+   uvicorn app.main:app --reload --port 8000
+   ```
+   - API endpoints: `http://localhost:8000/api/summary`, `/api/runs`, `/api/health`
+   - Interactive Swagger API documentation: `http://localhost:8000/docs`
+   - Redoc documentation: `http://localhost:8000/redoc`
+
+---
+
+### Frontend Quick Start (React + Vite Dashboard)
+1. In a new PowerShell terminal, navigate into the `frontend` folder:
    ```powershell
    cd frontend
    ```
@@ -57,6 +84,9 @@ This dashboard visualizes the results of an automated security pipeline orchestr
    ```powershell
    Copy-Item .env.example .env
    ```
+   > **Note on Backend Integration:**
+   > - To run with client mock data: Keep `VITE_USE_MOCK_DATA=true`.
+   > - To connect to the live FastAPI backend: Set `VITE_USE_MOCK_DATA=false` and `VITE_API_BASE_URL=http://localhost:8000`.
 3. Install frontend dependencies:
    ```powershell
    npm install
@@ -71,8 +101,15 @@ This dashboard visualizes the results of an automated security pipeline orchestr
 
 ## 4. Quality Verification Commands
 
-Run all verification scripts from the `frontend/` directory:
+### Backend Verification (Pytest)
+Run from the repository root:
+```powershell
+# Execute the complete automated API contract test suite (12 tests)
+.\backend\.venv\Scripts\pytest.exe backend/tests -v
+```
 
+### Frontend Verification (Vitest & Linters)
+Run from the `frontend/` directory:
 ```powershell
 # Type-checking
 npm run type-check
@@ -80,7 +117,7 @@ npm run type-check
 # Linting (ESLint + jsx-a11y)
 npm run lint
 
-# Unit & Component Tests (Vitest)
+# Unit & Component Tests (Vitest - 15 suites, 73 tests)
 npm run test
 
 # Production Build

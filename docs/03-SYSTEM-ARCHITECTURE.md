@@ -124,17 +124,60 @@ sequenceDiagram
 
 ---
 
-## 4. REST API Contract & Implementation Status
+## 4. Backend Service Architecture (Milestone B1)
 
-All data access goes through the services layer matching this planned API. In mock mode (`VITE_USE_MOCK_DATA=true`), static typed mock data is returned with artificial latency for skeleton loader testing. In live mode, requests target `VITE_API_BASE_URL`.
+Milestone B1 introduces a contract-first FastAPI backend at `backend/` exposing the complete API contract expected by the dashboard. It serves static sample data matching the frontend's ground-truth metrics, with zero database dependencies.
 
-| Endpoint | HTTP Method | Expected Response Model | Description | Implementation Status |
-| :--- | :--- | :--- | :--- | :--- |
-| `/api/summary` | `GET` | `MetricSummary` | High-level KPI summary: baseline vs. remediated counts for CVEs, secrets, misconfigs, ZAP alerts, and runtime admission. | **Implemented** (Client Mock in M1; full Service in M2) |
-| `/api/runs` | `GET` | `PipelineRun[]` | List of all pipeline runs (#42 down to #38 baseline) with status, duration, commit hash, and failure stages. | **Implemented** (Client Mock in M1; full Service in M2) |
-| `/api/runs/{id}` | `GET` | `PipelineRunDetail` | Detailed execution log for a specific pipeline run, including durations and failure remediation advice. | **Planned** (M3) |
-| `/api/findings` | `GET` | `Finding[]` | Complete catalog of security findings across all tools with severity, file location, tool name, and fix guidance. | **Planned** (M4) |
-| `/api/policy-decisions` | `GET` | `PolicyDecision[]` | Log of Kyverno admission decisions (admit vs. reject), pod specs, violations, and rule IDs. | **Planned** (M6) |
-| `/api/stage-analysis` | `GET` | `ToolAnalysis[]` | Deep-dive metrics per security tool: gate rules, before/after categories, scan duration history, and pass rates. | **Planned** (M5) |
-| `/api/evidence` | `GET` | `EvidenceItem[]` | Cryptographic signatures, Cosign attestation bundles, and raw tool scan artifacts for audit download. | **Planned** (M7) |
+```mermaid
+flowchart TD
+    Client["GateRail Frontend (http://localhost:5173)"]
+    
+    subgraph BackendApp ["FastAPI Backend (http://localhost:8000)"]
+        CORS["CORS Middleware\n(Allow: http://localhost:5173)"]
+        RouterHub["API Router Dispatcher (/api)"]
+        
+        subgraph Endpoints ["REST Routers"]
+            R_Health["/api/health"]
+            R_Summary["/api/summary"]
+            R_Runs["/api/runs & /api/runs/{id}"]
+            R_Findings["/api/findings"]
+            R_Policy["/api/policy-decisions"]
+            R_Evidence["/api/evidence"]
+            R_Stage["/api/stage-analysis"]
+        end
+        
+        Validation["Pydantic v2 Models & Schema Validation\n(schemas.py)"]
+        SampleData["Static Sample Data Store\n(sample_data.py)"]
+    end
+    
+    Client -->|"HTTP GET (VITE_USE_MOCK_DATA=false)"| CORS
+    CORS --> RouterHub
+    RouterHub --> Endpoints
+    Endpoints --> Validation
+    Validation --> SampleData
+```
+
+### Backend Key Characteristics:
+1. **Contract-First Design**: Pydantic models mirror TypeScript models in `frontend/src/types/models.ts` 1:1, using exact field names and types.
+2. **CORS Security**: Strictly locked down via `CORSMiddleware` to allow requests only from `http://localhost:5173` (configurable via `ALLOWED_ORIGINS` in `.env`).
+3. **No Silent Fallback**: Frontend `apiClient` never silently falls back to mock data when in real API mode; backend returns standard RFC 7807 problem details or clean JSON.
+4. **Data Fidelity**: All sample metrics exactly match frontend ground-truth figures (52 of 55 issues eliminated, runs #42 to #38, 6 stages, +6m 33s gate overhead).
+
+---
+
+## 5. REST API Contract & Implementation Status
+
+All data access goes through the services layer matching this API contract. In mock mode (`VITE_USE_MOCK_DATA=true`), static typed mock data is returned with artificial latency for skeleton loader testing. In live mode (`VITE_USE_MOCK_DATA=false`), requests target `VITE_API_BASE_URL` (`http://localhost:8000`).
+
+| Endpoint | HTTP Method | Expected Response Model | Description | Implementation Status | Data Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `/api/health` | `GET` | `HealthResponse` | Service readiness, version, timestamp, and mode indicator. | **Implemented** (B1) | Static sample data |
+| `/api/summary` | `GET` | `MetricSummary` | High-level KPI summary: baseline vs. remediated counts for CVEs, secrets, misconfigs, ZAP alerts, and runtime admission. | **Implemented** (B1) | Static sample data |
+| `/api/runs` | `GET` | `Run[]` | List of all pipeline runs (#42 down to #38 baseline) with status, duration, commit hash, and failure stages. | **Implemented** (B1) | Static sample data |
+| `/api/runs/{id}` | `GET` | `Run` | Detailed execution log for a specific pipeline run, including durations and failure remediation advice. Returns 404 for unknown run. | **Implemented** (B1) | Static sample data |
+| `/api/findings` | `GET` | `Finding[]` | Complete catalog of security findings across all tools with severity, file location, tool name, and fix guidance. | **Implemented** (B1) | Static sample data |
+| `/api/policy-decisions` | `GET` | `PolicyDecision[]` | Log of Kyverno admission decisions (admit vs. reject), pod specs, violations, and rule IDs. | **Implemented** (B1) | Static sample data |
+| `/api/stage-analysis` | `GET` | `ToolAnalysis[]` | Deep-dive metrics per security tool: gate rules, before/after categories, scan duration history, and pass rates. | **Implemented** (B1) | Static sample data |
+| `/api/evidence` | `GET` | `EvidenceItem[]` | Cryptographic signatures, Cosign attestation bundles, and raw tool scan artifacts for audit download. | **Implemented** (B1) | Static sample data |
+
 

@@ -49,3 +49,16 @@ temp/
 docs/design/reference-*.png
 docs/design/Screenshot*.png
 
+# Python virtual environment and cache artifacts
+.venv/
+venv/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+
