@@ -78,3 +78,4 @@ Deliver the production-grade **Runtime Policy Simulator** view (`/policy`), repl
 ## 5. Viva Discussion Points & Theoretical Rationale
 - **Viva Defense Question**: *"Why choose Kyverno over OPA Gatekeeper for Kubernetes admission control in GateRail?"*
 - **Defense Answer**: *"Kyverno is Kubernetes-native: its policies are defined entirely as standard declarative Kubernetes Custom Resource Definitions (CRDs) in YAML, eliminating the requirement for platform teams to learn and maintain Rego (the specialized query language required by OPA Gatekeeper). Furthermore, Kyverno features native, out-of-the-box integration with Sigstore/Cosign for cryptographic container image signature and attestation verification directly within the admission controller, whereas OPA Gatekeeper requires complex external sidecars or custom Rego extensions."*
+

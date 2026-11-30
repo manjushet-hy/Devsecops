@@ -136,3 +136,4 @@ describe('Kyverno Policy Evaluator (Pure Function)', () => {
     expect(yaml).toContain('privileged: false');
   });
 });
+

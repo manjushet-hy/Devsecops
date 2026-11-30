@@ -132,6 +132,9 @@ class EvidenceItem(BaseModel):
     timestamp: str
     downloadUrl: str
     size: str
+    sha256: Optional[str] = None
+    description: Optional[str] = None
+    verificationStatus: Optional[str] = "Verified"
 
 
 class ToolAnalysis(BaseModel):

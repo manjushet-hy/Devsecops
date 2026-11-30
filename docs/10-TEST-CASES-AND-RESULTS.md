@@ -2,7 +2,7 @@
 
 > **Product Name:** GateRail · DevSecOps Policy-as-Code  
 > **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
-> **Last updated:** Milestone M6 (Kyverno Runtime Policy Simulator & Admission Log)  
+> **Last updated:** Milestone M7 (Compliance Evidence Registry & Final Verification)  
 > **Status:** All Backend & Frontend Suites Passing (100% Pass Rate, 96% Backend Coverage)
 
 This document serves as the single source of truth for all test specifications, validation fixtures, contract checks, and execution results across both the **FastAPI backend** and **React TypeScript frontend**. It records test cases, assertions, mock data schemas, and real API verification logs.
@@ -14,8 +14,8 @@ This document serves as the single source of truth for all test specifications, 
 | Test Domain | Framework / Runner | Total Test Files | Total Test Cases | Passed | Failed | Execution Time | Coverage |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Backend Test Suite** | `pytest 8.3.4` + `pytest-cov 6.0.0` + `httpx` | 2 files (`test_api.py`, `test_nvd.py`) | 53 | 53 | 0 | 0.58s | **96%** |
-| **Frontend Test Suite** | `vitest 3.2.7` + `@testing-library/react` | 21 suites | 107 | 107 | 0 | ~14.9s | 100% Pass |
-| **Total Test Suite** | Combined Backend & Frontend | **23 files** | **160 tests** | **160** | **0** | **~15.5s** | **100% Pass Rate** |
+| **Frontend Test Suite** | `vitest 3.2.7` + `@testing-library/react` | 22 suites | 113 | 113 | 0 | ~17.5s | 100% Pass |
+| **Total Test Suite** | Combined Backend & Frontend | **24 files** | **166 tests** | **166** | **0** | **~18.1s** | **100% Pass Rate** |
 
 ---
 
@@ -116,7 +116,8 @@ Frontend tests are executed with Vitest and React Testing Library in a headless 
 | `src/pages/StageAnalysis/__tests__/StageAnalysisPage.test.tsx` | Stage Analysis & Tool Deep Dives | 5 | **PASSED** | Asynchronous loading skeleton, 7-tool tab switching, Checkov remaining backlog visualization, ?tool= URL deep-linking, and error recovery flow. |
 | `src/utils/__tests__/policyEvaluator.test.ts` | Kyverno Policy Evaluator & YAML Generator | 8 | **PASSED** | Validates all 4 Kyverno policies individually (signature, registry, non-root UID, privilege escalation), combined rejections, and Pod YAML formatting. |
 | `src/pages/RuntimePolicy/__tests__/RuntimePolicyPage.test.tsx` | Runtime Policy Page & Admission Log | 6 | **PASSED** | Asynchronous loading skeletons, KPI indicators, 5 preset switches, interactive toggle re-evaluations, Pod YAML manifest preview toggle, and decision log outcome filtering. |
-| **Total Frontend** | **21 Test Suites** | **107 Tests** | **ALL PASSED** | **100% Pass Rate** |
+| `src/pages/Evidence/__tests__/EvidencePage.test.tsx` | Compliance Evidence & Audit Registry | 6 | **PASSED** | Asynchronous loading skeletons, 4 KPI indicators, 7 official artifact rows, search filtering, category pill filtering, raw payload inspector modal, and error recovery flow. |
+| **Total Frontend** | **22 Test Suites** | **113 Tests** | **ALL PASSED** | **100% Pass Rate** |
 
 ---
 

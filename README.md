@@ -100,34 +100,49 @@ This dashboard visualizes the results of an automated security pipeline orchestr
 
 ---
 
-## 4. Quality Verification Commands
+## 4. Dashboard Views & Key Features
+
+GateRail provides 7 specialized operational and analytical views:
+
+1. **Overview Center (`/`)**: Executive security posture, KPI count-up metrics, interactive 6-stage GateRail packet animation, and Before/After vulnerability remediation scrubber.
+2. **Pipeline Runs Audit (`/runs`)**: Detailed CI/CD execution history (#42 through #38 baseline), duration progression chart, 6-stage execution breakdown, and developer remediation checklists for failed runs.
+3. **Security Findings Catalog (`/findings`)**: Multi-tool filterable and searchable vulnerability catalog with live NIST NVD CVE intelligence modals (CVSS 10.0, CISA KEV exploitation, and CWE taxonomies).
+4. **Remediation Fix Checklist (`/checklist`)**: Prioritized P0/P1/P2 actionable tasks with real-time completion progress tracking and resilient browser storage.
+5. **Stage Deep-Dive Analysis (`/stages`)**: Comprehensive per-tool analysis across all 7 scanners with automated gate criteria, visual before/after flaw comparisons, and developer prevention guidance.
+6. **Kyverno Runtime Policy Simulator (`/policy`)**: Interactive Kubernetes admission control laboratory with 5 attack presets, real-time admission evaluation, rule checklist, and Pod YAML export.
+7. **Compliance Evidence & Audit Registry (`/evidence`)**: Audit-ready registry of 7 official compliance artifacts with cryptographic SHA-256 digests, payload inspector modal, and SLSA Level 3 supply chain defense callout.
+
+---
+
+## 5. Quality Verification Commands
 
 ### Backend Verification (Pytest)
 Run from the repository root:
 ```powershell
-# Execute the complete automated API contract test suite (12 tests)
-.\backend\.venv\Scripts\pytest.exe backend/tests -v
+# Execute the complete automated test suite (53 tests, 96% coverage)
+.\backend\.venv\Scripts\python.exe -m pytest backend/tests -v
 ```
 
 ### Frontend Verification (Vitest & Linters)
 Run from the `frontend/` directory:
 ```powershell
-# Type-checking
+# Type-checking (0 errors)
 npm run type-check
 
-# Linting (ESLint + jsx-a11y)
+# Linting (ESLint + jsx-a11y - 0 errors, 0 warnings)
 npm run lint
 
-# Unit & Component Tests (Vitest - 15 suites, 73 tests)
+# Unit & Component Tests (Vitest - 22 test suites, 113 tests)
 npm run test
 
-# Production Build
+# Production Build (Vite - builds cleanly in ~8.6s)
 npm run build
 ```
 
 ---
 
-## 5. Security & Viva Defense Standards
-- **No Secrets in Frontend**: Every variable starting with `VITE_` is public in browser bundles. Real secrets are managed via AWS Secrets Manager.
-- **Accessibility**: WCAG AA compliant contrast, keyboard navigation focus rings (`:focus-visible`), and semantic signaling (severity is never signaled by color alone).
-- **Pure Logic Isolation**: Kyverno policy admission evaluation is isolated in a pure function with comprehensive unit test coverage.
+## 6. Security & Viva Defense Standards
+- **Supply Chain Integrity**: Meets SLSA Level 3 guidelines with non-falsifiable Cosign KMS container signatures and in-toto attestations.
+- **Defense in Depth**: Integrates shift-left static analysis (Checkov, SonarCloud) in CI with fail-secure admission control (Kyverno) in Kubernetes at runtime.
+- **Accessibility & Contrast**: Strict WCAG 2.1 AA compliance with programmatic luminance contrast verification (31 automated tests), full keyboard navigation, and ARIA dialogs.
+- **Real CVE Intelligence**: Integrated NIST NVD SQLite engine indexing 23,501 real CVE records queried dynamically by the findings catalog.

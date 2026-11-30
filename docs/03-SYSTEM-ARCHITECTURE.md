@@ -62,7 +62,7 @@ flowchart TD
         Stages["StageAnalysisPage (Implemented M5)"]
         Checklist["FixChecklistPage (Implemented M4)"]
         Policy["RuntimePolicyPage (Implemented M6)"]
-        Evidence["EvidencePage (Planned M7)"]
+        Evidence["EvidencePage (Implemented M7)"]
     end
 
     subgraph ComponentLayer["Component Primitives & Layout"]

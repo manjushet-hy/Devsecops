@@ -204,3 +204,4 @@ describe('RuntimePolicyPage Component', () => {
     expect(errorSpy).toHaveBeenCalledTimes(2);
   });
 });
+

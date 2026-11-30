@@ -488,6 +488,57 @@ Milestone M6 implements the interactive Kyverno Runtime Policy Simulator and Clu
 #### 6. `policyService.ts`
 - **Plain English**: Service abstraction exposing `getPolicyDecisions()` and `getDecisionById(id)` targeting `GET /api/policy-decisions` with fallback to `MOCK_POLICY_DECISIONS`.
 
+---
+
+## 22. Compliance Evidence & Audit Registry (`frontend/src/pages/Evidence/`)
+
+Milestone M7 implements the official **Compliance Evidence & Audit Registry** view (`/evidence`), providing a central regulatory audit trail for Run #42. It delivers machine-readable security reports, cryptographic container signatures, SARIF logs, and an interactive artifact inspector modal.
+
+### Component Walkthrough & Viva Defense Questions
+
+#### 1. `evidenceService.ts` (`frontend/src/services/evidenceService.ts`)
+- **Plain English**: Service abstraction layer exposing `getEvidence()` and `getEvidenceById(id)` targeting `GET /api/evidence` with typed fallback to `MOCK_EVIDENCE`. Decouples UI components from network transport and allows seamless switching between static sample data and live FastAPI backend endpoints.
+- **Viva Q&A**:
+  - *Question*: "Why isolate evidence retrieval in a dedicated service rather than hardcoding artifacts in the view?"
+  - *Answer*: "Decoupling evidence retrieval through `evidenceService` conforms to the layered frontend architecture. When connected to a live FastAPI backend with `VITE_USE_MOCK_DATA=false`, it automatically streams live artifacts stored in AWS S3 or ECR without altering any presentation logic."
+
+#### 2. `EvidenceOverviewCards.tsx`
+- **Plain English**: 4-card quantitative indicator grid displaying:
+  1. *Compliance Artifacts*: Total official reports recorded for Run #42 (7 artifacts across all 6 stages).
+  2. *Cryptographic Integrity*: Percentage of container images signed and attested (100% via Cosign and AWS KMS).
+  3. *Supply Chain Standard*: Highest SLSA framework rating achieved (SLSA Level 3 with non-falsifiable provenance).
+  4. *Compliance Retention*: Audit storage policy (90 Days with WORM Object Lock in AWS S3 Glacier Vault).
+- **Viva Q&A**:
+  - *Question*: "What is the SLSA framework and why is SLSA Level 3 significant for this project?"
+  - *Answer*: "Supply-chain Levels for Software Artifacts (SLSA) is a security framework to prevent supply chain tampering. SLSA Level 3 requires that the build platform is hardened, build definitions are source-controlled, and the provenance metadata is cryptographically signed and non-falsifiable by the tenant."
+
+#### 3. `EvidenceTable.tsx`
+- **Plain English**: Searchable and filterable data table listing all official compliance artifacts. Features:
+  - Real-time search across artifact names, tool scanners, file formats, and SHA-256 hashes.
+  - Category filter pills: `All`, `Signatures`, `SARIF & Scans`, `IaC & Cloud`, `DAST Security`, and `Cluster Admission`.
+  - Visual status badges (`Verified` in emerald, `Attested` in blue).
+  - Truncated monospace SHA-256 digests.
+  - Interactive row actions: "Inspect" (opens payload modal), "Copy Hash" (with visual copied state), and "Download" (triggers safe local file download).
+- **Viva Q&A**:
+  - *Question*: "Why standardise scanner outputs into OASIS SARIF v2.1.0 format?"
+  - *Answer*: "SARIF (Static Analysis Results Interchange Format) is an international OASIS standard. Standardizing findings from multiple heterogeneous scanners (Trivy, Checkov, SonarCloud) into SARIF enables unified cross-tool ingestion, automated reporting, and seamless integration into GitHub Advanced Security or AWS Security Hub."
+
+#### 4. `ArtifactDetailModal.tsx`
+- **Plain English**: Accessible modal dialog (`role="dialog"`) rendering the complete metadata and raw machine-readable payload of any selected artifact. Includes formatted JSON/SARIF/HTML code blocks, full SHA-256 hash with 1-click copy, download button, and an academic note explaining the artifact's audit significance. Keyboard-accessible via Escape key and backdrop dismissal.
+- **Viva Q&A**:
+  - *Question*: "Why is the raw payload preview important during an academic viva or security compliance audit?"
+  - *Answer*: "Auditors and examiners require verifiable proof rather than high-level dashboard summaries. The payload modal allows auditors to inspect raw cryptographic claims, signer identities, KMS key ARNs, and SARIF rule evaluations directly in the UI."
+
+#### 5. `SupplyChainVivaCallout.tsx`
+- **Plain English**: Comprehensive academic defense card articulating:
+  - *Non-Repudiation vs. Build Logs*: Why raw CI/CD logs can be tampered with, whereas Cosign + KMS signatures provide asymmetric cryptographic non-repudiation.
+  - *Decoupling CI Scans from Runtime Admission*: Why resource-intensive scanners (Trivy, Checkov) run in CI while Kyverno at runtime only verifies the lightweight signature, protecting `kube-apiserver` from latency or denial of service.
+  - *Immutable WORM Audit Trails*: How AWS S3 Glacier Object Lock satisfies SOC 2 Type II and ISO 27001 regulatory mandates.
+
+#### 6. `EvidencePage.tsx`
+- **Plain English**: Master controller for the `/evidence` route. Asynchronously fetches evidence records using `useAsync`, manages modal open/close selection state, and renders responsive loading skeletons, error states, KPI cards, table, and viva defense callout.
+
+
 
 
 

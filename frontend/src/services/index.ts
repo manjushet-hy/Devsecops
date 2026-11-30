@@ -10,4 +10,5 @@ export * from './findingService';
 export * from './cveService';
 export * from './stageAnalysisService';
 export * from './policyService';
+export * from './evidenceService';
 

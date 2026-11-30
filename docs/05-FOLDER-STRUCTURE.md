@@ -107,7 +107,17 @@ DevSecops/
 │       │   │   │   └── KyvernoVivaCallout.tsx # Academic defense callout (Kyverno vs OPA, Webhook flow, Enforce mode)
 │       │   │   └── __tests__/
 │       │   │       └── RuntimePolicyPage.test.tsx # 6 automated integration tests
-│       │   └── Evidence/               # Compliance audit artifacts view
+│       │   └── Evidence/               # Compliance audit artifacts view (Milestone M7)
+│       │       ├── EvidencePage.tsx    # Master compliance evidence view with KPIs, table, & modal
+│       │       ├── content/
+│       │       │   └── artifactPayloads.ts # Mock payloads for Cosign, SARIF, Checkov, ZAP, Kyverno
+│       │       ├── components/
+│       │       │   ├── EvidenceOverviewCards.tsx # 4 KPI cards (Artifacts, Integrity, SLSA, Retention)
+│       │       │   ├── EvidenceTable.tsx   # Searchable & filterable official audit artifacts table
+│       │       │   ├── ArtifactDetailModal.tsx # Raw payload inspector with SHA-256 copy & download
+│       │       │   └── SupplyChainVivaCallout.tsx # Academic defense callout on SLSA Level 3 & WORM
+│       │       └── __tests__/
+│       │           └── EvidencePage.test.tsx # 6 automated integration tests
 │       └── test/                       # Vitest test setup and mock helpers
 ├── backend/                            # FastAPI REST API Backend (Milestone B1)
 │   ├── .env.example                    # Non-sensitive backend environment configuration template
@@ -222,6 +232,7 @@ DevSecops/
 | `frontend/src/services/cveService.ts` | CVE intelligence service exposing live GET /api/cves/{cve_id} lookup. | Connects findings to local NIST NVD database with real CVSS, CWEs, and CISA KEV data. |
 | `frontend/src/services/stageAnalysisService.ts` | Stage analysis service exposing GET /api/stage-analysis contract. | Retrieves per-tool metrics, gate rules, durations, and remediation guidance. |
 | `frontend/src/services/policyService.ts` | Kyverno policy decisions service exposing GET /api/policy-decisions contract. | Powers runtime admission decision log and filter queries. |
+| `frontend/src/services/evidenceService.ts` | Compliance evidence service exposing GET /api/evidence contract. | Retrieves cryptographic signatures, SARIF scans, and audit artifacts. |
 | `frontend/src/content/lessons.ts` | Qualitative lessons from the results with viva defense notes. | Provides academic commentary hydrated with dynamic metric numbers. |
 | `frontend/src/types/models.ts` | Formal TypeScript domain models for stages, runs, metrics, and findings. | Type-safe API contracts for the entire application. |
 | `frontend/src/context/ThemeContext.tsx` | Theme state provider managing light/dark mode and persistence. | Manages dark mode toggle and syncs `dark` class to `<html>`. |
@@ -272,7 +283,13 @@ DevSecops/
 | `frontend/src/pages/RuntimePolicy/components/AdmissionLogTable.tsx` | Searchable, filterable audit log of historical Kyverno admission webhook decisions with outcome pills. | Visual audit trail of permitted and rejected admission requests. |
 | `frontend/src/pages/RuntimePolicy/components/KyvernoVivaCallout.tsx` | Academic viva defense callout contrasting Kyverno with OPA Gatekeeper and detailing admission webhook flow. | Provides theoretical rationale for runtime policy-as-code defense. |
 | `frontend/src/pages/RuntimePolicy/__tests__/RuntimePolicyPage.test.tsx` | 6 automated Vitest/RTL tests verifying loading, preset switching, toggle evaluation, YAML preview, and log filtering. | Asserts runtime policy simulator fidelity and resilience with 100% pass rate. |
-| `frontend/src/pages/Evidence/EvidencePage.tsx` | Compliance evidence artifacts view scaffold. | Audit-ready evidence artifacts from pipeline runs. |
+| `frontend/src/pages/Evidence/EvidencePage.tsx` | Master compliance evidence view uniting 4 audit KPIs, evidence registry table, payload inspector modal, and viva callout. | Central compliance and supply chain provenance registry for Run #42. |
+| `frontend/src/pages/Evidence/components/EvidenceOverviewCards.tsx` | 4 KPI indicator cards for total artifacts, cryptographic integrity, SLSA Level 3 status, and WORM retention. | High-level compliance readiness summary. |
+| `frontend/src/pages/Evidence/components/EvidenceTable.tsx` | Searchable, category-filtered data table listing official compliance audit artifacts with verification badges and actions. | Searchable audit evidence registry with inspect, copy hash, and download actions. |
+| `frontend/src/pages/Evidence/components/ArtifactDetailModal.tsx` | Interactive modal inspector rendering full cryptographic metadata, SHA-256 copy, download trigger, and raw payload preview. | Detailed artifact inspection modal with formatted JSON/SARIF/log previews. |
+| `frontend/src/pages/Evidence/components/SupplyChainVivaCallout.tsx` | Academic viva defense callout on SLSA Level 3 supply chain security, Cosign KMS non-repudiation, and WORM compliance. | Theoretical defense context for cryptographic supply chain integrity. |
+| `frontend/src/pages/Evidence/content/artifactPayloads.ts` | Formatted mock payload fixtures for Cosign signatures, Trivy SARIF, Checkov IaC, ZAP DAST, Kyverno logs, Gitleaks, and SonarCloud. | Powers realistic raw artifact preview in the inspection modal. |
+| `frontend/src/pages/Evidence/__tests__/EvidencePage.test.tsx` | 6 automated Vitest/RTL tests verifying loading, KPI indicators, search, category filtering, inspector modal, and error recovery. | Asserts compliance evidence view fidelity and resilience with 100% pass rate. |
 | `frontend/public/favicon.svg` | Original SVG shield-gate favicon mark. | Browser tab icon adhering to GateRail visual branding. |
 | `frontend/src/components/common/Logo.tsx` | GateRail brand logo component with shield-gate mark and subtitle. | Standardized brand identity component used across sidebar and headers. |
 | `frontend/src/components/common/QuickLinkCard.tsx` | Quick navigation card with colored icon tile, bold title, and subtitle. | Provides rapid navigation from Overview to detailed analysis views. |

@@ -153,6 +153,9 @@ export interface EvidenceItem {
   timestamp: string;
   downloadUrl: string;
   size: string;
+  sha256?: string;
+  description?: string;
+  verificationStatus?: 'Verified' | 'Attested' | 'Archived';
 }
 
 /**
