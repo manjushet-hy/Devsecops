@@ -61,7 +61,7 @@ flowchart TD
         Findings["FindingsPage (Implemented M4)"]
         Stages["StageAnalysisPage (Implemented M5)"]
         Checklist["FixChecklistPage (Implemented M4)"]
-        Policy["RuntimePolicyPage (Planned M6)"]
+        Policy["RuntimePolicyPage (Implemented M6)"]
         Evidence["EvidencePage (Planned M7)"]
     end
 

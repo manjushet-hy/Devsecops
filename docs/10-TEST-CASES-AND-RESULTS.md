@@ -2,7 +2,7 @@
 
 > **Product Name:** GateRail · DevSecOps Policy-as-Code  
 > **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
-> **Last updated:** Milestone M3 (Pipeline Runs Page & Gate Execution Rail)  
+> **Last updated:** Milestone M6 (Kyverno Runtime Policy Simulator & Admission Log)  
 > **Status:** All Backend & Frontend Suites Passing (100% Pass Rate, 96% Backend Coverage)
 
 This document serves as the single source of truth for all test specifications, validation fixtures, contract checks, and execution results across both the **FastAPI backend** and **React TypeScript frontend**. It records test cases, assertions, mock data schemas, and real API verification logs.
@@ -13,9 +13,9 @@ This document serves as the single source of truth for all test specifications, 
 
 | Test Domain | Framework / Runner | Total Test Files | Total Test Cases | Passed | Failed | Execution Time | Coverage |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Backend Test Suite** | `pytest 8.3.4` + `pytest-cov 6.0.0` + `httpx` | 2 files (`test_api.py`, `test_nvd.py`) | 53 | 53 | 0 | 0.67s | **96%** |
-| **Frontend Test Suite** | `vitest 3.2.7` + `@testing-library/react` | 19 suites | 93 | 93 | 0 | ~8.8s | 100% Pass |
-| **Total Test Suite** | Combined Backend & Frontend | **21 files** | **146 tests** | **146** | **0** | **~9.5s** | **100% Pass Rate** |
+| **Backend Test Suite** | `pytest 8.3.4` + `pytest-cov 6.0.0` + `httpx` | 2 files (`test_api.py`, `test_nvd.py`) | 53 | 53 | 0 | 0.58s | **96%** |
+| **Frontend Test Suite** | `vitest 3.2.7` + `@testing-library/react` | 21 suites | 107 | 107 | 0 | ~14.9s | 100% Pass |
+| **Total Test Suite** | Combined Backend & Frontend | **23 files** | **160 tests** | **160** | **0** | **~15.5s** | **100% Pass Rate** |
 
 ---
 
@@ -114,7 +114,9 @@ Frontend tests are executed with Vitest and React Testing Library in a headless 
 | `src/pages/Findings/__tests__/FindingsPage.test.tsx` | Findings Catalog & Live NVD Modal | 6 | **PASSED** | Asynchronous loading, tool pill filtering (Trivy, Gitleaks, Checkov, SonarCloud, ZAP), severity filtering, search, live NVD intelligence modal trigger, and error recovery. |
 | `src/pages/FixChecklist/__tests__/FixChecklistPage.test.tsx` | Fix Checklist & Persistent Progress | 4 | **PASSED** | Asynchronous hydration, P0/P1/P2 priority grouping, completion progress bar calculation, checkbox toggling, Show Open Only filter, and reset to defaults. |
 | `src/pages/StageAnalysis/__tests__/StageAnalysisPage.test.tsx` | Stage Analysis & Tool Deep Dives | 5 | **PASSED** | Asynchronous loading skeleton, 7-tool tab switching, Checkov remaining backlog visualization, ?tool= URL deep-linking, and error recovery flow. |
-| **Total Frontend** | **19 Test Suites** | **93 Tests** | **ALL PASSED** | **100% Pass Rate** |
+| `src/utils/__tests__/policyEvaluator.test.ts` | Kyverno Policy Evaluator & YAML Generator | 8 | **PASSED** | Validates all 4 Kyverno policies individually (signature, registry, non-root UID, privilege escalation), combined rejections, and Pod YAML formatting. |
+| `src/pages/RuntimePolicy/__tests__/RuntimePolicyPage.test.tsx` | Runtime Policy Page & Admission Log | 6 | **PASSED** | Asynchronous loading skeletons, KPI indicators, 5 preset switches, interactive toggle re-evaluations, Pod YAML manifest preview toggle, and decision log outcome filtering. |
+| **Total Frontend** | **21 Test Suites** | **107 Tests** | **ALL PASSED** | **100% Pass Rate** |
 
 ---
 

@@ -165,3 +165,4 @@ describe('StageAnalysisPage Component', () => {
     expect(errorSpy).toHaveBeenCalledTimes(2);
   });
 });
+

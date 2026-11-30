@@ -128,3 +128,4 @@ export const ToolComparisonVisual: React.FC<ToolComparisonVisualProps> = ({ anal
     </div>
   );
 };
+

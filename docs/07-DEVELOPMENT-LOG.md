@@ -954,6 +954,58 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-024] 2026-11-30T19:00:00+05:30 — Milestone M6: Kyverno Runtime Policy Simulator & Admission Log
+- **Type**: Feature
+- **Milestone**: Milestone M6 (Runtime Policy Simulator & Admission Log)
+- **References**: [DL-014], [DL-022], [DL-023]
+- **Previous behaviour**:
+  - Navigating to `/policy` displayed a designed placeholder empty state (`PlaceholderEmptyState.tsx`).
+  - No interactive admission policy simulator or cluster webhook decision log existed.
+- **New behaviour**:
+  - **Pure Functional Evaluator (`policyEvaluator.ts`)**: Decoupled policy evaluation logic into a pure TypeScript function `evaluateAdmissionPolicy(spec)`. Evaluates Kubernetes Pod security specifications against 4 Kyverno ClusterPolicies:
+    1. `check-image-signature`: Rejects unsigned images lacking a valid Cosign KMS signature.
+    2. `restrict-image-registries`: Blocks untrusted registries outside approved AWS ECR whitelist (`*.dkr.ecr.*.amazonaws.com`).
+    3. `require-non-root-user`: Enforces `runAsUser >= 10000` and `runAsNonRoot: true`.
+    4. `disallow-privileged-containers`: Blocks `privileged: true` and `allowPrivilegeEscalation: true`.
+    Also includes `generatePodManifestYaml(spec)` to export formatted Kubernetes YAML specs.
+  - **Unit Test Suite (`policyEvaluator.test.ts`)**: Created 8 comprehensive unit tests asserting all 4 policies independently, combinations of failures, and YAML formatting with 100% test coverage.
+  - **Service & Mock Data (`mockData.ts`, `policyService.ts`)**: Added `MOCK_POLICY_DECISIONS` (POL-001 through POL-005) mirroring sample data. Created `policyService` exposing `getPolicyDecisions()` and `getDecisionById(id)` targeting `GET /api/policy-decisions`.
+  - **Interactive Simulator UI (`PolicySimulator.tsx`)**: Built an interactive pod specification laboratory featuring:
+    - 5 one-click presets: Hardened Release, Unsigned Image, Public Docker Hub, Root Container (UID 0), and Privileged Pod.
+    - Real-time controls for registry selection, Cosign signature toggle, container UID (0, 1000, 10001), privileged checkbox, and privilege escalation checkbox.
+    - Instant live admission banner (`ADMITTED` in emerald with CheckCircle vs `REJECTED` in red with XCircle and rejection rationale).
+    - Rule-by-rule visual check cards with PASS/FAIL indicator badges.
+    - Collapsible Kubernetes Pod YAML preview with copy-to-clipboard functionality.
+  - **Cluster Admission Decision Log (`AdmissionLogTable.tsx`)**: Built a searchable, filterable data table displaying historical admission webhook decisions with outcome filter pills (`All`, `Allowed`, `Blocked`) and free-text search.
+  - **Academic Viva Defense Callout (`KyvernoVivaCallout.tsx`)**: Articulates why Kyverno was selected over OPA Gatekeeper (Kubernetes-native YAML CRDs vs Rego language, native Sigstore/Cosign KMS integration) and explains the admission webhook flow and `Enforce` vs `Audit` admission modes.
+  - **Master Route View (`RuntimePolicyPage.tsx`)**: Assembled top KPI cards (4 Active Policies, 80% Rejection Rate, 100% Enforce Mode, Cosign KMS Attestation), simulator, log table, and viva callout with loading skeletons and error resilience.
+  - **Automated Verification**: Created 6 automated integration tests in `RuntimePolicyPage.test.tsx`. All 21 frontend test suites (107 tests), `tsc -b`, ESLint, and 53 backend tests pass with 0 errors.
+- **Why it was done**:
+  - Completes Milestone M6 of the project roadmap, demonstrating runtime Policy-as-Code (PaC) enforcement and admission control mechanics without requiring a live Kubernetes cluster for testing.
+- **Files created or modified**:
+  - `frontend/src/utils/policyEvaluator.ts`: Created pure policy evaluation engine and YAML generator.
+  - `frontend/src/utils/__tests__/policyEvaluator.test.ts`: Created 8 unit tests.
+  - `frontend/src/services/mockData.ts`: Added `MOCK_POLICY_DECISIONS`.
+  - `frontend/src/services/policyService.ts`: Created policy service.
+  - `frontend/src/services/index.ts`: Exported `policyService`.
+  - `frontend/src/pages/RuntimePolicy/components/PolicySimulator.tsx`: Created interactive policy simulator.
+  - `frontend/src/pages/RuntimePolicy/components/AdmissionLogTable.tsx`: Created admission decision log.
+  - `frontend/src/pages/RuntimePolicy/components/KyvernoVivaCallout.tsx`: Created academic viva defense callout.
+  - `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx`: Created master runtime policy page.
+  - `frontend/src/pages/RuntimePolicy/__tests__/RuntimePolicyPage.test.tsx`: Added 6 automated tests.
+  - `docs/00-INDEX.md`, `docs/03-SYSTEM-ARCHITECTURE.md`, `docs/05-FOLDER-STRUCTURE.md`, `docs/06-CODE-EXPLANATION.md`, `docs/07-DEVELOPMENT-LOG.md`, `docs/09-MOCK-DATA-REGISTER.md`, `docs/10-TEST-CASES-AND-RESULTS.md`, `docs/review/M6-review.md`.
+- **How to verify**:
+  - Run `npm run test` in `frontend/`: 21 test suites, 107 tests all passing.
+  - Run `npm run type-check`: 0 errors.
+  - Run `npm run lint`: 0 errors.
+  - Run `npm run build`: builds cleanly in 9.16s.
+  - Run `backend\.venv\Scripts\python.exe -m pytest backend/tests`: 53 tests passing.
+  - Open `http://localhost:5173/policy` to test the interactive presets, controls, YAML preview, and admission log.
+- **Risks, limits or follow-ups**:
+  - Ready for Milestone M7 (Evidence, polish, accessibility pass, and final README).
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.
@@ -990,9 +1042,9 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - **M3**: Pipeline runs execution audit page (`/runs`) with duration trends, searchable runs table, expandable 6-gate execution rails, and developer failure remediation guidance.
   - **M4**: Findings catalog (`/findings`) with multi-tool filtering, search, and live NVD CVE intelligence modals + prioritized, persistent Remediation Fix Checklist (`/checklist`).
   - **M5**: Pipeline stage analysis deep-dive view (`/stages`) with 7-tool tabs, gate enforcement rules, visual before-and-after flaw comparisons, and developer prevention advice.
+  - **M6**: Runtime policy simulator page (`/policy`) with interactive Kyverno admission simulator, pure functional evaluator, live YAML preview, searchable admission log table, and academic viva callout.
 - **Known Limitations**:
   - Backend currently serves static ground-truth sample data (except for real NVD 2021 database at `/api/cves/{cve_id}`).
-  - Upcoming pages (RuntimePolicy, Evidence) currently render designed milestone scaffolds.
+  - Upcoming page (Evidence) currently renders a designed milestone scaffold.
 - **Next Steps (Milestone Sequence)**:
-  - **M6: Runtime policy simulator page**: Implement Kyverno admission log and interactive simulator evaluated via pure function with unit tests.
   - **M7: Evidence, polish, accessibility pass, and README**: Evidence audit table, WCAG AA pass, keyboard navigation, full test suite, and final polish.

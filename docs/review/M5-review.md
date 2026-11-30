@@ -78,3 +78,4 @@ Deliver the production-grade **Pipeline Stage Analysis** view (`/stages`), repla
 ## 5. Viva Discussion Points & Theoretical Rationale
 - **Viva Defense Question**: *"Why deploy both Kyverno admission control at runtime and Checkov static analysis during CI?"*
 - **Defense Answer**: *"This exemplifies defense-in-depth across the lifecycle. Checkov operates early as a static 'shift-left' linter on developer pull requests, catching unencrypted S3 buckets or root containers in raw YAML before code is merged. However, CI linters cannot prevent an engineer from applying an emergency manifest directly to the Kubernetes cluster via kubectl. Kyverno operates at cluster admission time, validating all incoming AdmissionReview requests and rejecting unsigned or root containers at runtime regardless of how the manifest was submitted."*
+

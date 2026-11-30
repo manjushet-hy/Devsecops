@@ -14,6 +14,7 @@ import {
   Finding,
   CveDetail,
   ToolAnalysis,
+  PolicyDecision,
 } from '../types/models';
 import { derivePipelineTimingSummary } from '../utils/pipelineTime';
 
@@ -496,6 +497,54 @@ export const MOCK_STAGE_ANALYSIS: ToolAnalysis[] = [
     beforeCount: 5,
     afterCount: 0,
     criticalResolved: 5,
+  },
+];
+
+export const MOCK_POLICY_DECISIONS: PolicyDecision[] = [
+  {
+    id: 'POL-001',
+    timestamp: '2026-11-22T12:00:00Z',
+    resource: 'pod/gaterail-frontend-7c8d9-xyz',
+    policyName: 'check-image-signature',
+    decision: 'Allowed',
+    reason: 'Valid Cosign KMS signature verified for image 123456789012.dkr.ecr.us-east-1.amazonaws.com/gaterail:a7c92e1.',
+    enforcedBy: 'Kyverno',
+  },
+  {
+    id: 'POL-002',
+    timestamp: '2026-11-22T10:45:00Z',
+    resource: 'pod/test-service-5b4a1-uvw',
+    policyName: 'disallow-privileged-containers',
+    decision: 'Blocked',
+    reason: 'Blocked deployment: container "test-app" violates policy by requesting securityContext.privileged: true.',
+    enforcedBy: 'Kyverno',
+  },
+  {
+    id: 'POL-003',
+    timestamp: '2026-11-21T18:20:00Z',
+    resource: 'pod/debug-runner-8f9e2-abc',
+    policyName: 'require-non-root-user',
+    decision: 'Blocked',
+    reason: 'Blocked deployment: container "runner" runAsUser is 0 (root). Policy requires UID >= 10000.',
+    enforcedBy: 'Kyverno',
+  },
+  {
+    id: 'POL-004',
+    timestamp: '2026-11-21T14:10:00Z',
+    resource: 'pod/gaterail-api-4d3c2-lmn',
+    policyName: 'restrict-image-registries',
+    decision: 'Blocked',
+    reason: 'Blocked deployment: image registry "docker.io" is not in approved registry whitelist (*.dkr.ecr.*.amazonaws.com).',
+    enforcedBy: 'Kyverno',
+  },
+  {
+    id: 'POL-005',
+    timestamp: '2026-11-20T16:05:00Z',
+    resource: 'pod/gaterail-worker-9a8b7-opq',
+    policyName: 'check-image-signature',
+    decision: 'Blocked',
+    reason: 'Blocked deployment: no valid cryptographic Cosign signature found for release image.',
+    enforcedBy: 'Kyverno',
   },
 ];
 

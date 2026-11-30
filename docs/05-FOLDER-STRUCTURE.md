@@ -54,10 +54,11 @@ DevSecops/
 │       ├── context/                    # React Context providers (ThemeContext)
 │       ├── content/                    # Qualitative content & takeaways (lessons.ts)
 │       ├── hooks/                      # Custom React hooks (useAsync)
-│       ├── utils/                      # Utilities (contrast, pipelineTime, safeStorage)
+│       ├── utils/                      # Utilities (contrast, pipelineTime, safeStorage, policyEvaluator)
+│       │   └── __tests__/              # Pure functions test suite (contrast, pipelineTime, policyEvaluator)
 │       ├── types/                      # TypeScript domain models (models.ts, missionControl.ts)
 │       ├── data/                       # Static typed mock datasets (legacy fallback)
-│       ├── services/                   # Abstracted API & services layer (api, mockData, summaryService, runService, findingService, cveService, stageAnalysisService)
+│       ├── services/                   # Abstracted API & services layer (api, mockData, summaryService, runService, findingService, cveService, stageAnalysisService, policyService)
 │       │   └── __tests__/              # API transport & real switching test suite (api.test.ts)
 │       ├── components/                 # UI components
 │       │   ├── charts/                 # Visualizations (RemediationDonutRings, PipelineDurationChart)
@@ -98,7 +99,14 @@ DevSecops/
 │       │   │   ├── FixChecklistPage.tsx # P0/P1/P2 task groups with progress bar & safeStorage
 │       │   │   └── __tests__/
 │       │   │       └── FixChecklistPage.test.tsx # 4 automated integration tests
-│       │   ├── RuntimePolicy/          # Kyverno admission policy simulator view
+│       │   ├── RuntimePolicy/          # Kyverno admission policy simulator view (Milestone M6)
+│       │   │   ├── RuntimePolicyPage.tsx # Master view with KPI cards, simulator, log table, & viva callout
+│       │   │   ├── components/
+│       │   │   │   ├── PolicySimulator.tsx # Interactive pod spec controls with 5 presets & real-time evaluation
+│       │   │   │   ├── AdmissionLogTable.tsx # Searchable and filterable Kyverno admission decision log
+│       │   │   │   └── KyvernoVivaCallout.tsx # Academic defense callout (Kyverno vs OPA, Webhook flow, Enforce mode)
+│       │   │   └── __tests__/
+│       │   │       └── RuntimePolicyPage.test.tsx # 6 automated integration tests
 │       │   └── Evidence/               # Compliance audit artifacts view
 │       └── test/                       # Vitest test setup and mock helpers
 ├── backend/                            # FastAPI REST API Backend (Milestone B1)
@@ -203,6 +211,8 @@ DevSecops/
 | `frontend/src/utils/storage.ts` | Defensive `localStorage` wrapper with try/catch and in-memory fallback. | Protects the application from crashing in privacy-restricted browser environments. |
 | `frontend/src/utils/contrast.ts` | WCAG 2.1 relative luminance and automated contrast audit calculator. | Eliminates manual contrast calculations and verifies token compliance. |
 | `frontend/src/utils/pipelineTime.ts` | Pure functions deriving pipeline timing and stage duration overhead. | Calculates +6m 33s gate overhead and 7m 05s total runtime with unit tests. |
+| `frontend/src/utils/policyEvaluator.ts` | Pure functional simulator evaluating Kubernetes Pod specs against 4 Kyverno admission rules. | Pure logic engine powering real-time admission simulator and Pod manifest YAML generation. |
+| `frontend/src/utils/__tests__/policyEvaluator.test.ts` | 8 automated unit tests verifying Kyverno policy rules, combinations, and YAML generation. | Asserts pure evaluator fidelity and edge case coverage with 100% pass rate. |
 | `frontend/src/hooks/useAsync.ts` | Standardized asynchronous state manager coordinating loading, data, and error lifecycle. | Powers data fetching, loading skeletons, and error retries across views. |
 | `frontend/src/services/api.ts` | API transport layer with strict mock/real mode switching and simulation flags. | Connects to FastAPI backend with zero silent fallback to mock. |
 | `frontend/src/services/mockData.ts` | Central mock data repository providing ground-truth metrics, stages, and runs. | Powers mock mode responses matching real FastAPI JSON contracts. |
@@ -211,6 +221,7 @@ DevSecops/
 | `frontend/src/services/findingService.ts` | Finding service exposing GET /api/findings contract. | Powers security findings catalog and remediation fix checklist. |
 | `frontend/src/services/cveService.ts` | CVE intelligence service exposing live GET /api/cves/{cve_id} lookup. | Connects findings to local NIST NVD database with real CVSS, CWEs, and CISA KEV data. |
 | `frontend/src/services/stageAnalysisService.ts` | Stage analysis service exposing GET /api/stage-analysis contract. | Retrieves per-tool metrics, gate rules, durations, and remediation guidance. |
+| `frontend/src/services/policyService.ts` | Kyverno policy decisions service exposing GET /api/policy-decisions contract. | Powers runtime admission decision log and filter queries. |
 | `frontend/src/content/lessons.ts` | Qualitative lessons from the results with viva defense notes. | Provides academic commentary hydrated with dynamic metric numbers. |
 | `frontend/src/types/models.ts` | Formal TypeScript domain models for stages, runs, metrics, and findings. | Type-safe API contracts for the entire application. |
 | `frontend/src/context/ThemeContext.tsx` | Theme state provider managing light/dark mode and persistence. | Manages dark mode toggle and syncs `dark` class to `<html>`. |
@@ -256,7 +267,11 @@ DevSecops/
 | `frontend/src/pages/StageAnalysis/components/ToolComparisonVisual.tsx` | Visual before-and-after vulnerability comparison bars showing proportion eliminated vs backlog remaining. | Highlights measurable security improvements between baseline #38 and release #42. |
 | `frontend/src/pages/StageAnalysis/components/DeveloperPreventionCard.tsx` | Root cause prevention card detailing common developer mistakes, avoidance practices, and academic viva defense insights. | Equips students and developers with theoretical defense rationales and clean-code guidance. |
 | `frontend/src/pages/StageAnalysis/__tests__/StageAnalysisPage.test.tsx` | 5 automated Vitest/RTL tests verifying loading, tab switching, Checkov backlog visualization, ?tool= URL deep-linking, and error recovery. | Asserts stage analysis UI fidelity and resilience with 100% pass rate. |
-| `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx` | Kyverno admission policy simulator view scaffold. | Interactive admission controller simulator and enforcement log. |
+| `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx` | Master view uniting admission KPI indicators, interactive pod spec controls, cluster admission log, and viva callout. | Master operational view for simulating and auditing Kyverno runtime admission policies. |
+| `frontend/src/pages/RuntimePolicy/components/PolicySimulator.tsx` | Interactive Kubernetes Pod specification simulator with 5 presets, live controls, real-time evaluation banner, rule checks, and Pod YAML preview. | Hands-on simulator demonstrating admission control behavior without cluster access. |
+| `frontend/src/pages/RuntimePolicy/components/AdmissionLogTable.tsx` | Searchable, filterable audit log of historical Kyverno admission webhook decisions with outcome pills. | Visual audit trail of permitted and rejected admission requests. |
+| `frontend/src/pages/RuntimePolicy/components/KyvernoVivaCallout.tsx` | Academic viva defense callout contrasting Kyverno with OPA Gatekeeper and detailing admission webhook flow. | Provides theoretical rationale for runtime policy-as-code defense. |
+| `frontend/src/pages/RuntimePolicy/__tests__/RuntimePolicyPage.test.tsx` | 6 automated Vitest/RTL tests verifying loading, preset switching, toggle evaluation, YAML preview, and log filtering. | Asserts runtime policy simulator fidelity and resilience with 100% pass rate. |
 | `frontend/src/pages/Evidence/EvidencePage.tsx` | Compliance evidence artifacts view scaffold. | Audit-ready evidence artifacts from pipeline runs. |
 | `frontend/public/favicon.svg` | Original SVG shield-gate favicon mark. | Browser tab icon adhering to GateRail visual branding. |
 | `frontend/src/components/common/Logo.tsx` | GateRail brand logo component with shield-gate mark and subtitle. | Standardized brand identity component used across sidebar and headers. |

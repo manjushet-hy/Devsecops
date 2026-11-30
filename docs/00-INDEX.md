@@ -37,7 +37,7 @@ This repository maintains single-purpose, structured documentation inside `docs/
 | **M3** | Pipeline runs history catalog and stage execution details | **Completed** | [`docs/review/M3-review.md`](file:///d:/DevSecops/docs/review/M3-review.md) |
 | **M4** | Findings catalog and prioritized Fix Checklist | **Completed** | [`docs/review/M4-review.md`](file:///d:/DevSecops/docs/review/M4-review.md) |
 | **M5** | Per-tool Stage Analysis views | **Completed** | [`docs/review/M5-review.md`](file:///d:/DevSecops/docs/review/M5-review.md) |
-| **M6** | Kyverno Runtime Policy simulator | Planned | Pending M6 |
+| **M6** | Kyverno Runtime Policy simulator | **Completed** | [`docs/review/M6-review.md`](file:///d:/DevSecops/docs/review/M6-review.md) |
 | **M7** | Compliance Evidence, accessibility audit, final polish | Planned | Pending M7 |
 
 

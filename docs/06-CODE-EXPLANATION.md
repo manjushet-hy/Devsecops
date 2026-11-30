@@ -434,6 +434,61 @@ Milestone M5 implements the per-tool deep dive audit page (`/stages`), deliverin
 #### 7. `stageAnalysisService.ts`
 - **Plain English**: Service abstraction exposing `getStageAnalysis()` and `getToolAnalysis(toolName)` targeting `GET /api/stage-analysis` with typed mock fallback (`MOCK_STAGE_ANALYSIS`).
 
+---
+
+## 21. Runtime Policy Simulator & Admission Log (`frontend/src/pages/RuntimePolicy/`)
+
+Milestone M6 implements the interactive Kyverno Runtime Policy Simulator and Cluster Admission Decision Log (`/policy`), bringing runtime Policy-as-Code (PaC) enforcement into the dashboard.
+
+### Component Walkthrough & Viva Defense Questions
+
+#### 1. `policyEvaluator.ts` (`frontend/src/utils/policyEvaluator.ts`)
+- **Plain English**: Pure functional simulation engine completely decoupled from React state and network transport. Evaluates an in-memory `PodSimulationSpec` against 4 core Kyverno ClusterPolicy rules:
+  1. `check-image-signature`: Requires a valid cryptographic Cosign signature.
+  2. `restrict-image-registries`: Requires the container image to reside on an authorized private ECR registry (`*.dkr.ecr.*.amazonaws.com`).
+  3. `require-non-root-user`: Enforces `runAsUser >= 10000` and `runAsNonRoot: true`.
+  4. `disallow-privileged-containers`: Enforces `privileged: false` and `allowPrivilegeEscalation: false`.
+  Also exports `generatePodManifestYaml()` to serialize any pod configuration into valid Kubernetes YAML.
+- **Viva Q&A**:
+  - *Question*: "Why implement the policy simulator as a pure TypeScript function rather than an API call to a backend?"
+  - *Answer*: "Decoupling policy rules into a pure function enables instant, zero-latency feedback as users manipulate controls or select presets. It also makes the evaluation logic trivially testable with unit test runners without requiring a running Kubernetes cluster or backend network round-trip."
+
+#### 2. `PolicySimulator.tsx`
+- **Plain English**: Interactive UI component allowing users to construct and test Kubernetes Pod security contexts. Features:
+  - 5 one-click preset configurations: Hardened Release, Unsigned Image, Public Docker Hub, Root Container (UID 0), and Privileged Pod.
+  - Interactive controls: Registry selector, Cosign signature toggle, container UID selector (0, 1000, 10001), privileged checkbox, and privilege escalation checkbox.
+  - Live admission decision banner: Emerald `ADMITTED` (with CheckCircle icon) or Red `REJECTED` (with XCircle icon and detailed rejection reason).
+  - Rule-by-rule visual checklist: Displays PASS/FAIL pills with rule descriptions.
+  - Collapsible Kubernetes Pod YAML preview with copy-to-clipboard functionality.
+- **Viva Q&A**:
+  - *Question*: "Why is container UID 0 rejected, and why does GateRail require UID >= 10000?"
+  - *Answer*: "UID 0 is root inside the container. If a container breakout vulnerability occurs (e.g., CVE-2024-21626 in runc), an attacker operating as UID 0 in the container can compromise the host node as root. Enforcing non-root UID >= 10000 guarantees least privilege and prevents container-to-host privilege escalation."
+
+#### 3. `AdmissionLogTable.tsx`
+- **Plain English**: Searchable, filterable audit log displaying historical Kubernetes admission webhook decisions from `policyService.getPolicyDecisions()`. Features:
+  - Outcome filter pills: `All`, `Allowed`, and `Blocked`.
+  - Search input filtering across resource name, policy name, and decision reason.
+  - Formatted timestamp, resource identifier, policy rule name, and enforcement engine pill.
+- **Viva Q&A**:
+  - *Question*: "What is the difference between Kyverno's `Enforce` mode and `Audit` mode?"
+  - *Answer*: "`Enforce` mode blocks violating requests at admission time, returning an HTTP 403 Forbidden to `kubectl` or CI deployment pipelines. `Audit` mode permits the request to create the resource, but logs an AdmissionReview violation event. Teams typically begin in Audit mode during canary rollouts before switching to Enforce mode."
+
+#### 4. `KyvernoVivaCallout.tsx`
+- **Plain English**: Academic viva defense card summarizing the key architectural distinctions between Kyverno and OPA Gatekeeper:
+  - *Kubernetes-Native CRDs*: Kyverno uses native Kubernetes declarative YAML (`ClusterPolicy`), whereas OPA Gatekeeper requires mastering a specialized domain language (Rego).
+  - *Built-in Cosign KMS Verification*: Kyverno natively integrates with Sigstore/Cosign for cryptographic container image signature and attestation verification.
+  - *Mutating & Validating Webhooks*: Kyverno acts as both a validating and mutating admission webhook in `kube-apiserver`.
+- **Viva Q&A**:
+  - *Question*: "Why choose Kyverno over OPA Gatekeeper for Kubernetes admission control?"
+  - *Answer*: "Kyverno requires zero domain-specific programming languages; policies are written in standard Kubernetes YAML CRDs that any platform engineer already understands. Furthermore, Kyverno provides out-of-the-box native support for Cosign keyless and KMS signature validation without external sidecars."
+
+#### 5. `RuntimePolicyPage.tsx`
+- **Plain English**: Master page assembling the 4 top KPI indicators (4 Active Policies, 80% Rejection Rate, 100% Enforce Mode, Cosign KMS Attestation), interactive `PolicySimulator`, cluster `AdmissionLogTable`, and `KyvernoVivaCallout`. Handles loading skeletons, error boundaries, and empty states.
+
+#### 6. `policyService.ts`
+- **Plain English**: Service abstraction exposing `getPolicyDecisions()` and `getDecisionById(id)` targeting `GET /api/policy-decisions` with fallback to `MOCK_POLICY_DECISIONS`.
+
+
 
 
 
