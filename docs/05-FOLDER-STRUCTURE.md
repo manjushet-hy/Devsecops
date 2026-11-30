@@ -57,7 +57,7 @@ DevSecops/
 │       ├── utils/                      # Utilities (contrast, pipelineTime, safeStorage)
 │       ├── types/                      # TypeScript domain models (models.ts, missionControl.ts)
 │       ├── data/                       # Static typed mock datasets (legacy fallback)
-│       ├── services/                   # Abstracted API & services layer (api, mockData, summaryService, runService)
+│       ├── services/                   # Abstracted API & services layer (api, mockData, summaryService, runService, findingService, cveService)
 │       │   └── __tests__/              # API transport & real switching test suite (api.test.ts)
 │       ├── components/                 # UI components
 │       │   ├── charts/                 # Visualizations (RemediationDonutRings, PipelineDurationChart)
@@ -77,9 +77,18 @@ DevSecops/
 │       │   │   │   └── FailSecureCallout.tsx   # Academic viva note on fail-secure gate ordering
 │       │   │   └── __tests__/
 │       │   │       └── PipelineRunsPage.test.tsx # 5 automated integration tests
-│       │   ├── Findings/               # Security findings view
+│       │   ├── Findings/               # Security findings view (Milestone M4)
+│       │   │   ├── FindingsPage.tsx    # Multi-tool filterable & searchable findings catalog
+│       │   │   ├── components/
+│       │   │   │   ├── FindingCard.tsx # Detailed card with file coords, impact, & fix advice
+│       │   │   │   └── CveDetailModal.tsx # Live NVD intelligence modal (CVSS, KEV, CWEs)
+│       │   │   └── __tests__/
+│       │   │       └── FindingsPage.test.tsx # 6 automated integration tests
 │       │   ├── StageAnalysis/          # Per-tool deep-dive analysis view
-│       │   ├── FixChecklist/           # Prioritized remediation checklist view
+│       │   ├── FixChecklist/           # Prioritized remediation checklist view (Milestone M4)
+│       │   │   ├── FixChecklistPage.tsx # P0/P1/P2 task groups with progress bar & safeStorage
+│       │   │   └── __tests__/
+│       │   │       └── FixChecklistPage.test.tsx # 4 automated integration tests
 │       │   ├── RuntimePolicy/          # Kyverno admission policy simulator view
 │       │   └── Evidence/               # Compliance audit artifacts view
 │       └── test/                       # Vitest test setup and mock helpers
@@ -190,6 +199,8 @@ DevSecops/
 | `frontend/src/services/mockData.ts` | Central mock data repository providing ground-truth metrics, stages, and runs. | Powers mock mode responses matching real FastAPI JSON contracts. |
 | `frontend/src/services/summaryService.ts` | Summary service exposing GET /api/summary contract. | Provides aggregated KPIs, timing summaries, and tool remediations. |
 | `frontend/src/services/runService.ts` | Run service exposing GET /api/runs and GET /api/runs/{id} contracts. | Provides pipeline run histories and stage execution details. |
+| `frontend/src/services/findingService.ts` | Finding service exposing GET /api/findings contract. | Powers security findings catalog and remediation fix checklist. |
+| `frontend/src/services/cveService.ts` | CVE intelligence service exposing live GET /api/cves/{cve_id} lookup. | Connects findings to local NIST NVD database with real CVSS, CWEs, and CISA KEV data. |
 | `frontend/src/content/lessons.ts` | Qualitative lessons from the results with viva defense notes. | Provides academic commentary hydrated with dynamic metric numbers. |
 | `frontend/src/types/models.ts` | Formal TypeScript domain models for stages, runs, metrics, and findings. | Type-safe API contracts for the entire application. |
 | `frontend/src/context/ThemeContext.tsx` | Theme state provider managing light/dark mode and persistence. | Manages dark mode toggle and syncs `dark` class to `<html>`. |
@@ -222,9 +233,13 @@ DevSecops/
 | `frontend/src/pages/PipelineRuns/components/RunStageDetails.tsx` | 6-stage execution breakdown with visual stage status, timings, and failure advice cards. | Visualizes gate-by-gate pipeline execution and fail-secure abort states. |
 | `frontend/src/pages/PipelineRuns/components/FailSecureCallout.tsx` | Academic viva callout explaining the fail-secure gate ordering principle and compute savings. | Provides theoretical defense context for pipeline gate ordering. |
 | `frontend/src/pages/PipelineRuns/__tests__/PipelineRunsPage.test.tsx` | 5 automated Vitest/RTL tests verifying loading, filtering, search, row expansion, and retry. | Asserts UI interaction fidelity and error resilience with 100% pass rate. |
-| `frontend/src/pages/Findings/FindingsPage.tsx` | Security findings catalog view scaffold. | Filterable catalog of detected CVEs, secrets, and misconfigurations. |
+| `frontend/src/pages/Findings/FindingsPage.tsx` | Master security findings catalog view with search, tool filter pills, severity filters, and live NVD modal integration. | Primary developer view for inspecting detected vulnerabilities across all 5 scanners. |
+| `frontend/src/pages/Findings/components/FindingCard.tsx` | Finding card component rendering multi-modal severity badges, file coordinates, impact, and fix guidance. | Reusable presentation card for individual security issues. |
+| `frontend/src/pages/Findings/components/CveDetailModal.tsx` | Modal dialog displaying live NIST NVD vulnerability details (CVSS 10.0, CISA KEV banner, CWE taxonomy). | Provides authoritative vulnerability intelligence without leaving the dashboard. |
+| `frontend/src/pages/Findings/__tests__/FindingsPage.test.tsx` | 6 automated Vitest/RTL tests verifying loading, tool filtering, severity filtering, search, and live NVD modal trigger. | Asserts findings catalog UI behavior and error resilience with 100% pass rate. |
+| `frontend/src/pages/FixChecklist/FixChecklistPage.tsx` | Prioritized remediation checklist view with P0, P1, P2 urgency groups, progress bar, and safeStorage persistence. | Interactive workflow tool for developers to track and resolve gate-blocking issues. |
+| `frontend/src/pages/FixChecklist/__tests__/FixChecklistPage.test.tsx` | 4 automated Vitest/RTL tests verifying P0/P1/P2 grouping, progress bar, checkbox toggling, and open-only filtering. | Asserts fix checklist interactivity and persistent storage with 100% pass rate. |
 | `frontend/src/pages/StageAnalysis/StageAnalysisPage.tsx` | Per-tool deep-dive analysis view scaffold. | Tool-specific breakdown of gate rules and scan trends. |
-| `frontend/src/pages/FixChecklist/FixChecklistPage.tsx` | Prioritized remediation checklist view scaffold. | Interactive checklist for developers to remediate detected issues. |
 | `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx` | Kyverno admission policy simulator view scaffold. | Interactive admission controller simulator and enforcement log. |
 | `frontend/src/pages/Evidence/EvidencePage.tsx` | Compliance evidence artifacts view scaffold. | Audit-ready evidence artifacts from pipeline runs. |
 | `frontend/public/favicon.svg` | Original SVG shield-gate favicon mark. | Browser tab icon adhering to GateRail visual branding. |

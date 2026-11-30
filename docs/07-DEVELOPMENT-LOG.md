@@ -869,6 +869,49 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-022] 2026-11-30T17:55:00+05:30 — Milestone M4: Findings Catalog & Fix Checklist with Live NVD Intelligence
+- **Type**: Feature
+- **Milestone**: Milestone M4 (Findings Catalog & Fix Checklist)
+- **References**: [DL-014], [DL-017], [DL-021]
+- **Previous behaviour**:
+  - Navigating to `/findings` and `/checklist` displayed designed milestone placeholder empty states (`PlaceholderEmptyState.tsx`).
+  - The local SQLite NVD CVE intelligence engine developed in Milestone B2 (`GET /api/cves/{cve_id}`) had no interactive frontend consumer.
+  - Developers had no prioritized, persistent checklist to track remediation progress across security gates.
+- **New behaviour**:
+  - **Domain Models & Contracts**: Added `CvssInfo`, `KnownExploitedInfo`, and `CveDetail` contracts to `frontend/src/types/models.ts`.
+  - **Services & Mock Layer**: Added `MOCK_FINDINGS` (8 findings across Trivy, Gitleaks, Checkov, SonarCloud, and ZAP) and `MOCK_CVE_LOG4SHELL` in `frontend/src/services/mockData.ts`. Built `findingService.ts` (exposing `getFindings()` and `getFindingById(id)`) and `cveService.ts` (exposing `getCveDetails(cveId)` targeting live `GET /api/cves/{cve_id}` with mock fallback). Exported both through `frontend/src/services/index.ts`.
+  - **Findings Catalog (`/findings`)**: Built `FindingsPage.tsx` featuring 4 summary KPI tiles (Total Findings, Critical P0 Blockers, Remediated, High Priority), multi-tool filter pills (All, Trivy, Gitleaks, Checkov, SonarCloud, OWASP ZAP), severity dropdown (All, Critical, High, Medium, Low), status toggles (All, Open, Remediated), and full-text search across titles, rules, and file coordinates.
+  - **Finding Card Component**: Built `FindingCard.tsx` with accessible multi-modal badges (color + text + icon), tool tag, file coordinates (`file:line`), "Why it matters" exploitability context, "Developer fix guidance", and an interactive "Inspect NVD Record" button for CVE findings.
+  - **Live NVD Intelligence Modal**: Built `CveDetailModal.tsx` querying live `GET /api/cves/{cve_id}` from the local 23,501-record SQLite database. Displays CVSS 3.1 score meter (e.g. 10.0 Critical), CVSS vector string, flashing red CISA KEV (Known Exploited Vulnerabilities) alert banner, CWE taxonomy badges, official NIST description, and external NIST reference count.
+  - **Remediation Fix Checklist (`/checklist`)**: Built `FixChecklistPage.tsx` organizing findings into three prioritized urgency tiers: Fix Now (P0), Fix Soon (P1), and Backlog (P2). Features interactive completion checkboxes, an animated percentage progress bar (`checklist-progress-bar`), a "Show Open Only" toggle, a "Reset to Defaults" button, and browser state persistence via `safeStorage`.
+  - **Automated Verification**: Created 10 automated integration tests (6 in `FindingsPage.test.tsx` and 4 in `FixChecklistPage.test.tsx`). Verified full test suite (18 test files, 88 tests all passing), 0 TypeScript errors (`tsc --noEmit`), 0 ESLint errors (`eslint .`), clean production build in 9.55s, and 53 backend tests passing.
+- **Why it was done**:
+  - Completes Milestone M4 of the project roadmap, connecting scanner outputs and local NVD CVE intelligence directly to actionable developer remediation workflows.
+- **Files created or modified**:
+  - `frontend/src/types/models.ts`: Added CVE intelligence domain models.
+  - `frontend/src/services/mockData.ts`: Added findings catalog and Log4Shell mock records.
+  - `frontend/src/services/findingService.ts`: Created findings catalog service.
+  - `frontend/src/services/cveService.ts`: Created CVE intelligence service.
+  - `frontend/src/services/index.ts`: Exported new services.
+  - `frontend/src/pages/Findings/components/FindingCard.tsx`: Created finding presentation card.
+  - `frontend/src/pages/Findings/components/CveDetailModal.tsx`: Created live NVD intelligence modal.
+  - `frontend/src/pages/Findings/FindingsPage.tsx`: Created findings catalog view.
+  - `frontend/src/pages/Findings/__tests__/FindingsPage.test.tsx`: Added 6 automated tests.
+  - `frontend/src/pages/FixChecklist/FixChecklistPage.tsx`: Created fix checklist view with safeStorage persistence.
+  - `frontend/src/pages/FixChecklist/__tests__/FixChecklistPage.test.tsx`: Added 4 automated tests.
+  - `docs/03-SYSTEM-ARCHITECTURE.md`, `docs/05-FOLDER-STRUCTURE.md`, `docs/06-CODE-EXPLANATION.md`, `docs/07-DEVELOPMENT-LOG.md`, `docs/09-MOCK-DATA-REGISTER.md`, `docs/10-TEST-CASES-AND-RESULTS.md`, `docs/review/M4-review.md`.
+- **How to verify**:
+  - Run `npm run test` in `frontend/`: 18 test suites, 88 tests all passing.
+  - Run `npm run type-check`: 0 errors.
+  - Run `npm run lint`: 0 errors.
+  - Run `npm run build`: builds cleanly in 9.55s.
+  - Run `cd backend; .\.venv\Scripts\Activate.ps1; pytest -q`: 53 tests passing.
+  - Navigate to `/findings` and `/checklist` in `http://localhost:5173` to test search, filters, live NVD modal, and checklist progress.
+- **Risks, limits or follow-ups**:
+  - Ready for Milestone M5 (Stage Analysis view per tool).
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.
@@ -903,11 +946,11 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - **B1**: Contract-first FastAPI backend in `backend/` exposing all 8 REST endpoints with static sample data, 1:1 Pydantic domain models, CORS restriction, and full automated pytest test suite (12 tests passing).
   - **B2**: NVD CVE ingestion engine and SQLite lookup API (`/api/cves/{cve_id}`) with administrative CLI and 41 unit/integration tests (96% backend coverage).
   - **M3**: Pipeline runs execution audit page (`/runs`) with duration trends, searchable runs table, expandable 6-gate execution rails, and developer failure remediation guidance.
+  - **M4**: Findings catalog (`/findings`) with multi-tool filtering, search, and live NVD CVE intelligence modals + prioritized, persistent Remediation Fix Checklist (`/checklist`).
 - **Known Limitations**:
   - Backend currently serves static ground-truth sample data (except for real NVD 2021 database at `/api/cves/{cve_id}`).
-  - Upcoming pages (Findings, StageAnalysis, FixChecklist, RuntimePolicy, Evidence) currently render designed milestone scaffolds.
+  - Upcoming pages (StageAnalysis, RuntimePolicy, Evidence) currently render designed milestone scaffolds.
 - **Next Steps (Milestone Sequence)**:
-  - **M4: Findings and Fix checklist pages**: Implement filterable findings catalog with NVD CVE lookup integration + interactive checklist grouped by priority with localStorage persistence.
   - **M5: Stage analysis page**: Implement tool tabs with gate rules, summary tiles, before/after charts, scan trends, and static advice.
   - **M6: Runtime policy simulator page**: Implement Kyverno admission log and interactive simulator evaluated via pure function with unit tests.
   - **M7: Evidence, polish, accessibility pass, and README**: Evidence audit table, WCAG AA pass, keyboard navigation, full test suite, and final polish.

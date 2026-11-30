@@ -304,7 +304,46 @@ Milestone B2 introduces a dedicated National Vulnerability Database (NVD) mirror
 
 ---
 
-## 18. Pipeline Runs & Security Gates View (`frontend/src/pages/PipelineRuns/`)
+## 19. Findings Catalog & Fix Checklist (`frontend/src/pages/Findings/` & `FixChecklist/`)
+
+Milestone M4 delivers the developer-facing remediation workflow: the searchable multi-tool Findings Catalog (`/findings`) with live NIST NVD intelligence modals, and the prioritized, persistent Remediation Fix Checklist (`/checklist`).
+
+### Component Walkthrough & Viva Defense Questions
+
+#### 1. `FindingsPage.tsx`
+- **Plain English**: Master controller for the `/findings` route. Fetches the complete catalog of detected security findings across Trivy, Gitleaks, Checkov, SonarCloud, and OWASP ZAP via `findingService.getFindings()`. Features real-time multi-dimensional filtering: tool pills, severity dropdown (Critical, High, Medium, Low), status toggles (All, Open, Remediated), and full-text search across titles, rules, and file coordinates. Displays summary KPI statistics and mounts `CveDetailModal` when the user inspects any CVE finding.
+- **Viva Q&A**:
+  - *Question*: "Why separate findings by both security tool and severity rating?"
+  - *Answer*: "Different tools represent distinct engineering disciplines: Gitleaks for secret hygiene, Checkov for infrastructure-as-code, SonarCloud for application SAST, Trivy for dependencies, and ZAP for dynamic DAST. Multi-dimensional filtering enables specialist developers (e.g. DevOps vs backend engineers) to triage their domain quickly while respecting overall risk severity."
+
+#### 2. `FindingCard.tsx`
+- **Plain English**: Presentation card for each security finding. Displays accessible multi-modal badges (color, icon, text), tool tag, exact file location (`file:line`), and a two-column contextual breakdown: "Why it matters" (explaining attacker exploitability) and "Developer Fix Guidance" (exact remediation command or code patch). For container or dependency CVEs, renders an interactive "Inspect NVD Record" button.
+- **Viva Q&A**:
+  - *Question*: "Why provide 'Why it matters' and 'Developer Fix Guidance' directly on the card?"
+  - *Answer*: "Vulnerability alerts frequently lack context, causing developers to misjudge risk or introduce ineffective fixes. Providing immediate impact analysis and exact code changes minimizes developer remediation time and reduces friction with security gates."
+
+#### 3. `CveDetailModal.tsx`
+- **Plain English**: An accessible overlay modal querying the local NIST NVD intelligence endpoint `GET /api/cves/{cve_id}` via `cveService`. Displays official NIST vulnerability details: CVSS v3.1 base score (e.g. 10.0 Critical) with colored meter, CVSS vector string, red CISA KEV (Known Exploited Vulnerabilities) alert banner with exploit addition date, CWE taxonomy badges, official vulnerability description, and reference counts. Includes a fallback link to the live NIST web portal.
+- **Viva Q&A**:
+  - *Question*: "Why integrate a live NVD lookup directly in the dashboard instead of just linking to an external website?"
+  - *Answer*: "Querying our local 23,501-record NVD database via `GET /api/cves/{cve_id}` keeps developers in their audit workflow, prevents context switching, and surfaces critical CISA KEV active exploitation warnings instantly without relying on external internet connectivity during offline or air-gapped CI/CD environments."
+
+#### 4. `FixChecklistPage.tsx`
+- **Plain English**: Developer action center grouping findings into three urgency tiers: P0 Fix Now (Critical CVEs and leaked AWS credentials blocking Trivy/Gitleaks), P1 Fix Soon (SQL injection and privileged containers breaking SonarCloud/Checkov), and P2 Backlog (defense-in-depth hygiene like non-root users and missing HTTP headers). Provides interactive completion checkboxes, an animated percentage progress bar, a 'Show Open Only' filter, and a 'Reset to Defaults' action. State is safely persisted in `safeStorage` (localStorage with in-memory fallback).
+- **Viva Q&A**:
+  - *Question*: "Why organize the fix checklist into P0, P1, and P2 priority groups instead of a single flat list?"
+  - *Answer*: "Triaging by pipeline impact aligns remediation with gate enforcement. P0 items immediately block CI/CD pipeline builds. P1 items prevent staging promotion due to high-risk code or IaC vulnerabilities. P2 items represent defense-in-depth hardening that can be scheduled across sprints without halting releases."
+  - *Question*: "How is user checklist progress preserved across browser sessions?"
+  - *Answer*: "Through `safeStorage`, which wraps browser `localStorage` in defensive try/catch blocks. If localStorage is blocked or throws a SecurityError in private browsing mode, an in-memory fallback guarantees the UI remains fully functional without crashing."
+
+#### 5. Services: `findingService.ts` and `cveService.ts`
+- **Plain English**: Transport-layer abstractions connecting the frontend to API contracts:
+  - `findingService`: Exposes `getFindings()` and `getFindingById(id)` targeting `GET /api/findings` in live mode or typed mock findings in mock mode.
+  - `cveService`: Exposes `getCveDetails(cveId)` targeting the live FastAPI endpoint `GET /api/cves/{cve_id}`. When the backend is offline or mock mode is active, gracefully falls back to structured mock intelligence for `CVE-2021-44228`.
+- **Viva Q&A**:
+  - *Question*: "Why use an abstracted services layer rather than calling `fetch` directly inside React components?"
+  - *Answer*: "Abstracted service layers decouple UI presentation from network protocols. It allows seamless switching between static mock data for automated unit tests and real FastAPI/SQLite backend endpoints in production without changing a single line of component code."
+
 
 Milestone M3 implements the dedicated CI/CD execution audit page, visualizing runs (#42 down to #38 baseline), duration progression, gate-by-gate stage execution, and actionable developer advice for failed gates.
 

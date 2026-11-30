@@ -13,9 +13,9 @@ This document serves as the single source of truth for all test specifications, 
 
 | Test Domain | Framework / Runner | Total Test Files | Total Test Cases | Passed | Failed | Execution Time | Coverage |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Backend Test Suite** | `pytest 8.3.4` + `pytest-cov 6.0.0` + `httpx` | 2 files (`test_api.py`, `test_nvd.py`) | 53 | 53 | 0 | 0.68s | **96%** |
-| **Frontend Test Suite** | `vitest 3.2.7` + `@testing-library/react` | 16 suites | 78 | 78 | 0 | ~5.9s | 100% Pass |
-| **Total Test Suite** | Combined Backend & Frontend | **18 files** | **131 tests** | **131** | **0** | **~6.6s** | **100% Pass Rate** |
+| **Backend Test Suite** | `pytest 8.3.4` + `pytest-cov 6.0.0` + `httpx` | 2 files (`test_api.py`, `test_nvd.py`) | 53 | 53 | 0 | 0.84s | **96%** |
+| **Frontend Test Suite** | `vitest 3.2.7` + `@testing-library/react` | 18 suites | 88 | 88 | 0 | ~8.5s | 100% Pass |
+| **Total Test Suite** | Combined Backend & Frontend | **20 files** | **141 tests** | **141** | **0** | **~9.3s** | **100% Pass Rate** |
 
 ---
 
@@ -111,7 +111,9 @@ Frontend tests are executed with Vitest and React Testing Library in a headless 
 | `src/components/common/__tests__/EmptyState.test.tsx` | Zero-State Component | 2 | **PASSED** | Renders no-results icon, explanatory text, and optional action button. |
 | `src/components/common/__tests__/ErrorState.test.tsx` | Error State Component | 2 | **PASSED** | Renders error icon, failure description, and retry callback execution. |
 | `src/pages/PipelineRuns/__tests__/PipelineRunsPage.test.tsx` | Pipeline Runs Page & Stage Details | 5 | **PASSED** | Asynchronous hydration, outcome pill filtering (Passed vs Failed), branch search, 6-stage details expansion, Log4Shell failure remediation advice, and error retry flow. |
-| **Total Frontend** | **16 Test Suites** | **78 Tests** | **ALL PASSED** | **100% Pass Rate** |
+| `src/pages/Findings/__tests__/FindingsPage.test.tsx` | Findings Catalog & Live NVD Modal | 6 | **PASSED** | Asynchronous loading, tool pill filtering (Trivy, Gitleaks, Checkov, SonarCloud, ZAP), severity filtering, search, live NVD intelligence modal trigger, and error recovery. |
+| `src/pages/FixChecklist/__tests__/FixChecklistPage.test.tsx` | Fix Checklist & Persistent Progress | 4 | **PASSED** | Asynchronous hydration, P0/P1/P2 priority grouping, completion progress bar calculation, checkbox toggling, Show Open Only filter, and reset to defaults. |
+| **Total Frontend** | **18 Test Suites** | **88 Tests** | **ALL PASSED** | **100% Pass Rate** |
 
 ---
 

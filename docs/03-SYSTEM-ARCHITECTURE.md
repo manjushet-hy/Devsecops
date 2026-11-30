@@ -58,9 +58,9 @@ flowchart TD
     subgraph ViewLayer["Presentation Layer (Pages)"]
         Overview["OverviewPage (Implemented M2)"]
         Runs["PipelineRunsPage (Implemented M3)"]
-        Findings["FindingsPage (Planned M4)"]
+        Findings["FindingsPage (Implemented M4)"]
         Stages["StageAnalysisPage (Planned M5)"]
-        Checklist["FixChecklistPage (Planned M4)"]
+        Checklist["FixChecklistPage (Implemented M4)"]
         Policy["RuntimePolicyPage (Planned M6)"]
         Evidence["EvidencePage (Planned M7)"]
     end
@@ -183,9 +183,9 @@ All data access goes through the services layer matching this API contract. In m
 
 ---
 
-## 6. Frontend TypeScript Contract Specifications (Future M4 Consumer)
+## 6. Frontend TypeScript Contract Specifications (Implemented M4 Consumer)
 
-> **Implementation Note:** Per Milestone B2 scope guard, frontend files are not modified until Milestone M4 (Findings & Detail views). The matching TypeScript contract below represents the exact wire format served by `GET /api/cves/{cve_id}`:
+> **Implementation Note:** Per Milestone M4, `frontend/src/types/models.ts` implements these models, consumed by `cveService` and displayed in the live NVD vulnerability modal (`CveDetailModal.tsx`):
 
 ```typescript
 /**

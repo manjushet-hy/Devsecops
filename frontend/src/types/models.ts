@@ -173,4 +173,39 @@ export interface ToolAnalysis {
   criticalResolved: number;
 }
 
+/**
+ * CVSS scoring metadata for NVD CVE enrichment (B2 / M4).
+ */
+export interface CvssInfo {
+  score?: number | null;
+  severity?: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'NONE' | string | null;
+  vector?: string | null;
+  version?: 'V31' | 'V30' | 'V40' | 'V2' | string | null;
+}
+
+/**
+ * CISA Known Exploited Vulnerability (KEV) status (B2 / M4).
+ */
+export interface KnownExploitedInfo {
+  flag: boolean;
+  added?: string | null;
+  name?: string | null;
+}
+
+/**
+ * Detailed NVD CVE record matching GET /api/cves/{cve_id} (B2 / M4).
+ */
+export interface CveDetail {
+  id: string;
+  published?: string | null;
+  lastModified?: string | null;
+  status?: string | null;
+  description?: string | null;
+  cvss: CvssInfo;
+  cwe: string[];
+  referenceCount: number;
+  knownExploited: KnownExploitedInfo;
+}
+
+
 
