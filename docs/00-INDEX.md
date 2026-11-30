@@ -33,6 +33,7 @@ This repository maintains single-purpose, structured documentation inside `docs/
 | **M1** | GateRail product design, tokens, WCAG AA contrast, responsive shell | **Completed** | [`docs/review/M1-review.md`](file:///d:/DevSecops/docs/review/M1-review.md) |
 | **M2** | Overview operations center, GateRail track with Replay, Scrubber, KPI cards | **Completed** | [`docs/review/M2-review.md`](file:///d:/DevSecops/docs/review/M2-review.md) |
 | **B1** | Contract-first FastAPI backend, 1:1 Pydantic models, sample data, 12 pytest tests | **Completed** | [`docs/review/B1-review.md`](file:///d:/DevSecops/docs/review/B1-review.md) |
+| **B2** | NVD CVE ingestion engine, SQLite store, CLI tool, GET /api/cves/{cve_id} router | **Completed** | [`docs/review/B2-review.md`](file:///d:/DevSecops/docs/review/B2-review.md) |
 | **M3** | Pipeline runs history catalog and stage execution details | Planned | Pending M3 |
 | **M4** | Findings catalog and prioritized Fix Checklist | Planned | Pending M4 |
 | **M5** | Per-tool Stage Analysis views | Planned | Pending M5 |

@@ -228,5 +228,80 @@ This document provides a technical walkthrough for each frontend component, hook
   - *Question*: "How do you prevent unauthorized origins from querying the security API in production?"
   - *Answer*: "The backend enforces CORS restrictions via FastAPI `CORSMiddleware` reading allowed origins from environment configuration (`ALLOWED_ORIGINS`). Cross-origin requests from unauthorized web domains are rejected at the preflight stage, preventing cross-site scripting (XSS) or cross-site request forgery (CSRF) abuse."
 
+---
+
+## 17. NVD Ingestion Engine & Vulnerability Intelligence Router (`backend/app/nvd/` & `routers/cves.py`)
+
+Milestone B2 introduces a dedicated National Vulnerability Database (NVD) mirror ingestion engine and lookup service, enabling instant enrichment of CVE findings (CVSS score, vector, CWEs, and CISA KEV exploitation flag).
+
+### Function Walkthrough & Viva Defense Questions
+
+#### 1. `validate_cve_id(cve_id: str) -> str` (`loader.py`)
+- **Plain English**: Validates and normalizes CVE identifiers. Checks that the input matches `^CVE-\d{4}-\d{4,}$` (4-digit year, 4 or more sequence digits) regardless of casing or surrounding whitespace, returning uppercase `CVE-YYYY-NNNN`. Rejects invalid prefixes, truncated IDs, and SQL injection strings.
+- **Viva Q&A**:
+  - *Question*: "Why validate the CVE format with a strict regular expression before querying the database?"
+  - *Answer*: "Strict input validation ensures that malformed inputs, path traversal, or SQL injection payloads are rejected with HTTP 422 before touching the persistence layer, adhering to fail-secure design."
+
+#### 2. `resolve_feed_name(arg: str) -> str` (`loader.py`)
+- **Plain English**: Enforces feed allow-listing. Maps numerical year strings (e.g., '2021') to 'CVE-2021', 'recent' to 'CVE-Recent', and 'modified' to 'CVE-Modified'. Rejects 'all' or unsupported values to prevent massive unconstrained downloads that could exhaust disk space.
+- **Viva Q&A**:
+  - *Question*: "Why reject the 'all' feed option in the loader?"
+  - *Answer*: "Downloading every NVD year feed since 1999 creates hundreds of megabytes of compressed data and hundreds of thousands of rows, which would cause compute and network saturation. Restricting ingestion to specific years or 'recent' keeps the database lightweight and purpose-built."
+
+#### 3. `pick_metric(metrics: dict) -> Tuple[score, severity, vector, version]` (`loader.py`)
+- **Plain English**: Examines raw NVD metrics and selects the best CVSS score. Prioritizes CVSS v3.1, then v3.0, v4.0, and v2. Within a version, prefers 'Primary' (NVD official rating) over CNA secondary scores. Returns score, uppercase severity, vector string, and version tag.
+- **Viva Q&A**:
+  - *Question*: "How does the system reconcile multiple CVSS scores for the same vulnerability?"
+  - *Answer*: "It applies a deterministic hierarchy: modern CVSS v3.1 is chosen first, and official NVD 'Primary' scores take precedence over third-party vendor assessments."
+
+#### 4. `to_row(cve_item: dict) -> tuple` (`loader.py`)
+- **Plain English**: Flattens a nested NVD JSON object into a 14-element database tuple. Selects the English description, extracts unique sorted CWE weakness IDs (e.g. 'CWE-502'), maps CISA KEV exploitation flags, and counts references.
+- **Viva Q&A**:
+  - *Question*: "Why flatten nested JSON into a single relational table rather than storing raw JSON blobs?"
+  - *Answer*: "Flattened columns allow indexed SQL queries on status and severity, fast row lookups, and deterministic serialization into Pydantic models with zero runtime JSON unmarshaling overhead."
+
+#### 5. `download_feed(feed_name, target_dir, timeout, base_url)` (`loader.py`)
+- **Plain English**: Streams compressed `.json.xz` archives from the fixed GitHub release URL to an anchored path. Writes to a temporary `.tmp` file and renames it atomically upon completion to prevent corrupted partial downloads. Includes timeout and friendly exception mapping (offline, 404).
+- **Viva Q&A**:
+  - *Question*: "Why use an atomic file write (`.tmp` replace) during feed download?"
+  - *Answer*: "If a network drop or process interruption occurs during download, writing directly to the target file leaves a corrupted archive. The temporary file pattern guarantees that the final filename only exists if the download finished completely."
+
+#### 6. `parse_feed_archive(archive_path: Path) -> List[tuple]` (`loader.py`)
+- **Plain English**: Opens an xz archive with `lzma`, decodes UTF-8 JSON, verifies that root contains the required `'cve_items'` list, and transforms each valid CVE entry into a database row tuple using `to_row`.
+- **Viva Q&A**:
+  - *Question*: "How does the loader handle corrupt xz or invalid JSON files?"
+  - *Answer*: "It catches `lzma.LZMAError` and `json.JSONDecodeError` and wraps them in clean `ValueError` exceptions with actionable diagnostic messages, preventing unhandled runtime crashes."
+
+#### 7. `init_db(db_path)` & `save_cves(rows, db_path)` (`repository.py`)
+- **Plain English**: `init_db` creates the `cve` table and indices if absent. `save_cves` executes `INSERT OR REPLACE INTO cve ...` in a single transaction, ensuring that importing a feed multiple times is completely idempotent.
+- **Viva Q&A**:
+  - *Question*: "What makes the CVE ingestion process idempotent?"
+  - *Answer*: "Using `INSERT OR REPLACE` with `id` as the primary key means re-running the loader updates existing records or inserts new ones without throwing unique constraint violations or creating duplicates."
+
+#### 8. `get_cve(cve_id: str, db_path) -> Optional[CveDetail]` (`repository.py`)
+- **Plain English**: Looks up a CVE record using parameterized SQL (`WHERE id = ?`). Opens SQLite in strict read-only URI mode (`?mode=ro`), preventing write locks and accidental mutations. Returns a typed `CveDetail` or `None`.
+- **Viva Q&A**:
+  - *Question*: "Why open SQLite with `?mode=ro` in the API lookup handler?"
+  - *Answer*: "Read-only mode guarantees that API worker threads can never modify the database file, prevents file write locks from blocking concurrent readers, and enforces defense-in-depth against data tampering."
+
+#### 9. `get_stats(db_path) -> NvdStats` (`repository.py`)
+- **Plain English**: Computes database metrics: total CVE count, breakdown by CVSS severity, and total known exploited vulnerabilities (CISA KEV). Returns typed `NvdStats`.
+- **Viva Q&A**:
+  - *Question*: "How does the stats function handle cases where the database file has not been initialized yet?"
+  - *Answer*: "It checks for file existence before connecting; if absent, it returns zeroed statistics without throwing exceptions, ensuring graceful system startup."
+
+#### 10. `get_cve_by_id(cve_id: str) -> CveDetail` (`routers/cves.py`)
+- **Plain English**: The FastAPI endpoint handler for `GET /api/cves/{cve_id}`. Validates ID format (raises 422 if invalid), queries the repository (raises 404 with guidance if not found), and returns the validated `CveDetail` response.
+- **Viva Q&A**:
+  - *Question*: "What is the distinction between returning HTTP 404 and HTTP 422 for a CVE query?"
+  - *Answer*: "HTTP 422 indicates that the request was structurally invalid (e.g. wrong pattern or SQL injection payload), whereas HTTP 404 indicates a syntactically valid CVE ID that simply has not been loaded into the local database yet."
+
+#### 11. CLI Functions: `cli_load`, `cli_lookup`, `cli_stats`, `main` (`__main__.py`)
+- **Plain English**: Provides command-line access (`python -m app.nvd load 2021`, `lookup CVE-2021-44228`, `stats`). Catches errors and formats them cleanly to `stderr` with exit code 1.
+- **Viva Q&A**:
+  - *Question*: "Why provide both a CLI interface and a REST API for the NVD module?"
+  - *Answer*: "The CLI is designed for pipeline automation and administrative tasks (e.g. nightly cron jobs loading 'recent' CVEs), while the REST API provides low-latency, read-only queries for the interactive dashboard."
+
+
 
 

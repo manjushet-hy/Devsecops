@@ -179,5 +179,49 @@ All data access goes through the services layer matching this API contract. In m
 | `/api/policy-decisions` | `GET` | `PolicyDecision[]` | Log of Kyverno admission decisions (admit vs. reject), pod specs, violations, and rule IDs. | **Implemented** (B1) | Static sample data |
 | `/api/stage-analysis` | `GET` | `ToolAnalysis[]` | Deep-dive metrics per security tool: gate rules, before/after categories, scan duration history, and pass rates. | **Implemented** (B1) | Static sample data |
 | `/api/evidence` | `GET` | `EvidenceItem[]` | Cryptographic signatures, Cosign attestation bundles, and raw tool scan artifacts for audit download. | **Implemented** (B1) | Static sample data |
+| `/api/cves/{cve_id}` | `GET` | `CveDetail` | Real-time NVD vulnerability intelligence (CVSS, vector, CWEs, CISA KEV exploitation). Returns 404 if not found, 422 if invalid ID. | **Implemented** (B2) | Local NVD SQLite (`/backend/data/nvd/nvd.sqlite`) |
+
+---
+
+## 6. Frontend TypeScript Contract Specifications (Future M4 Consumer)
+
+> **Implementation Note:** Per Milestone B2 scope guard, frontend files are not modified until Milestone M4 (Findings & Detail views). The matching TypeScript contract below represents the exact wire format served by `GET /api/cves/{cve_id}`:
+
+```typescript
+/**
+ * CVSS Scoring and Vector Metadata
+ */
+export interface CvssInfo {
+  score?: number | null;
+  severity?: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'NONE' | string | null;
+  vector?: string | null;
+  version?: 'V31' | 'V30' | 'V40' | 'V2' | string | null;
+}
+
+/**
+ * CISA Known Exploited Vulnerability (KEV) Catalog Status
+ */
+export interface KnownExploitedInfo {
+  flag: boolean;
+  added?: string | null;
+  name?: string | null;
+}
+
+/**
+ * Detailed CVE Record Contract (GET /api/cves/{cve_id})
+ */
+export interface CveDetail {
+  id: string;
+  published?: string | null;
+  lastModified?: string | null;
+  status?: string | null;
+  description?: string | null;
+  cvss: CvssInfo;
+  cwe: string[];
+  referenceCount: number;
+  knownExploited: KnownExploitedInfo;
+}
+```
+
 
 

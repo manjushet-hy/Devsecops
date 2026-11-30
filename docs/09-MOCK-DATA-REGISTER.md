@@ -41,3 +41,4 @@ This register tracks every dummy, sample, and external dataset powering the Gate
    - If the real backend fails or network drops while `VITE_USE_MOCK_DATA=false`, `apiClient` throws an explicit `ApiError`. It never silently defaults back to mock data.
 3. **External Real Datasets (Milestone B2)**:
    - External reference feeds (such as the NVD mirror) are ingested locally into SQLite and accessed in read-only mode by backend routers.
+

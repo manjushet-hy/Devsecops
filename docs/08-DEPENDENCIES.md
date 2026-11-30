@@ -31,6 +31,7 @@ All backend dependencies are strictly pinned with exact versions (`==`) to ensur
 | `pydantic-settings` | `2.7.1` | MIT | Configuration & environment parsing | Declarative settings model reading environment variables from `.env` with type coercion for CORS origins, host, and port. |
 | `httpx` | `0.28.1` | BSD-3-Clause | HTTP client for test suite | Next-generation async and sync HTTP client used by Starlette `TestClient` to execute end-to-end integration tests without opening network ports. |
 | `pytest` | `8.3.4` | MIT | Automated testing framework | Powerful, extensible testing framework with detailed failure diagnostics, test discovery, and fixture dependency injection. |
+| `pytest-cov` | `6.0.0` | MIT | Code coverage measurement | Pytest plugin for coverage.py enabling automated line coverage auditing and missing line reporting. Target >= 90% coverage for mission-critical packages. |
 
 ---
 

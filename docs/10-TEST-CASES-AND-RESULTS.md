@@ -2,8 +2,8 @@
 
 > **Product Name:** GateRail · DevSecOps Policy-as-Code  
 > **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
-> **Last updated:** Milestone B1 (Contract-First FastAPI Backend & Real Verification)  
-> **Status:** All Backend & Frontend Suites Passing (100% Pass Rate)
+> **Last updated:** Milestone B2 (NVD CVE Lookup & Ingestion Engine)  
+> **Status:** All Backend & Frontend Suites Passing (100% Pass Rate, 96% Backend Coverage)
 
 This document serves as the single source of truth for all test specifications, validation fixtures, contract checks, and execution results across both the **FastAPI backend** and **React TypeScript frontend**. It records test cases, assertions, mock data schemas, and real API verification logs.
 
@@ -11,11 +11,11 @@ This document serves as the single source of truth for all test specifications, 
 
 ## 1. Executive Testing Summary
 
-| Test Domain | Framework / Runner | Total Test Files | Total Test Cases | Passed | Failed | Execution Time |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Backend API Contracts** | `pytest 8.3.4` + `httpx` / `starlette.TestClient` | 1 file (`test_api.py`) | 12 | 12 | 0 | 0.06s |
-| **Frontend Unit & Integration** | `vitest 3.2.7` + `@testing-library/react` | 15 suites | 73 | 73 | 0 | ~5.3s |
-| **Total Test Suite** | Combined Backend & Frontend | **16 files** | **85 tests** | **85** | **0** | **~5.4s** |
+| Test Domain | Framework / Runner | Total Test Files | Total Test Cases | Passed | Failed | Execution Time | Coverage |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Backend Test Suite** | `pytest 8.3.4` + `pytest-cov 6.0.0` + `httpx` | 2 files (`test_api.py`, `test_nvd.py`) | 53 | 53 | 0 | 0.71s | **96%** |
+| **Frontend Test Suite** | `vitest 3.2.7` + `@testing-library/react` | 15 suites | 73 | 73 | 0 | ~5.3s | 100% Pass |
+| **Total Test Suite** | Combined Backend & Frontend | **17 files** | **126 tests** | **126** | **0** | **~6.0s** | **100% Pass Rate** |
 
 ---
 
@@ -37,6 +37,55 @@ The backend test suite validates that every FastAPI endpoint conforms strictly t
 | **TC-BE-10** | `/api/stage-analysis` | `GET` | `List[ToolAnalysis]` | Status 200; 7 tool analyses returned (Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, ZAP); includes pass rates, durations, common mistakes, and guidance. | **PASSED** (0.01s) |
 | **TC-BE-11** | CORS Preflight (Allowed) | `OPTIONS` | Preflight Header | Status 200; preflight from `http://localhost:5173` returns `access-control-allow-origin: http://localhost:5173`. | **PASSED** (0.01s) |
 | **TC-BE-12** | CORS Preflight (Disallowed) | `OPTIONS` | Preflight Header | Request from unauthorized origin (`http://malicious-site.com`) does not receive matching allow-origin header. | **PASSED** (0.01s) |
+
+---
+
+## 3. Backend NVD Ingestion & CVE API Test Suite (`backend/tests/test_nvd.py`)
+
+| Test ID | Test Function Name | What It Proves | Result |
+| :--- | :--- | :--- | :--- |
+| **TC-NVD-01** | `test_metric_selection_hierarchy` | CVSS v3.1 is prioritized over v3.0, v4.0, and v2 | **PASSED** |
+| **TC-NVD-02** | `test_metric_selection_fallback_to_v30_v40_v2` | Deterministic fallback to v3.0, v4.0, or v2 when v3.1 is absent | **PASSED** |
+| **TC-NVD-03** | `test_metric_selection_primary_preference` | Primary NVD rating is preferred over Secondary CNA score for the same version | **PASSED** |
+| **TC-NVD-04** | `test_metric_selection_no_metrics` | Returns (None, None, None, None) safely when no metrics exist | **PASSED** |
+| **TC-NVD-05** | `test_to_row_english_description_selection` | Selects English description when multiple languages are present | **PASSED** |
+| **TC-NVD-06** | `test_to_row_cwe_extraction` | Extracts unique, sorted CWE weakness IDs (e.g. CWE-400, CWE-502) | **PASSED** |
+| **TC-NVD-07** | `test_to_row_cisa_exploited_flag` | Correctly flags CISA KEV exploitation and extracts date/name | **PASSED** |
+| **TC-NVD-08** | `test_id_validation_valid` | Standard CVE identifiers across years (1999–2026) are accepted | **PASSED** |
+| **TC-NVD-09** | `test_id_validation_lowercase` | Lowercase CVE inputs are accepted and normalized to uppercase | **PASSED** |
+| **TC-NVD-10** | `test_id_validation_too_short` | Rejects sequence numbers shorter than 4 digits with ValueError | **PASSED** |
+| **TC-NVD-11** | `test_id_validation_wrong_prefix` | Rejects non-CVE prefixes (GHSA, VULN) with ValueError | **PASSED** |
+| **TC-NVD-12** | `test_id_validation_injection_strings` | Rejects SQL injection payloads and path traversal attempts | **PASSED** |
+| **TC-NVD-13** | `test_resolve_feed_name_valid` | Resolves year feeds, recent, and modified to standard feed names | **PASSED** |
+| **TC-NVD-14** | `test_resolve_feed_name_refuses_all` | Explicitly refuses 'all' feed option with helpful message | **PASSED** |
+| **TC-NVD-15** | `test_resolve_feed_name_invalid_year_or_text` | Rejects out-of-range years (<1999 or future) and unknown strings | **PASSED** |
+| **TC-NVD-16** | `test_loader_successful_import` | Successfully imports a valid in-memory .xz archive fixture into SQLite | **PASSED** |
+| **TC-NVD-17** | `test_loader_idempotent_reimport` | Re-importing the same feed archive updates rows without duplicating | **PASSED** |
+| **TC-NVD-18** | `test_loader_corrupt_file` | Detects corrupt .xz archives and raises clean ValueError | **PASSED** |
+| **TC-NVD-19** | `test_loader_missing_file` | Raises FileNotFoundError when archive path does not exist | **PASSED** |
+| **TC-NVD-20** | `test_loader_wrong_structure` | Detects archives missing 'cve_items' and raises ValueError | **PASSED** |
+| **TC-NVD-21** | `test_loader_offline_network_failure` | Mocks network failure: raises ConnectionError with friendly message (NO NETWORK) | **PASSED** |
+| **TC-NVD-22** | `test_loader_404_not_found` | Mocks HTTP 404: raises FileNotFoundError with friendly message (NO NETWORK) | **PASSED** |
+| **TC-NVD-23** | `test_repository_read_only_and_not_found` | Querying missing DB or missing CVE returns None without crashing | **PASSED** |
+| **TC-NVD-24** | `test_repository_stats` | Accurately aggregates total count, severity breakdown, and KEV counts | **PASSED** |
+| **TC-NVD-25** | `test_cli_lookup_success` | CLI lookup prints formatted key-value pairs for found CVE | **PASSED** |
+| **TC-NVD-26** | `test_cli_lookup_not_found` | CLI lookup exits with code 1 and advice when CVE is missing | **PASSED** |
+| **TC-NVD-27** | `test_cli_stats` | CLI stats prints summary table of indexed CVEs | **PASSED** |
+| **TC-NVD-28** | `test_cli_load` | CLI load successfully invokes download, parse, and save pipeline | **PASSED** |
+| **TC-NVD-29** | `test_cli_main_help_and_errors` | CLI main prints usage on empty args and exits on unknown command | **PASSED** |
+| **TC-NVD-30** | `test_cve_endpoint_found` | `GET /api/cves/{cve_id}` returns 200 with CveDetail model | **PASSED** |
+| **TC-NVD-31** | `test_cve_endpoint_lowercase_accepted` | `GET /api/cves/cve-2021-44228` accepts lowercase and returns 200 | **PASSED** |
+| **TC-NVD-32** | `test_cve_endpoint_not_found_404` | `GET /api/cves/{cve_id}` returns 404 with helpful guidance when absent | **PASSED** |
+| **TC-NVD-33** | `test_cve_endpoint_invalid_422` | `GET /api/cves/{cve_id}` returns 422 for malformed or non-CVE IDs | **PASSED** |
+| **TC-NVD-34** | `test_cve_endpoint_sql_injection_rejected` | URL path SQL injection attempts are safely rejected with 422 | **PASSED** |
+| **TC-NVD-35** | `test_type_guards_and_empty_inputs` | Asserts non-string inputs and empty row saves are handled gracefully | **PASSED** |
+| **TC-NVD-36** | `test_download_feed_existing_file` | `download_feed` immediately returns when archive already exists | **PASSED** |
+| **TC-NVD-37** | `test_download_feed_http_error_500` | HTTP 500 error raises RuntimeError with status code | **PASSED** |
+| **TC-NVD-38** | `test_parse_feed_archive_bare_list_and_invalid_items` | Bare list root parsed; non-list cve_items rejected with ValueError | **PASSED** |
+| **TC-NVD-39** | `test_cli_error_branches` | CLI error paths (empty feeds, invalid feeds, download/parse errors) exit with code 1 | **PASSED** |
+| **TC-NVD-40** | `test_cli_main_dispatch` | Verifies `main()` dispatch for load, lookup, stats, and missing arguments | **PASSED** |
+| **TC-NVD-41** | `test_cve_real_data_2021_log4shell` | Real Log4Shell ground-truth assertions (score 10.0, CRITICAL, V31, CWE-502, KEV true, refs >= 100) | **PASSED** |
+
 
 ---
 

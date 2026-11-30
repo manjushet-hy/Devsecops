@@ -86,19 +86,31 @@ DevSecops/
 │   │   ├── data/                       # Sample data repository
 │   │   │   ├── __init__.py
 │   │   │   └── sample_data.py          # Ground-truth sample data (runs, stages, KPIs, timing, findings)
-│   │   └── routers/                    # Endpoint route controllers
-│   │       ├── __init__.py
-│   │       ├── health.py               # GET /api/health endpoint
-│   │       ├── summary.py              # GET /api/summary endpoint
-│   │       ├── runs.py                 # GET /api/runs & GET /api/runs/{id} endpoints
-│   │       ├── findings.py             # GET /api/findings endpoint
-│   │       ├── policy.py               # GET /api/policy-decisions endpoint
-│   │       ├── evidence.py             # GET /api/evidence endpoint
-│   │       └── stage_analysis.py       # GET /api/stage-analysis endpoint
+│   │   ├── routers/                    # Endpoint route controllers
+│   │   │   ├── __init__.py
+│   │   │   ├── cves.py                 # GET /api/cves/{cve_id} endpoint (Milestone B2)
+│   │   │   ├── health.py               # GET /api/health endpoint
+│   │   │   ├── summary.py              # GET /api/summary endpoint
+│   │   │   ├── runs.py                 # GET /api/runs & GET /api/runs/{id} endpoints
+│   │   │   ├── findings.py             # GET /api/findings endpoint
+│   │   │   ├── policy.py               # GET /api/policy-decisions endpoint
+│   │   │   ├── evidence.py             # GET /api/evidence endpoint
+│   │   │   └── stage_analysis.py       # GET /api/stage-analysis endpoint
+│   │   └── nvd/                        # NVD Ingestion & Lookup Package (Milestone B2)
+│   │       ├── __init__.py             # NVD package exports
+│   │       ├── __main__.py             # CLI interface (load, lookup, stats)
+│   │       ├── loader.py               # Feed download, validation, decompression, and parsing
+│   │       ├── repository.py           # SQLite schema, idempotent save, and read-only query
+│   │       └── schemas.py              # Pydantic schemas for CVE records and NVD stats
+│   ├── data/                           # [Gitignored] Local NVD archives & SQLite databases
+│   │   └── nvd/
+│   │       ├── CVE-2021.json.xz        # Downloaded 2021 NVD feed archive (~7 MB)
+│   │       └── nvd.sqlite              # Local SQLite database (indexed CVEs)
 │   └── tests/                          # Automated Pytest suite
 │       ├── __init__.py
 │       ├── conftest.py                 # TestClient fixture
-│       └── test_api.py                 # 12 endpoint contract and CORS tests
+│       ├── test_api.py                 # 12 core API contract and CORS tests
+│       └── test_nvd.py                 # 41 NVD unit, CLI, API and real-data tests
 ├── app/                                # [Planned] Intentionally vulnerable demo microservice
 ├── terraform/                          # [Planned] AWS Infrastructure as Code
 └── k8s/                                # [Planned] Kubernetes manifests & Kyverno policies
@@ -131,6 +143,7 @@ DevSecops/
 | `backend/app/config.py` | Settings class using Pydantic Settings with CORS origins parsing. | Parses `.env` configuration safely with sensible development defaults. |
 | `backend/app/models/schemas.py` | Pydantic v2 schemas mirroring frontend TypeScript contracts 1:1. | Enforces strict validation and serialization for API requests and responses. |
 | `backend/app/data/sample_data.py` | Ground-truth sample data (5 runs, 6 stages, 4 KPIs, timing, 8 findings, 5 policies, 5 evidence, 7 tool analyses). | Powers backend responses with exact fidelity to frontend ground-truth figures. |
+| `backend/app/routers/cves.py` | CVE router serving GET /api/cves/{cve_id} returning enriched NVD data with 404/422 validation. | Provides instant CVE lookups for detected vulnerabilities with read-only DB access. |
 | `backend/app/routers/health.py` | Health check router serving GET /api/health with status, version, timestamp, and mode. | Used by monitors and Docker/Kube probes to verify service readiness. |
 | `backend/app/routers/summary.py` | Summary router serving GET /api/summary with KPIs, timing, and before/after metrics. | Primary API endpoint consumed by OverviewPage and KPI cards. |
 | `backend/app/routers/runs.py` | Runs router serving GET /api/runs (list) and GET /api/runs/{id} (detail with 404 handler). | Provides execution run history (#42 down to #38 baseline). |
@@ -138,8 +151,13 @@ DevSecops/
 | `backend/app/routers/policy.py` | Policy router serving GET /api/policy-decisions with Kyverno admission decisions. | Powers future Runtime policy simulator and audit logs. |
 | `backend/app/routers/evidence.py` | Evidence router serving GET /api/evidence with cryptographic signatures and scan logs. | Powers future Evidence artifact download view. |
 | `backend/app/routers/stage_analysis.py` | Stage analysis router serving GET /api/stage-analysis with per-tool pass rates and advice. | Powers future Stage analysis tool tabs. |
+| `backend/app/nvd/loader.py` | Feed downloader, format validator, .xz decompressor, and metric/row extractor. | Ingests NVD JSON feeds into normalized SQLite rows. |
+| `backend/app/nvd/repository.py` | SQLite database manager providing idempotent insertion and read-only parameterized queries. | Isolates data access and enforces parameterized queries for SQL injection safety. |
+| `backend/app/nvd/schemas.py` | Pydantic models for CVE details, CVSS scoring, CISA KEV exploitation, and NVD stats. | Enforces strict API serialization and validation for CVE queries. |
+| `backend/app/nvd/__main__.py` | CLI tool for loading feeds, looking up CVEs, and reporting database statistics. | Standalone administrative CLI (`python -m app.nvd`). |
 | `backend/tests/conftest.py` | Pytest fixtures providing synchronous TestClient instance. | Configures lightweight testing client without opening network sockets. |
 | `backend/tests/test_api.py` | 12 automated test cases verifying status codes, schema shapes, 404s, and CORS headers. | Asserts API contract fidelity with 100% pass rate. |
+| `backend/tests/test_nvd.py` | 41 automated test cases for NVD metric hierarchy, archive decompression, repository, CLI, and /api/cves/{cve_id}. | Asserts NVD ingestion engine and CVE API contracts with 96% coverage. |
 | `frontend/src/services/__tests__/api.test.ts` | 8 frontend unit tests verifying mock/real switching, no silent fallback, and error handling. | Asserts frontend transport layer behavior and error resilience. |
 | `frontend/.env.example` | Template demonstrating safe `VITE_` variables with placeholder values. | Provides local configuration guidance without exposing secret keys. |
 | `frontend/.prettierrc` | Formatting rules (single quotes, 2-space indentation, trailing commas). | Enforces deterministic formatting across the frontend codebase. |

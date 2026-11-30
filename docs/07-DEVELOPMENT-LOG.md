@@ -794,6 +794,42 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-020] 2026-11-30T16:40:00+05:30 — Milestone B2: NVD CVE Ingestion Engine & Vulnerability Intelligence API
+- **Milestone**: Milestone B2 (NVD CVE Lookup & Ingestion Engine)
+- **Type**: Feature / Architecture
+- **References**: References `DL-018` (Milestone B1 Backend), `DL-019` (Housekeeping).
+- **Previous behaviour**:
+  - The backend had no CVE lookup capability.
+  - A prototype script `backend/scripts/nvd_loader.py` existed with unanchored relative paths, no feed allow-listing, no atomic file writes, no exception translation, and no read-only connection mode.
+- **New behaviour**:
+  - Built production package `backend/app/nvd/` with `__init__.py`, `loader.py`, `repository.py`, `schemas.py`, and `__main__.py`.
+  - Added REST endpoint `GET /api/cves/{cve_id}` in `backend/app/routers/cves.py` returning `CveDetail` (CVSS score, severity, vector, version, CWE weaknesses, reference count, and CISA KEV exploitation metadata).
+  - Implemented strict input validation rejecting invalid formats and SQL injection payloads with HTTP 422.
+  - Opened SQLite database in read-only URI mode (`?mode=ro`) with parameterized queries.
+  - Provided administrative CLI `python -m app.nvd load 2021 | lookup CVE-2021-44228 | stats`.
+  - Added 41 automated tests in `backend/tests/test_nvd.py` achieving 96% coverage on `app/nvd` (no network used in automated tests).
+  - Successfully downloaded and indexed the real official 2021 NVD feed (23,501 CVEs, 216 KEV). Verified ground-truth Log4Shell assertions.
+  - Removed superseded prototype `backend/scripts/nvd_loader.py`.
+- **Why it was done**:
+  - Delivers Milestone B2. Enables the platform to provide instant, offline-capable vulnerability enrichment for container CVEs discovered by Trivy during pipeline execution.
+- **Files created or modified**:
+  - `backend/app/config.py`: Added anchored `nvd_data_dir` and `nvd_db_path`.
+  - `backend/app/nvd/` (`__init__.py`, `loader.py`, `repository.py`, `schemas.py`, `__main__.py`): NVD ingestion package.
+  - `backend/app/routers/cves.py`: REST endpoint router.
+  - `backend/app/main.py`: Registered CVE router.
+  - `backend/tests/test_nvd.py`: 41 automated tests.
+  - `backend/requirements.txt`: Added `pytest-cov==6.0.0`.
+  - Removed: `backend/scripts/nvd_loader.py`.
+  - Documentation: Updated docs 00, 03, 05, 06, 07, 08, 09, 10, and created `docs/review/B2-review.md`.
+- **How to verify**:
+  - Run `pytest -q --cov=app --cov-report=term-missing`: 53 passed, 96% coverage.
+  - Run CLI `python -m app.nvd lookup CVE-2021-44228`: displays Log4Shell record with CVSS 10.0 CRITICAL.
+  - Probe API `GET /api/cves/CVE-2021-44228`: returns 200 with matching JSON.
+- **Risks, limits or follow-ups**:
+  - Ready for Milestone M3 (Pipeline runs view) or M4 (Findings catalog with instant CVE lookup).
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.

@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 from .routers import (
+    cves,
     health,
     summary,
     runs,
@@ -36,6 +37,7 @@ app.add_middleware(
 )
 
 # Register API Routers under /api
+app.include_router(cves.router, prefix="/api")
 app.include_router(health.router, prefix="/api")
 app.include_router(summary.router, prefix="/api")
 app.include_router(runs.router, prefix="/api")
