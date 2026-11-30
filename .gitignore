@@ -61,4 +61,8 @@ venv/
 .coverage
 htmlcov/
 
+# Backend raw data downloads and local SQLite databases (anchored to backend/data/)
+/backend/data/
+
+
 

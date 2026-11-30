@@ -767,6 +767,33 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-019] 2026-11-30T16:25:00+05:30 — Housekeeping: Mock Data Register Restoration & Test Register Separation
+- **Milestone**: Milestone B2 (Preparation & Housekeeping)
+- **Type**: Change
+- **References**: References `DL-018` (Milestone B1 Backend).
+- **Previous behaviour**:
+  - `docs/09-MOCK-DATA-REGISTER.md` had been repurposed into `docs/09-TEST-CASES-AND-RESULTS.md` during B1.
+  - `.gitignore` lacked `/backend/data/` exclusion rule.
+- **New behaviour**:
+  - Restored `docs/09-MOCK-DATA-REGISTER.md` with explicit schema tracking `Dataset`, `File`, `Used By`, `Future / Current Real Source`, `Status (Mock/Real)`, and `Date Replaced`.
+  - Renamed test results master register to `docs/10-TEST-CASES-AND-RESULTS.md` and updated all navigation references in `docs/00-INDEX.md`, `docs/01-AGENT-INSTRUCTIONS.md`, `docs/05-FOLDER-STRUCTURE.md`, and `README.md`.
+  - Added anchored `/backend/data/` rule to `.gitignore` and verified via `git check-ignore` that `backend/app/data/sample_data.py` and `frontend/src/data/missionControlData.ts` remain tracked while `backend/data/nvd/anything.sqlite` is correctly ignored.
+- **Why it was done**:
+  - Ensures clean separation of concerns: mock-to-real inventory resides in doc 09, while test specifications and results reside in doc 10, preparing for Milestone B2 external NVD dataset integration.
+- **Files created or modified**:
+  - `.gitignore`: Added `/backend/data/`.
+  - `docs/09-MOCK-DATA-REGISTER.md`: Restored and updated with NVD dataset mapping.
+  - `docs/10-TEST-CASES-AND-RESULTS.md`: Renamed from `09-TEST-CASES-AND-RESULTS.md`.
+  - `docs/00-INDEX.md`, `docs/01-AGENT-INSTRUCTIONS.md`, `docs/05-FOLDER-STRUCTURE.md`, `README.md`: Updated cross-links.
+  - `docs/07-DEVELOPMENT-LOG.md`: Documented entry `[DL-019]`.
+- **How to verify**:
+  - Run `git check-ignore backend/app/data/sample_data.py frontend/src/data/missionControlData.ts backend/data/nvd/anything.sqlite`: verified only `anything.sqlite` is ignored.
+  - Confirm `docs/09-MOCK-DATA-REGISTER.md` and `docs/10-TEST-CASES-AND-RESULTS.md` exist and match documentation protocols.
+- **Risks, limits or follow-ups**:
+  - Ready for Milestone B2 NVD SQLite ingestion and API router implementation.
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.

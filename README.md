@@ -20,7 +20,8 @@ All project specifications, architecture diagrams, code explanations, and viva d
 - 🔍 [`docs/06-CODE-EXPLANATION.md`](docs/06-CODE-EXPLANATION.md) — Component walkthroughs, data flow, accessibility, and viva defense Q&A
 - 📝 [`docs/07-DEVELOPMENT-LOG.md`](docs/07-DEVELOPMENT-LOG.md) — Append-only engineering log (`DL-001` onward)
 - 📦 [`docs/08-DEPENDENCIES.md`](docs/08-DEPENDENCIES.md) — Dependency justifications and npm security audit records
-- 🧪 [`docs/09-TEST-CASES-AND-RESULTS.md`](docs/09-TEST-CASES-AND-RESULTS.md) — Master register of all backend and frontend test cases and execution results
+- 🗃️ [`docs/09-MOCK-DATA-REGISTER.md`](docs/09-MOCK-DATA-REGISTER.md) — Inventory of mock and real datasets, consumer components, and backend sources
+- 🧪 [`docs/10-TEST-CASES-AND-RESULTS.md`](docs/10-TEST-CASES-AND-RESULTS.md) — Master register of all backend and frontend test cases and execution results
 
 ---
 

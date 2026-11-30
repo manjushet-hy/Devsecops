@@ -25,7 +25,8 @@ DevSecops/
 │   ├── 06-CODE-EXPLANATION.md          # Component, module, and hook technical defense
 │   ├── 07-DEVELOPMENT-LOG.md           # Append-only engineering log (DL-001 onward)
 │   ├── 08-DEPENDENCIES.md              # Package manifest and npm audit records
-│   ├── 09-TEST-CASES-AND-RESULTS.md    # Master register of all backend & frontend test cases and execution results
+│   ├── 09-MOCK-DATA-REGISTER.md        # Inventory of all mock and real datasets, consumer components, and backend mapping
+│   ├── 10-TEST-CASES-AND-RESULTS.md    # Master register of all backend & frontend test cases and execution results
 │   ├── DOCS_PROTOCOL.md                # Permanent documentation governance protocol
 │   ├── design/                         # Design references and specifications
 │   │   ├── DESIGN_BRIEF_v2.md          # Commercial dashboard design brief
@@ -121,7 +122,8 @@ DevSecops/
 | `docs/06-CODE-EXPLANATION.md` | Technical explanations, data flows, accessibility, and viva Q&A for all components. | Explains the "why" and mechanics of every frontend module for viva defense. |
 | `docs/07-DEVELOPMENT-LOG.md` | Append-only history of milestones, features, changes, and architectural decisions. | Historical audit trail proving authentic iterative development. |
 | `docs/08-DEPENDENCIES.md` | Complete package manifest with versions, justifications, and security audit records. | Documents why each dependency was chosen over alternatives and tracks CVE hygiene. |
-| `docs/09-TEST-CASES-AND-RESULTS.md` | Master register of all backend (Pytest) and frontend (Vitest) test specifications, assertions, and execution results. | Single source of truth for test verification, mock data inventory, and contract testing. |
+| `docs/09-MOCK-DATA-REGISTER.md` | Inventory of all mock and real datasets, consumer components, and backend mapping. | Tracks transition from mock datasets to future live FastAPI endpoints and external feeds. |
+| `docs/10-TEST-CASES-AND-RESULTS.md` | Master register of all backend (Pytest) and frontend (Vitest) test specifications, assertions, and execution results. | Single source of truth for test verification, mock data inventory, and contract testing. |
 | `docs/DOCS_PROTOCOL.md` | Permanent protocol governing the multi-file documentation architecture. | Preserves document integrity and update discipline across tasks. |
 | `backend/.env.example` | Configuration template for FastAPI server port, host, environment, and CORS origins. | Safe template for backend configuration without committing secrets. |
 | `backend/requirements.txt` | Strictly pinned Python dependency manifest (FastAPI, Uvicorn, Pydantic, HTTPX, Pytest). | Ensures deterministic and reproducible Python environment for backend execution. |

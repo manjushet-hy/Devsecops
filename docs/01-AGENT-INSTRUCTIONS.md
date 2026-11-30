@@ -57,6 +57,7 @@ All documentation lives in `docs/` with single-purpose files.
 | Architecture, API or data flow changed | [`docs/03-SYSTEM-ARCHITECTURE.md`](file:///d:/DevSecops/docs/03-SYSTEM-ARCHITECTURE.md) |
 | Token, component style or interaction changed | [`docs/04-DESIGN-SYSTEM.md`](file:///d:/DevSecops/docs/04-DESIGN-SYSTEM.md) |
 | Mock data added or replaced by real data | [`docs/09-MOCK-DATA-REGISTER.md`](file:///d:/DevSecops/docs/09-MOCK-DATA-REGISTER.md) |
+| Tests added, modified or executed | [`docs/10-TEST-CASES-AND-RESULTS.md`](file:///d:/DevSecops/docs/10-TEST-CASES-AND-RESULTS.md) |
 | Scope or rules changed (only with explicit approval) | [`docs/01-AGENT-INSTRUCTIONS.md`](file:///d:/DevSecops/docs/01-AGENT-INSTRUCTIONS.md), [`docs/02-PROJECT-BRIEF.md`](file:///d:/DevSecops/docs/02-PROJECT-BRIEF.md) |
 | A document is added or moved | [`docs/00-INDEX.md`](file:///d:/DevSecops/docs/00-INDEX.md) |
 
