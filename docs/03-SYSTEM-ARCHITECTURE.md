@@ -59,7 +59,7 @@ flowchart TD
         Overview["OverviewPage (Implemented M2)"]
         Runs["PipelineRunsPage (Implemented M3)"]
         Findings["FindingsPage (Implemented M4)"]
-        Stages["StageAnalysisPage (Planned M5)"]
+        Stages["StageAnalysisPage (Implemented M5)"]
         Checklist["FixChecklistPage (Implemented M4)"]
         Policy["RuntimePolicyPage (Planned M6)"]
         Evidence["EvidencePage (Planned M7)"]

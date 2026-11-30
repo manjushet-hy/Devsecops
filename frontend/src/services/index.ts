@@ -8,4 +8,5 @@ export * from './summaryService';
 export * from './runService';
 export * from './findingService';
 export * from './cveService';
+export * from './stageAnalysisService';
 

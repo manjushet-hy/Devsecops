@@ -912,6 +912,48 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-023] 2026-11-30T18:30:00+05:30 — Milestone M5: Pipeline Stage Analysis View per Tool
+- **Type**: Feature
+- **Milestone**: Milestone M5 (Stage Analysis View per Tool)
+- **References**: [DL-014], [DL-021], [DL-022]
+- **Previous behaviour**:
+  - Navigating to `/stages` displayed a designed placeholder empty state (`PlaceholderEmptyState.tsx`).
+  - No dedicated tool tabs or before/after visual comparisons existed for inspecting individual security scanners and gate enforcement criteria.
+- **New behaviour**:
+  - **Service & Mock Layer**: Added `MOCK_STAGE_ANALYSIS` (7 tools: Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, and OWASP ZAP) to `frontend/src/services/mockData.ts` mirroring `backend/app/data/sample_data.py`. Created `frontend/src/services/stageAnalysisService.ts` exposing `getStageAnalysis()` and `getToolAnalysis(toolName)` with live `GET /api/stage-analysis` routing. Exported via `frontend/src/services/index.ts`.
+  - **Horizontal Tool Navigation (`ToolTabNav.tsx`)**: Created an accessible horizontal tablist (`role="tablist"`) displaying all 7 pipeline tools with distinct icons, categories, pass rate badges, and full keyboard navigation (`ArrowLeft`/`ArrowRight`, `Home`, `End`).
+  - **4-Card Metrics Grid (`ToolMetricsOverview.tsx`)**: Displays flaw delta (e.g. `31 → 3`, `-90%`), historical gate pass rate (e.g. `88.1%`), average gate duration (e.g. `20s`, `1m 40s`, `3m 10s`), and critical blockers resolved.
+  - **Gate Rule Callout (`GateRuleCallout.tsx`)**: Details the automated pass/fail gate criterion (fail-secure) and provides a direct shortcut link to view filtered findings in the Findings Catalog (`/findings?tool=...`).
+  - **Visual Before vs. After Comparison (`ToolComparisonVisual.tsx`)**: Renders comparative progress bars for baseline run #38 (red) and remediated run #42 (emerald eliminated vs amber backlog remaining).
+  - **Developer Guidance & Viva Insights (`DeveloperPreventionCard.tsx`)**: Details common developer mistakes causing gate failures, actionable avoidance checklists, and academic viva defense insights explaining why each tool was selected over alternatives.
+  - **Master View (`StageAnalysisPage.tsx`)**: Unites all components with asynchronous data hydration via `useAsync`, deep linking support via `?tool=` URL search parameters, loading skeletons, and error recovery.
+  - **Automated Verification**: Created 5 automated tests in `StageAnalysisPage.test.tsx` testing loading skeletons, tab switching, Checkov backlog rendering, URL parameter deep-linking, and error retry flows. All 19 frontend test suites (93 tests) and 53 backend tests passing (100% pass rate).
+- **Why it was done**:
+  - Completes Milestone M5 of the project roadmap, providing deep technical visibility into each scanner's gate rules, performance metrics, and remediation guidance for academic viva defense.
+- **Files created or modified**:
+  - `frontend/src/services/mockData.ts`: Added `MOCK_STAGE_ANALYSIS`.
+  - `frontend/src/services/stageAnalysisService.ts`: Created stage analysis service.
+  - `frontend/src/services/index.ts`: Exported `stageAnalysisService`.
+  - `frontend/src/pages/StageAnalysis/components/ToolTabNav.tsx`: Created tool tab navigation.
+  - `frontend/src/pages/StageAnalysis/components/ToolMetricsOverview.tsx`: Created 4-card metric overview.
+  - `frontend/src/pages/StageAnalysis/components/GateRuleCallout.tsx`: Created gate enforcement callout.
+  - `frontend/src/pages/StageAnalysis/components/ToolComparisonVisual.tsx`: Created before/after visual bars.
+  - `frontend/src/pages/StageAnalysis/components/DeveloperPreventionCard.tsx`: Created mistake and viva guidance card.
+  - `frontend/src/pages/StageAnalysis/StageAnalysisPage.tsx`: Created master stage analysis view.
+  - `frontend/src/pages/StageAnalysis/__tests__/StageAnalysisPage.test.tsx`: Added 5 automated tests.
+  - `docs/00-INDEX.md`, `docs/03-SYSTEM-ARCHITECTURE.md`, `docs/05-FOLDER-STRUCTURE.md`, `docs/06-CODE-EXPLANATION.md`, `docs/07-DEVELOPMENT-LOG.md`, `docs/09-MOCK-DATA-REGISTER.md`, `docs/10-TEST-CASES-AND-RESULTS.md`, `docs/review/M5-review.md`.
+- **How to verify**:
+  - Run `npm run test` in `frontend/`: 19 test suites, 93 tests all passing.
+  - Run `npm run type-check`: 0 errors.
+  - Run `npm run lint`: 0 errors.
+  - Run `npm run build`: builds cleanly in 8.85s.
+  - Run `cd backend; .\.venv\Scripts\Activate.ps1; pytest -q`: 53 tests passing.
+  - Open `http://localhost:5173/stages` to test tab switching across all 7 tools.
+- **Risks, limits or follow-ups**:
+  - Ready for Milestone M6 (Kyverno Runtime Policy simulator view).
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.
@@ -947,10 +989,10 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - **B2**: NVD CVE ingestion engine and SQLite lookup API (`/api/cves/{cve_id}`) with administrative CLI and 41 unit/integration tests (96% backend coverage).
   - **M3**: Pipeline runs execution audit page (`/runs`) with duration trends, searchable runs table, expandable 6-gate execution rails, and developer failure remediation guidance.
   - **M4**: Findings catalog (`/findings`) with multi-tool filtering, search, and live NVD CVE intelligence modals + prioritized, persistent Remediation Fix Checklist (`/checklist`).
+  - **M5**: Pipeline stage analysis deep-dive view (`/stages`) with 7-tool tabs, gate enforcement rules, visual before-and-after flaw comparisons, and developer prevention advice.
 - **Known Limitations**:
   - Backend currently serves static ground-truth sample data (except for real NVD 2021 database at `/api/cves/{cve_id}`).
-  - Upcoming pages (StageAnalysis, RuntimePolicy, Evidence) currently render designed milestone scaffolds.
+  - Upcoming pages (RuntimePolicy, Evidence) currently render designed milestone scaffolds.
 - **Next Steps (Milestone Sequence)**:
-  - **M5: Stage analysis page**: Implement tool tabs with gate rules, summary tiles, before/after charts, scan trends, and static advice.
   - **M6: Runtime policy simulator page**: Implement Kyverno admission log and interactive simulator evaluated via pure function with unit tests.
   - **M7: Evidence, polish, accessibility pass, and README**: Evidence audit table, WCAG AA pass, keyboard navigation, full test suite, and final polish.

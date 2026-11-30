@@ -304,46 +304,7 @@ Milestone B2 introduces a dedicated National Vulnerability Database (NVD) mirror
 
 ---
 
-## 19. Findings Catalog & Fix Checklist (`frontend/src/pages/Findings/` & `FixChecklist/`)
-
-Milestone M4 delivers the developer-facing remediation workflow: the searchable multi-tool Findings Catalog (`/findings`) with live NIST NVD intelligence modals, and the prioritized, persistent Remediation Fix Checklist (`/checklist`).
-
-### Component Walkthrough & Viva Defense Questions
-
-#### 1. `FindingsPage.tsx`
-- **Plain English**: Master controller for the `/findings` route. Fetches the complete catalog of detected security findings across Trivy, Gitleaks, Checkov, SonarCloud, and OWASP ZAP via `findingService.getFindings()`. Features real-time multi-dimensional filtering: tool pills, severity dropdown (Critical, High, Medium, Low), status toggles (All, Open, Remediated), and full-text search across titles, rules, and file coordinates. Displays summary KPI statistics and mounts `CveDetailModal` when the user inspects any CVE finding.
-- **Viva Q&A**:
-  - *Question*: "Why separate findings by both security tool and severity rating?"
-  - *Answer*: "Different tools represent distinct engineering disciplines: Gitleaks for secret hygiene, Checkov for infrastructure-as-code, SonarCloud for application SAST, Trivy for dependencies, and ZAP for dynamic DAST. Multi-dimensional filtering enables specialist developers (e.g. DevOps vs backend engineers) to triage their domain quickly while respecting overall risk severity."
-
-#### 2. `FindingCard.tsx`
-- **Plain English**: Presentation card for each security finding. Displays accessible multi-modal badges (color, icon, text), tool tag, exact file location (`file:line`), and a two-column contextual breakdown: "Why it matters" (explaining attacker exploitability) and "Developer Fix Guidance" (exact remediation command or code patch). For container or dependency CVEs, renders an interactive "Inspect NVD Record" button.
-- **Viva Q&A**:
-  - *Question*: "Why provide 'Why it matters' and 'Developer Fix Guidance' directly on the card?"
-  - *Answer*: "Vulnerability alerts frequently lack context, causing developers to misjudge risk or introduce ineffective fixes. Providing immediate impact analysis and exact code changes minimizes developer remediation time and reduces friction with security gates."
-
-#### 3. `CveDetailModal.tsx`
-- **Plain English**: An accessible overlay modal querying the local NIST NVD intelligence endpoint `GET /api/cves/{cve_id}` via `cveService`. Displays official NIST vulnerability details: CVSS v3.1 base score (e.g. 10.0 Critical) with colored meter, CVSS vector string, red CISA KEV (Known Exploited Vulnerabilities) alert banner with exploit addition date, CWE taxonomy badges, official vulnerability description, and reference counts. Includes a fallback link to the live NIST web portal.
-- **Viva Q&A**:
-  - *Question*: "Why integrate a live NVD lookup directly in the dashboard instead of just linking to an external website?"
-  - *Answer*: "Querying our local 23,501-record NVD database via `GET /api/cves/{cve_id}` keeps developers in their audit workflow, prevents context switching, and surfaces critical CISA KEV active exploitation warnings instantly without relying on external internet connectivity during offline or air-gapped CI/CD environments."
-
-#### 4. `FixChecklistPage.tsx`
-- **Plain English**: Developer action center grouping findings into three urgency tiers: P0 Fix Now (Critical CVEs and leaked AWS credentials blocking Trivy/Gitleaks), P1 Fix Soon (SQL injection and privileged containers breaking SonarCloud/Checkov), and P2 Backlog (defense-in-depth hygiene like non-root users and missing HTTP headers). Provides interactive completion checkboxes, an animated percentage progress bar, a 'Show Open Only' filter, and a 'Reset to Defaults' action. State is safely persisted in `safeStorage` (localStorage with in-memory fallback).
-- **Viva Q&A**:
-  - *Question*: "Why organize the fix checklist into P0, P1, and P2 priority groups instead of a single flat list?"
-  - *Answer*: "Triaging by pipeline impact aligns remediation with gate enforcement. P0 items immediately block CI/CD pipeline builds. P1 items prevent staging promotion due to high-risk code or IaC vulnerabilities. P2 items represent defense-in-depth hardening that can be scheduled across sprints without halting releases."
-  - *Question*: "How is user checklist progress preserved across browser sessions?"
-  - *Answer*: "Through `safeStorage`, which wraps browser `localStorage` in defensive try/catch blocks. If localStorage is blocked or throws a SecurityError in private browsing mode, an in-memory fallback guarantees the UI remains fully functional without crashing."
-
-#### 5. Services: `findingService.ts` and `cveService.ts`
-- **Plain English**: Transport-layer abstractions connecting the frontend to API contracts:
-  - `findingService`: Exposes `getFindings()` and `getFindingById(id)` targeting `GET /api/findings` in live mode or typed mock findings in mock mode.
-  - `cveService`: Exposes `getCveDetails(cveId)` targeting the live FastAPI endpoint `GET /api/cves/{cve_id}`. When the backend is offline or mock mode is active, gracefully falls back to structured mock intelligence for `CVE-2021-44228`.
-- **Viva Q&A**:
-  - *Question*: "Why use an abstracted services layer rather than calling `fetch` directly inside React components?"
-  - *Answer*: "Abstracted service layers decouple UI presentation from network protocols. It allows seamless switching between static mock data for automated unit tests and real FastAPI/SQLite backend endpoints in production without changing a single line of component code."
-
+## 18. Pipeline Runs & Security Gates View (`frontend/src/pages/PipelineRuns/`)
 
 Milestone M3 implements the dedicated CI/CD execution audit page, visualizing runs (#42 down to #38 baseline), duration progression, gate-by-gate stage execution, and actionable developer advice for failed gates.
 
@@ -363,21 +324,116 @@ Milestone M3 implements the dedicated CI/CD execution audit page, visualizing ru
 
 #### 3. `RunStageDetails.tsx`
 - **Plain English**: Evaluates and renders the 6-stage execution pipeline for any selected run. Calculates stage status based on `run.failedStageIndex`: marking prior stages as Passed, the stopping stage as Failed (with red highlight and failure reason), and subsequent stages as Aborted/Skipped. For failed runs, embeds the root cause analysis and developer fix checklist. For passed run #42, displays Cosign KMS cryptographic signature and Kyverno admission provenance.
-- **Viva Q&A*:
+- **Viva Q&A**:
   - *Question*: "How does the UI represent downstream stages when an early gate fails?"
   - *Answer*: "Subsequent stages are marked with a dashed gray border, a minus icon, and '0s (Aborted)'. This visually reinforces the fail-secure principle: when Gitleaks fails at 12s, Docker build, Trivy, Cosign, and ZAP never execute, preserving runner resources and blocking compromised code."
 
 #### 4. `FailSecureCallout.tsx`
 - **Plain English**: An academic callout component summarizing the theoretical foundation of the project's gate sequence: ordering checks from fastest and cheapest (Gitleaks 12s) to slowest and most expensive (ZAP 190s). Explains runner minute savings and supply chain integrity guarantees.
-- **Viva Q&A*:
+- **Viva Q&A**:
   - *Question*: "Why sequence Gitleaks and SonarCloud before the container build and Trivy scan?"
   - *Answer*: "Cost and latency optimization. Detecting a committed secret takes 12 seconds in git diff analysis. Running Docker build and container vulnerability scans takes ~100 seconds. Failing fast on static flaws saves compute budget and avoids caching contaminated container layers."
 
 #### 5. `runRemediationAdvice.ts`
 - **Plain English**: Structured domain content repository providing concrete developer advice for failed runs #41 (Log4Shell CVE in dependencies), #40 (SQL injection vulnerability), and #39 (AWS secret key in config). Contains enforced gate rules, security impacts, step-by-step avoidance checklists, and viva defense notes.
-- **Viva Q&A*:
+- **Viva Q&A**:
   - *Question*: "Why include developer avoidance instructions directly inside the pipeline runs page?"
   - *Answer*: "Security gates without remediation guidance create developer friction. Providing exact manifest coordinates, tool flags, and secret rotation steps transforms security gates from obstructive blockers into educational guardrails."
+
+---
+
+## 19. Findings Catalog & Fix Checklist (`frontend/src/pages/Findings/` & `FixChecklist/`)
+
+Milestone M4 delivers the developer-facing remediation workflow: the searchable multi-tool Findings Catalog (`/findings`) with live NIST NVD intelligence modals, and the prioritized, persistent Remediation Fix Checklist (`/checklist`).
+
+### Component Walkthrough & Viva Defense Questions
+
+#### 1. `FindingsPage.tsx`
+- **Plain English**: Master controller for the `/findings` route. Fetches the complete catalog of detected security findings across Trivy, Gitleaks, Checkov, SonarCloud, and OWASP ZAP via `findingService.getFindings()`. Features real-time multi-dimensional filtering: tool pills, severity dropdown (Critical, High, Medium, Low), status toggles (All, Open, Remediated), and full-text search across titles, rules, and file coordinates. Displays summary KPI statistics and mounts `CveDetailModal` when the user inspects any CVE finding.
+- **Viva Q&A**:
+  - *Question*: "Why separate findings by both security tool and severity rating?"
+  - *Answer*: "Different tools represent distinct engineering disciplines: Gitleaks for secret hygiene, Checkov for infrastructure-as-code, SonarCloud for application SAST, Trivy for dependencies, and ZAP for dynamic DAST. Multi-dimensional filtering enables specialist developers to triage their domain quickly while respecting overall risk severity."
+
+#### 2. `FindingCard.tsx`
+- **Plain English**: Presentation card for each security finding. Displays accessible multi-modal badges (color, icon, text), tool tag, exact file location (`file:line`), and a two-column contextual breakdown: "Why it matters" and "Developer Fix Guidance". For container or dependency CVEs, renders an interactive "Inspect NVD Record" button.
+- **Viva Q&A**:
+  - *Question*: "Why provide 'Why it matters' and 'Developer Fix Guidance' directly on the card?"
+  - *Answer*: "Vulnerability alerts frequently lack context, causing developers to misjudge risk or introduce ineffective fixes. Providing immediate impact analysis and exact code changes minimizes developer remediation time and reduces friction with security gates."
+
+#### 3. `CveDetailModal.tsx`
+- **Plain English**: An accessible overlay modal querying the local NIST NVD intelligence endpoint `GET /api/cves/{cve_id}` via `cveService`. Displays official NIST vulnerability details: CVSS v3.1 base score (e.g. 10.0 Critical) with colored meter, CVSS vector string, red CISA KEV alert banner with exploit addition date, CWE taxonomy badges, official vulnerability description, and reference counts. Includes a fallback link to the live NIST web portal.
+- **Viva Q&A**:
+  - *Question*: "Why integrate a live NVD lookup directly in the dashboard instead of just linking to an external website?"
+  - *Answer*: "Querying our local 23,501-record NVD database via `GET /api/cves/{cve_id}` keeps developers in their audit workflow, prevents context switching, and surfaces critical CISA KEV active exploitation warnings instantly without relying on external internet connectivity during offline or air-gapped CI/CD environments."
+
+#### 4. `FixChecklistPage.tsx`
+- **Plain English**: Developer action center grouping findings into three urgency tiers: P0 Fix Now (Critical CVEs and leaked AWS credentials blocking Trivy/Gitleaks), P1 Fix Soon (SQL injection and privileged containers breaking SonarCloud/Checkov), and P2 Backlog (defense-in-depth hygiene like non-root users and missing HTTP headers). Provides interactive completion checkboxes, an animated percentage progress bar, a 'Show Open Only' filter, and a 'Reset to Defaults' action. State is safely persisted in `safeStorage` (localStorage with in-memory fallback).
+- **Viva Q&A**:
+  - *Question*: "Why organize the fix checklist into P0, P1, and P2 priority groups instead of a single flat list?"
+  - *Answer*: "Triaging by pipeline impact aligns remediation with gate enforcement. P0 items immediately block CI/CD pipeline builds. P1 items prevent staging promotion due to high-risk code or IaC vulnerabilities. P2 items represent defense-in-depth hardening that can be scheduled across sprints without halting releases."
+
+#### 5. Services: `findingService.ts` and `cveService.ts`
+- **Plain English**: Transport-layer abstractions connecting the frontend to API contracts:
+  - `findingService`: Exposes `getFindings()` and `getFindingById(id)` targeting `GET /api/findings` in live mode or typed mock findings in mock mode.
+  - `cveService`: Exposes `getCveDetails(cveId)` targeting the live FastAPI endpoint `GET /api/cves/{cve_id}`.
+- **Viva Q&A**:
+  - *Question*: "Why use an abstracted services layer rather than calling `fetch` directly inside React components?"
+  - *Answer*: "Abstracted service layers decouple UI presentation from network protocols. It allows seamless switching between static mock data for automated unit tests and real FastAPI/SQLite backend endpoints in production without changing a single line of component code."
+
+---
+
+## 20. Pipeline Stage Analysis View (`frontend/src/pages/StageAnalysis/`)
+
+Milestone M5 implements the per-tool deep dive audit page (`/stages`), delivering comprehensive technical visibility into all 7 security scanners (Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, and OWASP ZAP).
+
+### Component Walkthrough & Viva Defense Questions
+
+#### 1. `StageAnalysisPage.tsx`
+- **Plain English**: Master controller for the `/stages` route. Asynchronously hydrates tool analysis records from `stageAnalysisService.getStageAnalysis()`. Supports direct URL deep-linking via the `?tool=` search parameter (e.g. `/stages?tool=Kyverno`). Manages tool selection state and renders the horizontal tab navigation, top metric cards, gate enforcement rule callouts, before-and-after visual bars, and prevention guidance.
+- **Viva Q&A**:
+  - *Question*: "Why support `?tool=` search parameters in the URL for the Stage Analysis page?"
+  - *Answer*: "Deep-linking enables contextual cross-page navigation. For example, a developer inspecting an open Checkov IaC finding in the Findings catalog (`/findings`) can click a shortcut to jump directly to `/stages?tool=Checkov`, immediately revealing Checkov's gate rules, before/after statistics, and CIS benchmark prevention advice."
+
+#### 2. `ToolTabNav.tsx`
+- **Plain English**: Accessible horizontal tab navigation bar for all 7 pipeline tools. Formatted as an accessible tablist (`role="tablist"`) with tool icons, stage categories, and pass rate pill badges. Supports full keyboard navigation with `ArrowLeft`/`ArrowRight`, `Home`, and `End` keys.
+- **Viva Q&A**:
+  - *Question*: "Why display the historical gate pass rate directly on each tool's navigation tab?"
+  - *Answer*: "Placing pass rates on the tab pills provides immediate macro-level health visibility. Examiners and lead engineers can quickly identify which stages encounter the highest developer friction (e.g. Checkov at 88.1% vs Gitleaks at 97.6%) without clicking through every tab."
+
+#### 3. `ToolMetricsOverview.tsx`
+- **Plain English**: 4-card quantitative indicator grid displaying:
+  1. *Tracked Flaws Delta*: Baseline vs. remediated count with percentage reduction (e.g. `31 → 3`, `-90%`).
+  2. *Historical Gate Pass Rate*: Percentage of CI runs passing this gate (e.g. `88.1%` across 42 runs).
+  3. *Average Gate Latency*: Execution time in seconds or minutes (e.g. `12s`, `1m 40s`, `3m 10s`).
+  4. *Critical Gate Blockers Resolved*: Count of severe vulnerabilities eradicated before deployment.
+- **Viva Q&A**:
+  - *Question*: "How does gate latency correlate with gate ordering in the CI/CD pipeline?"
+  - *Answer*: "Fast static checks (Gitleaks at 12s, Checkov at 20s) execute early in the pipeline to fail fast. Slower dynamic checks (ZAP at 190s) execute exclusively on deployed staging environments, ensuring expensive compute minutes are never spent on code with basic static or container flaws."
+
+#### 4. `GateRuleCallout.tsx`
+- **Plain English**: Documents the exact automated pass/fail criterion enforced by the tool (e.g., *"Zero High or Critical severity Terraform or Kubernetes manifest misconfigurations against CIS benchmarks"*). Details the fail-secure abort mechanism and provides a direct link to view filtered findings in the Findings Catalog.
+- **Viva Q&A**:
+  - *Question*: "What does 'fail-secure' mean in the context of GateRail's automated gate rules?"
+  - *Answer*: "Fail-secure ensures that any security gate failure causes the runner process to return a non-zero exit code (e.g. Exit 1), immediately aborting subsequent pipeline stages. Compromised, unencrypted, or unsigned artifacts are blocked from compilation, signing, and admission into production clusters."
+
+#### 5. `ToolComparisonVisual.tsx`
+- **Plain English**: Visual comparison component rendering colored comparison bars for baseline run #38 (red) and remediated run #42 (emerald for resolved issues, amber for tracked backlog). Explicitly illustrates that while Trivy, Gitleaks, and ZAP achieved 100% remediation, Checkov deliberately retains 3 non-blocking low/medium hygiene items in backlog.
+- **Viva Q&A**:
+  - *Question*: "Why does Checkov show 3 remaining flaws while other tools show 0?"
+  - *Answer*: "This reflects realistic DevSecOps prioritization. Gates block Critical and High severity issues that pose active exploit risks. Lower-severity defense-in-depth items (such as read-only root filesystems) are tracked in the remediation backlog without unnecessarily delaying releases."
+
+#### 6. `DeveloperPreventionCard.tsx`
+- **Plain English**: Actionable developer education card containing:
+  - *Common Developer Mistake*: Real-world developer habits that cause gate failures (e.g. committing `.env` files, using bloated base images, running root containers).
+  - *How to Avoid*: Step-by-step engineering best practices (e.g. pre-commit hooks, distroless images, least-privilege securityContext).
+  - *Academic Viva Defense Insight*: Theoretical rationale explaining why the tool was selected and its role in defense-in-depth.
+- **Viva Q&A**:
+  - *Question*: "Why incorporate developer prevention advice alongside automated gate enforcement?"
+  - *Answer*: "Security gates without developer education lead to pipeline bypass workarounds. Providing immediate root cause analysis and prevention advice transforms security from an obstructive audit into continuous developer learning, shifting security left effectively."
+
+#### 7. `stageAnalysisService.ts`
+- **Plain English**: Service abstraction exposing `getStageAnalysis()` and `getToolAnalysis(toolName)` targeting `GET /api/stage-analysis` with typed mock fallback (`MOCK_STAGE_ANALYSIS`).
+
 
 
 
