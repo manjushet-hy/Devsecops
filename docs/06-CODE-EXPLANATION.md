@@ -302,6 +302,45 @@ Milestone B2 introduces a dedicated National Vulnerability Database (NVD) mirror
   - *Question*: "Why provide both a CLI interface and a REST API for the NVD module?"
   - *Answer*: "The CLI is designed for pipeline automation and administrative tasks (e.g. nightly cron jobs loading 'recent' CVEs), while the REST API provides low-latency, read-only queries for the interactive dashboard."
 
+---
+
+## 18. Pipeline Runs & Security Gates View (`frontend/src/pages/PipelineRuns/`)
+
+Milestone M3 implements the dedicated CI/CD execution audit page, visualizing runs (#42 down to #38 baseline), duration progression, gate-by-gate stage execution, and actionable developer advice for failed gates.
+
+### Component Walkthrough & Viva Defense Questions
+
+#### 1. `PipelineRunsPage.tsx`
+- **Plain English**: Master controller component for the `/runs` route. Asynchronously hydrates execution logs via `runService.getRuns()` using `useAsync`. Manages loading skeletons, error retry recovery, and empty state fallbacks. Renders the top metric cards (5 runs, 100% fail-secure, production duration, compute saved), the Recharts duration area chart, the interactive runs table, and the academic fail-secure callout.
+- **Viva Q&A**:
+  - *Question*: "Why compute metrics like 'Compute Saved' dynamically from stage durations instead of hard-coding them?"
+  - *Answer*: "Dynamic derivation guarantees data integrity across the platform. If stage durations change in the services layer, all timing delta calculations, charts, and viva metrics update automatically without manual synchronization."
+
+#### 2. `PipelineRunsTable.tsx`
+- **Plain English**: An accessible, interactive data table displaying pipeline runs. Features instant search filtering (across run ID, commit hash, branch name, or release label) and outcome pill toggles (All, Passed, Failed). Supports expandable sub-rows with keyboard accessibility (`Enter`/`Space`) and ARIA expanded state attributes.
+- **Viva Q&A**:
+  - *Question*: "Why default-expand runs #42 and #41 on initial page render?"
+  - *Answer*: "Expanding #42 and #41 immediately presents the examiner with the core comparative contrast: a completely passed hardened release versus an early container CVE abort, demonstrating both ends of the policy-as-code spectrum without requiring extra clicks."
+
+#### 3. `RunStageDetails.tsx`
+- **Plain English**: Evaluates and renders the 6-stage execution pipeline for any selected run. Calculates stage status based on `run.failedStageIndex`: marking prior stages as Passed, the stopping stage as Failed (with red highlight and failure reason), and subsequent stages as Aborted/Skipped. For failed runs, embeds the root cause analysis and developer fix checklist. For passed run #42, displays Cosign KMS cryptographic signature and Kyverno admission provenance.
+- **Viva Q&A*:
+  - *Question*: "How does the UI represent downstream stages when an early gate fails?"
+  - *Answer*: "Subsequent stages are marked with a dashed gray border, a minus icon, and '0s (Aborted)'. This visually reinforces the fail-secure principle: when Gitleaks fails at 12s, Docker build, Trivy, Cosign, and ZAP never execute, preserving runner resources and blocking compromised code."
+
+#### 4. `FailSecureCallout.tsx`
+- **Plain English**: An academic callout component summarizing the theoretical foundation of the project's gate sequence: ordering checks from fastest and cheapest (Gitleaks 12s) to slowest and most expensive (ZAP 190s). Explains runner minute savings and supply chain integrity guarantees.
+- **Viva Q&A*:
+  - *Question*: "Why sequence Gitleaks and SonarCloud before the container build and Trivy scan?"
+  - *Answer*: "Cost and latency optimization. Detecting a committed secret takes 12 seconds in git diff analysis. Running Docker build and container vulnerability scans takes ~100 seconds. Failing fast on static flaws saves compute budget and avoids caching contaminated container layers."
+
+#### 5. `runRemediationAdvice.ts`
+- **Plain English**: Structured domain content repository providing concrete developer advice for failed runs #41 (Log4Shell CVE in dependencies), #40 (SQL injection vulnerability), and #39 (AWS secret key in config). Contains enforced gate rules, security impacts, step-by-step avoidance checklists, and viva defense notes.
+- **Viva Q&A*:
+  - *Question*: "Why include developer avoidance instructions directly inside the pipeline runs page?"
+  - *Answer*: "Security gates without remediation guidance create developer friction. Providing exact manifest coordinates, tool flags, and secret rotation steps transforms security gates from obstructive blockers into educational guardrails."
+
+
 
 
 

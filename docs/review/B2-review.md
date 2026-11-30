@@ -90,3 +90,4 @@ TOTAL                             540     19    96%
 - **Total Tests Added**: 41 tests in `test_nvd.py` covering metric selection, row building, input validation, decompression, repository, CLI, and API endpoints.
 - **Skipped / Weakened / Deleted**: **NONE**. All 53 tests ran and passed (including `test_cve_real_data_2021_log4shell` verified against the real 2021 SQLite database).
 - **Frontend Regression**: All 73 frontend tests across 15 Vitest suites pass cleanly; zero frontend files changed.
+

@@ -56,34 +56,34 @@ GateRail follows a strict unidirectional data flow and layered architecture. Com
 ```mermaid
 flowchart TD
     subgraph ViewLayer["Presentation Layer (Pages)"]
-        Overview["OverviewPage"]
-        Runs["PipelineRunsPage"]
-        Findings["FindingsPage"]
-        Stages["StageAnalysisPage"]
-        Checklist["FixChecklistPage"]
-        Policy["RuntimePolicyPage"]
-        Evidence["EvidencePage"]
+        Overview["OverviewPage (Implemented M2)"]
+        Runs["PipelineRunsPage (Implemented M3)"]
+        Findings["FindingsPage (Planned M4)"]
+        Stages["StageAnalysisPage (Planned M5)"]
+        Checklist["FixChecklistPage (Planned M4)"]
+        Policy["RuntimePolicyPage (Planned M6)"]
+        Evidence["EvidencePage (Planned M7)"]
     end
 
     subgraph ComponentLayer["Component Primitives & Layout"]
         Layout["AppShell / Sidebar / Topbar / PageHeader"]
         Common["KpiCard / SeverityBadge / StatusBadge / QuickLinkCard"]
-        GateRailComponents["GateRail Track / BeforeAfterScrubber / DurationChart / DonutRings"]
+        GateRailComponents["GateRail Track / BeforeAfterScrubber / DurationChart / DonutRings / RunsTable"]
     end
 
     subgraph HooksLayer["State & Hooks Layer"]
         Theme["ThemeContext (safeStorage)"]
-        UseAsync["useAsync Hook (Planned M2)"]
+        UseAsync["useAsync Hook (Implemented)"]
     end
 
     subgraph ServiceLayer["Services & Data Layer"]
-        ApiService["apiService.ts (Planned M2)"]
-        MockData["missionControlData.ts (Implemented)"]
+        ApiService["api.ts & services layer (Implemented B1)"]
+        MockData["mockData.ts (Implemented)"]
         EnvConfig["VITE_USE_MOCK_DATA / VITE_API_BASE_URL"]
     end
 
     subgraph BackendTarget["Target Backend"]
-        FastAPI["FastAPI Backend (Planned)"]
+        FastAPI["FastAPI Backend (Implemented B1/B2)"]
     end
 
     ViewLayer --> ComponentLayer

@@ -830,6 +830,45 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-021] 2026-11-30T17:28:00+05:30 — Milestone M3: Pipeline Runs & Security Gates View
+- **Milestone**: Milestone M3 (Pipeline Runs Page)
+- **Type**: Feature / Architecture
+- **References**: References `DL-018` (Milestone B1 Backend), `DL-020` (Milestone B2 NVD).
+- **Previous behaviour**:
+  - The `/runs` route rendered a placeholder empty state component (`PlaceholderEmptyState`) announcing Milestone M3.
+- **New behaviour**:
+  - Implemented production `PipelineRunsPage.tsx` at `/runs` with top executive KPI summary cards (5 runs, 100% fail-secure enforcement, 7m 05s production duration, ~15m compute saved).
+  - Integrated `PipelineDurationChart` area chart inside a `ChartCard` visualizing run duration trends (#38 baseline 32s vs #42 full release 7m 05s vs early aborts).
+  - Built `PipelineRunsTable.tsx` supporting instant search filtering (by run ID, branch, commit, or tool), outcome filter pills (All, Passed, Failed), expand/collapse all controls, and keyboard navigation.
+  - Built `RunStageDetails.tsx` dynamically evaluating the 6 security gates for each run:
+    - Passed run #42: All 6 stages marked Passed with duration, Cosign KMS signature digest, and Kyverno admission status.
+    - Failed runs (#41, #40, #39): Passed prior stages, marked the stopping stage as Failed (red highlight with gate rule), and marked downstream stages as Aborted ("0s Aborted fail-secure").
+    - Baseline run #38: All security gates marked Bypassed (no gates enforced).
+  - Built `runRemediationAdvice.ts` detailing exact gate rules, root causes, security impacts, and actionable developer fix checklists for failed runs.
+  - Built `FailSecureCallout.tsx` providing academic viva defense rationale for gate ordering and runner compute minute savings.
+  - Added 5 automated tests in `frontend/src/pages/PipelineRuns/__tests__/PipelineRunsPage.test.tsx` testing loading skeletons, filtering, search, 6-stage details expansion, and error retry flows.
+- **Why it was done**:
+  - Fulfills Milestone M3 of the project roadmap. Delivers a complete, defendable pipeline execution audit log for academic viva defense.
+- **Files created or modified**:
+  - `frontend/src/pages/PipelineRuns/types.ts`: Domain types for runs filtering and stage status evaluation.
+  - `frontend/src/pages/PipelineRuns/content/runRemediationAdvice.ts`: Actionable root cause analysis and developer fix checklists.
+  - `frontend/src/pages/PipelineRuns/components/FailSecureCallout.tsx`: Academic viva callout on fail-secure gate ordering.
+  - `frontend/src/pages/PipelineRuns/components/RunStageDetails.tsx`: 6-stage execution breakdown and remediation advice component.
+  - `frontend/src/pages/PipelineRuns/components/PipelineRunsTable.tsx`: Searchable and filterable runs data table.
+  - `frontend/src/pages/PipelineRuns/PipelineRunsPage.tsx`: Master pipeline runs page.
+  - `frontend/src/pages/PipelineRuns/__tests__/PipelineRunsPage.test.tsx`: 5 automated tests for the runs view.
+  - `docs/03-SYSTEM-ARCHITECTURE.md`, `docs/05-FOLDER-STRUCTURE.md`, `docs/06-CODE-EXPLANATION.md`, `docs/07-DEVELOPMENT-LOG.md`, `docs/10-TEST-CASES-AND-RESULTS.md`, `docs/review/M3-review.md`.
+- **How to verify**:
+  - Run `npm run test` in `frontend/`: 16 test suites, 78 tests all passing.
+  - Run `npm run type-check`: 0 errors.
+  - Run `npm run lint`: 0 errors.
+  - Run `npm run build`: builds cleanly in ~9.5s.
+  - Navigate to `/runs` in the dashboard to interact with the runs table, filters, search, and expandable stage rails.
+- **Risks, limits or follow-ups**:
+  - Ready for Milestone M4 (Findings catalog and Fix checklist views).
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.
@@ -862,13 +901,13 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - **M1**: GateRail product redesign, design system tokens, WCAG AA compliance, and responsive app shell.
   - **M2**: Overview operations center, KPI cards, GateRail interactive track with Replay, Before/After scrubber, tool donut rings, and Lessons from Results table.
   - **B1**: Contract-first FastAPI backend in `backend/` exposing all 8 REST endpoints with static sample data, 1:1 Pydantic domain models, CORS restriction, and full automated pytest test suite (12 tests passing).
+  - **B2**: NVD CVE ingestion engine and SQLite lookup API (`/api/cves/{cve_id}`) with administrative CLI and 41 unit/integration tests (96% backend coverage).
+  - **M3**: Pipeline runs execution audit page (`/runs`) with duration trends, searchable runs table, expandable 6-gate execution rails, and developer failure remediation guidance.
 - **Known Limitations**:
-  - Backend currently serves static ground-truth sample data (no database or live scanner parsers yet, per B1 scope guard).
-  - Non-overview pages (PipelineRuns, Findings, StageAnalysis, FixChecklist, RuntimePolicy, Evidence) currently render designed milestone scaffolds.
+  - Backend currently serves static ground-truth sample data (except for real NVD 2021 database at `/api/cves/{cve_id}`).
+  - Upcoming pages (Findings, StageAnalysis, FixChecklist, RuntimePolicy, Evidence) currently render designed milestone scaffolds.
 - **Next Steps (Milestone Sequence)**:
-  - **M3: Pipeline runs page**: Implement runs table (#42 down to #38 baseline), expandable stage details, and failure gate remediation callouts.
-  - **M4: Findings and Fix checklist pages**: Implement filterable findings catalog + interactive checklist grouped by priority with localStorage persistence.
+  - **M4: Findings and Fix checklist pages**: Implement filterable findings catalog with NVD CVE lookup integration + interactive checklist grouped by priority with localStorage persistence.
   - **M5: Stage analysis page**: Implement tool tabs with gate rules, summary tiles, before/after charts, scan trends, and static advice.
   - **M6: Runtime policy simulator page**: Implement Kyverno admission log and interactive simulator evaluated via pure function with unit tests.
   - **M7: Evidence, polish, accessibility pass, and README**: Evidence audit table, WCAG AA pass, keyboard navigation, full test suite, and final polish.
-  - **B2 / Ingestion**: Integrate live parser ingest endpoints and SQLite/PostgreSQL persistence after frontend milestone views are complete.

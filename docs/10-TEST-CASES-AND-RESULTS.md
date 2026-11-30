@@ -2,7 +2,7 @@
 
 > **Product Name:** GateRail · DevSecOps Policy-as-Code  
 > **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
-> **Last updated:** Milestone B2 (NVD CVE Lookup & Ingestion Engine)  
+> **Last updated:** Milestone M3 (Pipeline Runs Page & Gate Execution Rail)  
 > **Status:** All Backend & Frontend Suites Passing (100% Pass Rate, 96% Backend Coverage)
 
 This document serves as the single source of truth for all test specifications, validation fixtures, contract checks, and execution results across both the **FastAPI backend** and **React TypeScript frontend**. It records test cases, assertions, mock data schemas, and real API verification logs.
@@ -13,9 +13,9 @@ This document serves as the single source of truth for all test specifications, 
 
 | Test Domain | Framework / Runner | Total Test Files | Total Test Cases | Passed | Failed | Execution Time | Coverage |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Backend Test Suite** | `pytest 8.3.4` + `pytest-cov 6.0.0` + `httpx` | 2 files (`test_api.py`, `test_nvd.py`) | 53 | 53 | 0 | 0.71s | **96%** |
-| **Frontend Test Suite** | `vitest 3.2.7` + `@testing-library/react` | 15 suites | 73 | 73 | 0 | ~5.3s | 100% Pass |
-| **Total Test Suite** | Combined Backend & Frontend | **17 files** | **126 tests** | **126** | **0** | **~6.0s** | **100% Pass Rate** |
+| **Backend Test Suite** | `pytest 8.3.4` + `pytest-cov 6.0.0` + `httpx` | 2 files (`test_api.py`, `test_nvd.py`) | 53 | 53 | 0 | 0.68s | **96%** |
+| **Frontend Test Suite** | `vitest 3.2.7` + `@testing-library/react` | 16 suites | 78 | 78 | 0 | ~5.9s | 100% Pass |
+| **Total Test Suite** | Combined Backend & Frontend | **18 files** | **131 tests** | **131** | **0** | **~6.6s** | **100% Pass Rate** |
 
 ---
 
@@ -110,7 +110,8 @@ Frontend tests are executed with Vitest and React Testing Library in a headless 
 | `src/components/common/__tests__/SkeletonLoader.test.tsx` | Shimmer Loading Placeholders | 2 | **PASSED** | Accessible `role="status"`, `aria-busy="true"`, correct line counts and variants. |
 | `src/components/common/__tests__/EmptyState.test.tsx` | Zero-State Component | 2 | **PASSED** | Renders no-results icon, explanatory text, and optional action button. |
 | `src/components/common/__tests__/ErrorState.test.tsx` | Error State Component | 2 | **PASSED** | Renders error icon, failure description, and retry callback execution. |
-| **Total Frontend** | **15 Test Suites** | **73 Tests** | **ALL PASSED** | **100% Pass Rate** |
+| `src/pages/PipelineRuns/__tests__/PipelineRunsPage.test.tsx` | Pipeline Runs Page & Stage Details | 5 | **PASSED** | Asynchronous hydration, outcome pill filtering (Passed vs Failed), branch search, 6-stage details expansion, Log4Shell failure remediation advice, and error retry flow. |
+| **Total Frontend** | **16 Test Suites** | **78 Tests** | **ALL PASSED** | **100% Pass Rate** |
 
 ---
 

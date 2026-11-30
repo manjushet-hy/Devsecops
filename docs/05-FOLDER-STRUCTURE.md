@@ -66,7 +66,17 @@ DevSecops/
 │       │   └── mission-control/        # Signature interactions (GateRail, BeforeAfterScrubber)
 │       ├── pages/                      # 7 Application Views
 │       │   ├── Overview/               # Main operations center view
-│       │   ├── PipelineRuns/           # Runs catalog view
+│       │   ├── PipelineRuns/           # Pipeline Runs execution audit view (Milestone M3)
+│       │   │   ├── PipelineRunsPage.tsx # Master page with metrics, chart, and table
+│       │   │   ├── types.ts            # Run filter and stage evaluation domain types
+│       │   │   ├── content/
+│       │   │   │   └── runRemediationAdvice.ts # Gate failure root causes and avoidance guidance
+│       │   │   ├── components/
+│       │   │   │   ├── PipelineRunsTable.tsx   # Searchable runs table with row expansion
+│       │   │   │   ├── RunStageDetails.tsx     # 6-stage execution breakdown and failure advice
+│       │   │   │   └── FailSecureCallout.tsx   # Academic viva note on fail-secure gate ordering
+│       │   │   └── __tests__/
+│       │   │       └── PipelineRunsPage.test.tsx # 5 automated integration tests
 │       │   ├── Findings/               # Security findings view
 │       │   ├── StageAnalysis/          # Per-tool deep-dive analysis view
 │       │   ├── FixChecklist/           # Prioritized remediation checklist view
@@ -205,7 +215,13 @@ DevSecops/
 | `frontend/src/components/mission-control/GateRail.tsx` | 6-stage interactive gate rail with moving glowing packet, run chips, and replay. | Signature interaction demonstrating fail-secure pipeline execution. |
 | `frontend/src/components/mission-control/BeforeAfterScrubber.tsx` | Interactive slider with morphing metric bars, derived headline, and time pill. | Signature interaction demonstrating before-and-after vulnerability remediation. |
 | `frontend/src/pages/Overview/OverviewPage.tsx` | Overview operations center view uniting KPI cards, quick-links, and gate rail. | Central dashboard landing view for pipeline summary metrics. |
-| `frontend/src/pages/PipelineRuns/PipelineRunsPage.tsx` | Pipeline runs history view scaffold. | Historical log of CI/CD pipeline runs and failure stages. |
+| `frontend/src/pages/PipelineRuns/PipelineRunsPage.tsx` | Pipeline runs execution audit page uniting duration trends, runs table, and fail-secure callout. | Master operational view for CI/CD runs (#42 to #38 baseline) and gate decisions. |
+| `frontend/src/pages/PipelineRuns/types.ts` | TypeScript domain types for filter pills, expanded runs, and stage evaluation. | Provides type contracts for the pipeline runs component tree. |
+| `frontend/src/pages/PipelineRuns/content/runRemediationAdvice.ts` | Detailed gate failure root causes, security impacts, and avoidance checklists. | Supplies actionable developer advice for failed runs (#41, #40, #39). |
+| `frontend/src/pages/PipelineRuns/components/PipelineRunsTable.tsx` | Searchable, filterable CI/CD execution table with expandable rows and keyboard navigation. | Renders historical runs with outcome pills, search filter, and gate details toggle. |
+| `frontend/src/pages/PipelineRuns/components/RunStageDetails.tsx` | 6-stage execution breakdown with visual stage status, timings, and failure advice cards. | Visualizes gate-by-gate pipeline execution and fail-secure abort states. |
+| `frontend/src/pages/PipelineRuns/components/FailSecureCallout.tsx` | Academic viva callout explaining the fail-secure gate ordering principle and compute savings. | Provides theoretical defense context for pipeline gate ordering. |
+| `frontend/src/pages/PipelineRuns/__tests__/PipelineRunsPage.test.tsx` | 5 automated Vitest/RTL tests verifying loading, filtering, search, row expansion, and retry. | Asserts UI interaction fidelity and error resilience with 100% pass rate. |
 | `frontend/src/pages/Findings/FindingsPage.tsx` | Security findings catalog view scaffold. | Filterable catalog of detected CVEs, secrets, and misconfigurations. |
 | `frontend/src/pages/StageAnalysis/StageAnalysisPage.tsx` | Per-tool deep-dive analysis view scaffold. | Tool-specific breakdown of gate rules and scan trends. |
 | `frontend/src/pages/FixChecklist/FixChecklistPage.tsx` | Prioritized remediation checklist view scaffold. | Interactive checklist for developers to remediate detected issues. |
