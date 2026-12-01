@@ -55,7 +55,7 @@ const STAGE_TAGS = [
   'Secrets Gate',
   'SAST & IaC',
   'Container CVE',
-  'KMS Signature',
+  'Keyless Signature',
   'Admission Gate',
   'DAST Scan',
 ];

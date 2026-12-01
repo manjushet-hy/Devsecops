@@ -323,7 +323,7 @@ Milestone M3 implements the dedicated CI/CD execution audit page, visualizing ru
   - *Answer*: "Expanding #42 and #41 immediately presents the examiner with the core comparative contrast: a completely passed hardened release versus an early container CVE abort, demonstrating both ends of the policy-as-code spectrum without requiring extra clicks."
 
 #### 3. `RunStageDetails.tsx`
-- **Plain English**: Evaluates and renders the 6-stage execution pipeline for any selected run. Calculates stage status based on `run.failedStageIndex`: marking prior stages as Passed, the stopping stage as Failed (with red highlight and failure reason), and subsequent stages as Aborted/Skipped. For failed runs, embeds the root cause analysis and developer fix checklist. For passed run #42, displays Cosign KMS cryptographic signature and Kyverno admission provenance.
+- **Plain English**: Evaluates and renders the 6-stage execution pipeline for any selected run. Calculates stage status based on `run.failedStageIndex`: marking prior stages as Passed, the stopping stage as Failed (with red highlight and failure reason), and subsequent stages as Aborted/Skipped. For failed runs, embeds the root cause analysis and developer fix checklist. For passed run #42, displays keyless Cosign OIDC cryptographic signature and Kyverno admission provenance.
 - **Viva Q&A**:
   - *Question*: "How does the UI represent downstream stages when an early gate fails?"
   - *Answer*: "Subsequent stages are marked with a dashed gray border, a minus icon, and '0s (Aborted)'. This visually reinforces the fail-secure principle: when Gitleaks fails at 12s, Docker build, Trivy, Cosign, and ZAP never execute, preserving runner resources and blocking compromised code."
@@ -476,14 +476,14 @@ Milestone M6 implements the interactive Kyverno Runtime Policy Simulator and Clu
 #### 4. `KyvernoVivaCallout.tsx`
 - **Plain English**: Academic viva defense card summarizing the key architectural distinctions between Kyverno and OPA Gatekeeper:
   - *Kubernetes-Native CRDs*: Kyverno uses native Kubernetes declarative YAML (`ClusterPolicy`), whereas OPA Gatekeeper requires mastering a specialized domain language (Rego).
-  - *Built-in Cosign KMS Verification*: Kyverno natively integrates with Sigstore/Cosign for cryptographic container image signature and attestation verification.
+  - *Built-in Cosign OIDC Verification*: Kyverno natively integrates with Sigstore/Cosign for keyless GitHub OIDC container image signature and attestation verification.
   - *Mutating & Validating Webhooks*: Kyverno acts as both a validating and mutating admission webhook in `kube-apiserver`.
 - **Viva Q&A**:
   - *Question*: "Why choose Kyverno over OPA Gatekeeper for Kubernetes admission control?"
-  - *Answer*: "Kyverno requires zero domain-specific programming languages; policies are written in standard Kubernetes YAML CRDs that any platform engineer already understands. Furthermore, Kyverno provides out-of-the-box native support for Cosign keyless and KMS signature validation without external sidecars."
+  - *Answer*: "Kyverno requires zero domain-specific programming languages; policies are written in standard Kubernetes YAML CRDs that any platform engineer already understands. Furthermore, Kyverno provides out-of-the-box native support for keyless Cosign OIDC signature validation without external sidecars."
 
 #### 5. `RuntimePolicyPage.tsx`
-- **Plain English**: Master page assembling the 4 top KPI indicators (4 Active Policies, 80% Rejection Rate, 100% Enforce Mode, Cosign KMS Attestation), interactive `PolicySimulator`, cluster `AdmissionLogTable`, and `KyvernoVivaCallout`. Handles loading skeletons, error boundaries, and empty states.
+- **Plain English**: Master page assembling the 4 top KPI indicators (4 Active Policies, 80% Rejection Rate, 100% Enforce Mode, Keyless Cosign OIDC Attestation), interactive `PolicySimulator`, cluster `AdmissionLogTable`, and `KyvernoVivaCallout`. Handles loading skeletons, error boundaries, and empty states.
 
 #### 6. `policyService.ts`
 - **Plain English**: Service abstraction exposing `getPolicyDecisions()` and `getDecisionById(id)` targeting `GET /api/policy-decisions` with fallback to `MOCK_POLICY_DECISIONS`.
@@ -492,7 +492,7 @@ Milestone M6 implements the interactive Kyverno Runtime Policy Simulator and Clu
 
 ## 22. Compliance Evidence & Audit Registry (`frontend/src/pages/evidence/`)
 
-Milestone M7 implements the official **Compliance Evidence & Audit Registry** view (`/evidence`), providing a central regulatory audit trail for Run #42. It delivers machine-readable security reports, cryptographic container signatures, SARIF logs, and an interactive artifact inspector modal.
+Milestone M7 implements the official **Compliance Evidence & Audit Registry** view (`/evidence`), providing a central audit trail modeling Run #42. It delivers sample machine-readable pipeline reports (Gitleaks, Checkov, Trivy JSON, OWASP ZAP, SonarCloud quality-gate status, Cosign signature, and Kyverno policy report) and an interactive artifact inspector modal.
 
 ### Component Walkthrough & Viva Defense Questions
 
@@ -500,40 +500,40 @@ Milestone M7 implements the official **Compliance Evidence & Audit Registry** vi
 - **Plain English**: Service abstraction layer exposing `getEvidence()` and `getEvidenceById(id)` targeting `GET /api/evidence` with typed fallback to `MOCK_EVIDENCE`. Decouples UI components from network transport and allows seamless switching between static sample data and live FastAPI backend endpoints.
 - **Viva Q&A**:
   - *Question*: "Why isolate evidence retrieval in a dedicated service rather than hardcoding artifacts in the view?"
-  - *Answer*: "Decoupling evidence retrieval through `evidenceService` conforms to the layered frontend architecture. When connected to a live FastAPI backend with `VITE_USE_MOCK_DATA=false`, it automatically streams live artifacts stored in AWS S3 or ECR without altering any presentation logic."
+  - *Answer*: "Decoupling evidence retrieval through `evidenceService` conforms to the layered frontend architecture. When connected to a live FastAPI backend with `VITE_USE_MOCK_DATA=false`, it streams pipeline artifacts without altering any presentation logic."
 
 #### 2. `EvidenceOverviewCards.tsx`
 - **Plain English**: 4-card quantitative indicator grid displaying:
-  1. *Compliance Artifacts*: Total official reports recorded for Run #42 (7 artifacts across all 6 stages).
-  2. *Cryptographic Integrity*: Percentage of container images signed and attested (100% via Cosign and AWS KMS).
-  3. *Supply Chain Standard*: Highest SLSA framework rating achieved (SLSA Level 3 with non-falsifiable provenance).
-  4. *Compliance Retention*: Audit storage policy (90 Days with WORM Object Lock in AWS S3 Glacier Vault).
+  1. *Compliance Artifacts*: Total sample reports modeled for Run #42 (7 artifacts covering every tool).
+  2. *Cryptographic Integrity*: Container image signing posture (100% keyless Cosign via GitHub OIDC & Rekor).
+  3. *Supply Chain Standard*: SLSA framework rating aligned (SLSA Level 3 with non-falsifiable OIDC provenance).
+  4. *Compliance Retention*: CI artifact & registry retention window (90 Days via GitHub Actions + ECR release tags).
 - **Viva Q&A**:
   - *Question*: "What is the SLSA framework and why is SLSA Level 3 significant for this project?"
-  - *Answer*: "Supply-chain Levels for Software Artifacts (SLSA) is a security framework to prevent supply chain tampering. SLSA Level 3 requires that the build platform is hardened, build definitions are source-controlled, and the provenance metadata is cryptographically signed and non-falsifiable by the tenant."
+  - *Answer*: "Supply-chain Levels for Software Artifacts (SLSA) is a security framework to prevent supply chain tampering. SLSA Level 3 requires that the build platform is hardened, build definitions are source-controlled, and provenance metadata is non-falsifiable via OIDC identity tokens and transparency logs."
 
 #### 3. `EvidenceTable.tsx`
-- **Plain English**: Searchable and filterable data table listing all official compliance artifacts. Features:
+- **Plain English**: Searchable and filterable data table listing all 7 sample compliance artifacts, clearly labeled as sample data for SHA-256 values and downloads. Features:
   - Real-time search across artifact names, tool scanners, file formats, and SHA-256 hashes.
-  - Category filter pills: `All`, `Signatures`, `SARIF & Scans`, `IaC & Cloud`, `DAST Security`, and `Cluster Admission`.
+  - Category filter pills: `All`, `Signatures`, `Container & Code Scans`, `IaC & Cloud`, `DAST Security`, and `Cluster Admission`.
   - Visual status badges (`Verified` in emerald, `Attested` in blue).
-  - Truncated monospace SHA-256 digests.
-  - Interactive row actions: "Inspect" (opens payload modal), "Copy Hash" (with visual copied state), and "Download" (triggers safe local file download).
+  - Sample SHA-256 labels and `sample-*` download banners.
+  - Interactive row actions: "Inspect" (opens payload modal), "Copy Hash" (with visual copied state), and "Download" (`sample-*` file download).
 - **Viva Q&A**:
-  - *Question*: "Why standardise scanner outputs into OASIS SARIF v2.1.0 format?"
-  - *Answer*: "SARIF (Static Analysis Results Interchange Format) is an international OASIS standard. Standardizing findings from multiple heterogeneous scanners (Trivy, Checkov, SonarCloud) into SARIF enables unified cross-tool ingestion, automated reporting, and seamless integration into GitHub Advanced Security or AWS Security Hub."
+  - *Question*: "Why export native JSON reports across Gitleaks, Checkov, Trivy, SonarCloud, and Kyverno?"
+  - *Answer*: "Native JSON schemas preserve each tool's full schema details (Trivy CVE layers, Checkov failed resource checks, SonarCloud quality gate conditions, and Kyverno ClusterPolicy admission results) for direct FastAPI normalization and inspection."
 
 #### 4. `ArtifactDetailModal.tsx`
-- **Plain English**: Accessible modal dialog (`role="dialog"`) rendering the complete metadata and raw machine-readable payload of any selected artifact. Includes formatted JSON/SARIF/HTML code blocks, full SHA-256 hash with 1-click copy, download button, and an academic note explaining the artifact's audit significance. Keyboard-accessible via Escape key and backdrop dismissal.
+- **Plain English**: Accessible modal dialog (`role="dialog"`) rendering metadata and sample payload previews (labeled explicitly as sample data). Includes formatted JSON/HTML code blocks, full Sample SHA-256 hash with 1-click copy, `Download Sample` button, and an academic note explaining audit significance. Keyboard-accessible via Escape key and backdrop dismissal.
 - **Viva Q&A**:
   - *Question*: "Why is the raw payload preview important during an academic viva or security compliance audit?"
-  - *Answer*: "Auditors and examiners require verifiable proof rather than high-level dashboard summaries. The payload modal allows auditors to inspect raw cryptographic claims, signer identities, KMS key ARNs, and SARIF rule evaluations directly in the UI."
+  - *Answer*: "Auditors and examiners inspect concrete machine-readable examples — keyless OIDC Fulcio/Rekor fields, Trivy JSON results, and Kyverno AdmissionReview structures — directly inside the UI."
 
 #### 5. `SupplyChainVivaCallout.tsx`
 - **Plain English**: Comprehensive academic defense card articulating:
-  - *Non-Repudiation vs. Build Logs*: Why raw CI/CD logs can be tampered with, whereas Cosign + KMS signatures provide asymmetric cryptographic non-repudiation.
+  - *Non-Repudiation vs. Build Logs*: Why raw CI/CD logs can be tampered with, whereas keyless Cosign OIDC + Rekor signatures provide cryptographic non-repudiation.
   - *Decoupling CI Scans from Runtime Admission*: Why resource-intensive scanners (Trivy, Checkov) run in CI while Kyverno at runtime only verifies the lightweight signature, protecting `kube-apiserver` from latency or denial of service.
-  - *Immutable WORM Audit Trails*: How AWS S3 Glacier Object Lock satisfies SOC 2 Type II and ISO 27001 regulatory mandates.
+  - *Verifiable JSON & Rekor Provenance*: Combining JSON scan outputs with tamper-evident Rekor logs for transparent auditability without long-lived signing keys.
 
 #### 6. `EvidencePage.tsx`
 - **Plain English**: Master controller for the `/evidence` route. Asynchronously fetches evidence records using `useAsync`, manages modal open/close selection state, and renders responsive loading skeletons, error states, KPI cards, table, and viva defense callout.

@@ -13,6 +13,6 @@ router = APIRouter(tags=["Evidence"])
 
 @router.get("/evidence", response_model=List[EvidenceItem], summary="List compliance audit evidence artifacts")
 async def get_evidence() -> List[EvidenceItem]:
-    """Return cryptographic signatures, SARIF logs, and compliance evidence items."""
+    """Return cryptographic signatures, JSON scan reports, and compliance evidence items."""
     return MOCK_EVIDENCE
 

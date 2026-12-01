@@ -22,11 +22,11 @@ Deliver the production-grade **Compliance Evidence & Audit Registry** view (`/ev
 | `frontend/src/services/index.ts` | Exported `evidenceService`. |
 | `backend/app/models/schemas.py` | Added optional audit fields to backend `EvidenceItem` Pydantic model. |
 | `backend/app/data/sample_data.py` | Updated `MOCK_EVIDENCE` with 7 audit artifacts matching frontend contracts. |
-| `frontend/src/pages/Evidence/content/artifactPayloads.ts` | Mock machine-readable payload previews (Cosign, Trivy SARIF, Checkov, ZAP, Kyverno, Gitleaks, SonarCloud). |
-| `frontend/src/pages/Evidence/components/EvidenceOverviewCards.tsx` | 4 KPI indicator cards (Artifacts, Cryptographic Integrity, SLSA Level 3, 90-Day WORM Retention). |
-| `frontend/src/pages/Evidence/components/EvidenceTable.tsx` | Searchable, category-filtered data table with verification badges, SHA-256 copy, and inspect triggers. |
-| `frontend/src/pages/Evidence/components/ArtifactDetailModal.tsx` | Interactive payload inspector modal rendering formatted code blocks, full SHA-256 hash, and download trigger. |
-| `frontend/src/pages/Evidence/components/SupplyChainVivaCallout.tsx` | Academic viva defense callout explaining SLSA Level 3, Cosign KMS non-repudiation, and WORM compliance. |
+| `frontend/src/pages/evidence/content/artifactPayloads.ts` | Sample payload previews (Cosign OIDC, Trivy JSON, Checkov, ZAP, Kyverno, Gitleaks, SonarCloud). |
+| `frontend/src/pages/evidence/components/EvidenceOverviewCards.tsx` | 4 KPI indicator cards (Artifacts, Cryptographic Integrity via GitHub OIDC, SLSA Level 3, 90-Day CI Retention). |
+| `frontend/src/pages/evidence/components/EvidenceTable.tsx` | Searchable registry table listing 7 artifacts with status badges, sample SHA-256 copy, and inspect triggers. |
+| `frontend/src/pages/evidence/components/ArtifactDetailModal.tsx` | Interactive payload inspector modal rendering sample code blocks, sample SHA-256 hash, and sample download trigger. |
+| `frontend/src/pages/evidence/components/SupplyChainVivaCallout.tsx` | Academic viva defense callout explaining SLSA Level 3, keyless Cosign OIDC non-repudiation, and JSON provenance. |
 | `frontend/src/pages/Evidence/EvidencePage.tsx` | Master view assembling KPIs, table, modal, and viva callout with `useAsync` loading and error resilience. |
 | `frontend/src/pages/Evidence/__tests__/EvidencePage.test.tsx` | 6 automated Vitest/RTL tests asserting loading skeletons, KPIs, search, category tabs, modal, and retry recovery. |
 | `README.md` | Comprehensive platform documentation covering architecture, setup, testing, and documentation links. |
@@ -36,7 +36,7 @@ Deliver the production-grade **Compliance Evidence & Audit Registry** view (`/ev
 
 ## 3. Key Decisions & Deviations from Plan
 1. **Full 7-Stage Coverage in Evidence Registry**: Artifacts represent every pipeline scanner: Gitleaks (Secrets), SonarCloud (SAST), Checkov (IaC), Trivy (Container CVEs), Cosign (Cryptographic Attestation), Kyverno (Admission Log), and OWASP ZAP (DAST).
-2. **Interactive Raw Payload Inspection**: Built an in-app code preview modal allowing auditors and examiners to inspect raw JSON, OASIS SARIF v2.1.0, and HTML outputs without needing external text editors.
+2. **Interactive Raw Payload Inspection**: Built an in-app code preview modal allowing auditors and examiners to inspect sample JSON and HTML outputs without needing external text editors.
 3. **Cryptographic SHA-256 Verification & 1-Click Copy**: Included cryptographic digests for every artifact to demonstrate immutability and provenance tracking.
 4. **Deviations from Plan**: None. All requirements were implemented as specified.
 
@@ -80,6 +80,6 @@ Deliver the production-grade **Compliance Evidence & Audit Registry** view (`/ev
 ---
 
 ## 5. Viva Discussion Points & Theoretical Rationale
-- **Viva Defense Question**: *"Why is cryptographic signing with Sigstore/Cosign and AWS KMS critical for supply chain security instead of relying on CI build logs?"*
-- **Defense Answer**: *"CI build logs are mutable, ephemeral, and lack non-repudiation; an attacker with pipeline access can tamper with text logs or inject an unvetted image directly into the container registry. Signing the exact image manifest digest with Cosign and an asymmetric AWS KMS key establishes a non-falsifiable digital signature. The Kyverno admission controller in Kubernetes verifies this cryptographic signature before admitting any pod to the cluster, ensuring that only artifacts strictly built and scanned by the authorized GitHub Actions workflow can ever run in production (SLSA Level 3 compliance)."*
+- **Viva Defense Question**: *"Why is keyless cryptographic signing with Sigstore Cosign and GitHub OIDC critical for supply chain security instead of relying on CI build logs?"*
+- **Defense Answer**: *"CI build logs are mutable, ephemeral, and lack non-repudiation; an attacker with pipeline access can tamper with text logs or inject an unvetted image directly into the container registry. Signing the exact image manifest digest with keyless Cosign via GitHub OIDC (Fulcio certificates + Rekor transparency log) establishes a non-falsifiable digital signature. The Kyverno admission controller in EKS verifies this cryptographic signature before admitting any pod to the cluster, ensuring that only artifacts strictly built and scanned by the authorized GitHub Actions workflow can run (SLSA Level 3 compliance)."*
 

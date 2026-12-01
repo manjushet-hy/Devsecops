@@ -63,7 +63,7 @@ export function evaluateAdmissionPolicy(spec: PodSimulationSpec): AdmissionDecis
       policyName: 'check-image-signature',
       category: 'Supply Chain Integrity',
       passed: true,
-      message: 'Valid cryptographic Cosign signature verified with AWS KMS key pair.',
+      message: 'Valid cryptographic Cosign keyless signature verified via GitHub OIDC and Rekor.',
     });
   } else {
     const msg = 'Blocked deployment: no valid cryptographic Cosign signature found for release image.';

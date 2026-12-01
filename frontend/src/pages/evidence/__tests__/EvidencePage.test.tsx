@@ -57,10 +57,10 @@ describe('EvidencePage Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('cosign-signature-bundle.json')).toBeInTheDocument();
-      expect(screen.getByText('trivy-cve-scan-report.sarif')).toBeInTheDocument();
+      expect(screen.getByText('trivy-cve-report.json')).toBeInTheDocument();
       expect(screen.getByText('checkov-iac-compliance.json')).toBeInTheDocument();
       expect(screen.getByText('zap-dast-security-summary.html')).toBeInTheDocument();
-      expect(screen.getByText('kyverno-admission-audit.log')).toBeInTheDocument();
+      expect(screen.getByText('kyverno-policy-report.json')).toBeInTheDocument();
       expect(screen.getByText('gitleaks-secret-audit.json')).toBeInTheDocument();
       expect(screen.getByText('sonarcloud-quality-gate.json')).toBeInTheDocument();
     });
@@ -84,7 +84,7 @@ describe('EvidencePage Component', () => {
 
     // Only Cosign should remain visible
     expect(screen.getByText('cosign-signature-bundle.json')).toBeInTheDocument();
-    expect(screen.queryByText('trivy-cve-scan-report.sarif')).not.toBeInTheDocument();
+    expect(screen.queryByText('trivy-cve-report.json')).not.toBeInTheDocument();
     expect(screen.queryByText('checkov-iac-compliance.json')).not.toBeInTheDocument();
   });
 
@@ -108,7 +108,7 @@ describe('EvidencePage Component', () => {
     // Only Checkov artifact should match
     expect(screen.getByText('checkov-iac-compliance.json')).toBeInTheDocument();
     expect(screen.queryByText('cosign-signature-bundle.json')).not.toBeInTheDocument();
-    expect(screen.queryByText('trivy-cve-scan-report.sarif')).not.toBeInTheDocument();
+    expect(screen.queryByText('trivy-cve-report.json')).not.toBeInTheDocument();
   });
 
   it('opens and closes the artifact inspector modal', async () => {
@@ -128,7 +128,7 @@ describe('EvidencePage Component', () => {
 
     // Modal dialog should open
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('SHA-256 Cryptographic Digest')).toBeInTheDocument();
+    expect(screen.getByText('Sample SHA-256 Digest (Preview Data)')).toBeInTheDocument();
     expect(screen.getByText('Raw Artifact Payload Preview')).toBeInTheDocument();
     expect(screen.getByText('Compliance Audit Significance')).toBeInTheDocument();
 

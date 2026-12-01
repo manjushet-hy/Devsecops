@@ -58,11 +58,12 @@ export const ArtifactDetailModal: React.FC<ArtifactDetailModalProps> = ({
   };
 
   const handleDownload = () => {
-    const blob = new Blob([payload], { type: 'text/plain;charset=utf-8' });
+    const sampleHeader = `// SAMPLE DATA — GateRail Preview Artifact (not produced by a live CI/CD run)\n// Artifact: ${artifact.name} | Sample SHA-256: ${artifact.sha256 || 'N/A'}\n\n`;
+    const blob = new Blob([sampleHeader + payload], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = artifact.name;
+    link.download = `sample-${artifact.name}`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -154,7 +155,7 @@ export const ArtifactDetailModal: React.FC<ArtifactDetailModalProps> = ({
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center">
                   <Hash className="w-3.5 h-3.5 mr-1 text-blue-500" />
-                  SHA-256 Cryptographic Digest
+                  Sample SHA-256 Digest (Preview Data)
                 </span>
                 <button
                   onClick={() => copyToClipboard(artifact.sha256!, 'hash')}
@@ -218,7 +219,7 @@ export const ArtifactDetailModal: React.FC<ArtifactDetailModalProps> = ({
                   className="px-2.5 py-1 text-xs font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 flex items-center space-x-1 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5 mr-1" />
-                  <span>Download</span>
+                  <span>Download Sample</span>
                 </button>
               </div>
             </div>

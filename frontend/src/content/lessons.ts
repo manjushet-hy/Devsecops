@@ -72,7 +72,7 @@ export function getLessonsFromResults(summary: MetricSummary): LessonItem[] {
       remediatedFigure: `${kyvernoMetric.after} unsigned containers (100% blocked)`,
       headline: 'Cryptographic admission control guarantees provenance inside the cluster',
       takeaway:
-        'Kyverno operates as an in-cluster Kubernetes admission webhook, validating Cosign signatures and rejecting any container not signed by the approved AWS KMS key before pod creation.',
+        'Kyverno operates as an in-cluster Kubernetes admission webhook, validating keyless Cosign OIDC signatures and rejecting any container not built and attested by the approved GitHub Actions workflow before pod creation.',
       vivaDefenseNote:
         'Key Viva Distinction: Kyverno was chosen over Open Policy Agent (OPA/Rego) because Kyverno policies are native Kubernetes custom resources (CRDs) written in standard YAML, eliminating the need to learn a separate query language.',
     },

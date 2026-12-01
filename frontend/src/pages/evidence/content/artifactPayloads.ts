@@ -17,8 +17,9 @@ export const MOCK_ARTIFACT_PAYLOADS: Record<string, string> = {
       optional: {
         Bundle: {
           SignedEntryTimestamp: '2026-11-22T12:00:00Z',
-          KmsKeyArn: 'arn:aws:kms:us-east-1:123456789012:key/gaterail-production-signing-key',
-          SignerIdentity: 'arn:aws:iam::123456789012:role/GitHubActionsEc2Deployer',
+          SigningMode: 'keyless-oidc (Sigstore Fulcio + Rekor)',
+          OidcIssuer: 'https://token.actions.githubusercontent.com',
+          RekorLogIndex: 98421044,
           PipelineRun: 42,
           GitCommit: 'a7c92e1',
           SlsaLevel: 'SLSA_LEVEL_3',
@@ -31,29 +32,21 @@ export const MOCK_ARTIFACT_PAYLOADS: Record<string, string> = {
 
   'EVD-002': JSON.stringify(
     {
-      $schema: 'https://docs.oasis-open.org/sarif/sarif/v2.1.0/cos02/schemas/sarif-schema-2.1.0.json',
-      version: '2.1.0',
-      runs: [
-        {
-          tool: {
-            driver: {
-              name: 'Trivy',
-              version: '0.58.0',
-              informationUri: 'https://github.com/aquasecurity/trivy',
-              rules: [],
-            },
-          },
-          results: [],
-          invocations: [
-            {
-              executionSuccessful: true,
-              endTimeUtc: '2026-11-22T11:58:00Z',
-              exitCode: 0,
-              arguments: ['image', '--severity', 'CRITICAL', '--exit-code', '1', '--format', 'sarif'],
-            },
-          ],
-        },
-      ],
+      SchemaVersion: 2,
+      ArtifactName: '123456789012.dkr.ecr.us-east-1.amazonaws.com/gaterail:a7c92e1',
+      ArtifactType: 'container_image',
+      Metadata: {
+        OS: { Family: 'alpine', Name: '3.20.3' },
+        Scanner: 'Trivy 0.58.0',
+        Command: ['trivy', 'image', '--severity', 'CRITICAL', '--exit-code', '1', '--format', 'json'],
+      },
+      Summary: {
+        Critical: 0,
+        High: 0,
+        Medium: 0,
+        GateStatus: 'PASSED',
+      },
+      Results: [],
     },
     null,
     2

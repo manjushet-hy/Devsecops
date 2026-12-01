@@ -45,7 +45,7 @@ export const SupplyChainVivaCallout: React.FC = () => {
               <span>Non-Repudiation vs. Build Logs</span>
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              Plain-text CI/CD build logs can be spoofed or modified post-hoc. Signing the container image digest with <strong>Sigstore Cosign and an asymmetric AWS KMS key</strong> generates non-falsifiable cryptographic proof that artifact <code>a7c92e1</code> was built strictly by the approved GitHub Actions runner.
+              Plain-text CI/CD build logs can be spoofed or modified post-hoc. Signing the container image digest with <strong>keyless Sigstore Cosign via GitHub OIDC</strong> (Fulcio short-lived certificates and Rekor logs) generates non-falsifiable proof that artifact <code>a7c92e1</code> was built strictly by the approved GitHub Actions workflow.
             </p>
           </div>
 
@@ -56,18 +56,18 @@ export const SupplyChainVivaCallout: React.FC = () => {
               <span>Decoupled CI & Runtime Admission</span>
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              Scanners (Trivy, Checkov) run during CI to fail fast without degrading cluster performance. The Kyverno admission controller in Kubernetes only evaluates the lightweight <strong>KMS signature bundle</strong> at runtime, preventing resource exhaustion on the <code>kube-apiserver</code> while enforcing fail-secure deployment controls.
+              Scanners (Trivy, Checkov) run during CI to fail fast without degrading cluster performance. The Kyverno admission controller in Amazon EKS only verifies the lightweight <strong>Cosign OIDC signature bundle</strong> at runtime, preventing resource exhaustion on the <code>kube-apiserver</code> while enforcing fail-secure deployment controls.
             </p>
           </div>
 
-          {/* Card 3: SOC 2 & Immutable WORM Auditing */}
+          {/* Card 3: Verifiable Audit Reports */}
           <div className="p-4 bg-white/80 dark:bg-slate-900/80 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-2">
             <div className="flex items-center space-x-2 text-purple-700 dark:text-purple-400 font-bold">
               <FileCheck2 className="w-4 h-4" />
-              <span>Immutable WORM Audit Trails</span>
+              <span>Verifiable JSON & Rekor Provenance</span>
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              SOC 2 Type II and ISO 27001 mandate <em>Write-Once-Read-Many (WORM)</em> compliance evidence. Exporting standardized <strong>OASIS SARIF v2.1.0</strong> and Cosign bundles to an AWS S3 Glacier Vault with Object Lock guarantees evidence cannot be deleted or manipulated, satisfying stringent regulatory criteria.
+              Combining machine-readable JSON reports (<strong>Gitleaks</strong>, <strong>SonarCloud</strong>, <strong>Checkov</strong>, <strong>Trivy</strong>, <strong>Kyverno</strong>, <strong>ZAP</strong>) with tamper-evident Rekor ledger entries provides transparent audit evidence across build and runtime gates without managing long-lived signing keys.
             </p>
           </div>
         </div>

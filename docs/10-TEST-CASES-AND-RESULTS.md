@@ -43,7 +43,7 @@ This document serves as the single source of truth for all test specifications, 
 | **TC-BE-06** | `/api/runs/999` (404 Case) | `GET` | `HTTPException` | Status 404; detail `"Run #999 not found in execution history"`. | **PASSED** |
 | **TC-BE-07** | `/api/findings` | `GET` | `List[Finding]` | Status 200; 8 findings covering Critical/High/Medium/Low and Open/Remediated. | **PASSED** |
 | **TC-BE-08** | `/api/policy-decisions` | `GET` | `List[PolicyDecision]` | Status 200; 5 Kyverno admission decisions (`Allowed` & `Blocked`). | **PASSED** |
-| **TC-BE-09** | `/api/evidence` | `GET` | `List[EvidenceItem]` | Status 200; 7 compliance artifacts (Cosign, Trivy SARIF, Checkov JSON, SonarCloud, ZAP HTML, Kyverno log). | **PASSED** |
+| **TC-BE-09** | `/api/evidence` | `GET` | `List[EvidenceItem]` | Status 200; 7 sample reports (Cosign, Trivy JSON, Checkov JSON, SonarCloud, ZAP HTML, Gitleaks, Kyverno policy report). | **PASSED** |
 | **TC-BE-10** | `/api/stage-analysis` | `GET` | `List[ToolAnalysis]` | Status 200; 7 tool analyses (Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, ZAP). | **PASSED** |
 | **TC-BE-11** | CORS Preflight (Allowed) | `OPTIONS` | Preflight Header | Status 200; origin `http://localhost:5173` returns matching `access-control-allow-origin`. | **PASSED** |
 | **TC-BE-12** | CORS Preflight (Disallowed) | `OPTIONS` | Preflight Header | Disallowed origin `http://malicious-site.com` receives no matching allow-origin header. | **PASSED** |

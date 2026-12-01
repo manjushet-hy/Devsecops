@@ -2,9 +2,9 @@
  * Evidence Overview Cards Component
  * Renders 4 high-level compliance indicators for the Evidence view:
  * 1. Total Official Artifacts
- * 2. Cryptographic Integrity (Cosign KMS)
+ * 2. Cryptographic Integrity (Keyless Cosign OIDC)
  * 3. Supply Chain Security Level (SLSA Level 3)
- * 4. Audit Retention Policy (AWS S3 Glacier Object Lock)
+ * 4. CI Artifact & Registry Retention Policy
  */
 
 import React from 'react';
@@ -23,32 +23,32 @@ export const EvidenceOverviewCards: React.FC<EvidenceOverviewCardsProps> = ({
       <KpiCard
         label="Compliance Artifacts"
         figure={totalArtifacts}
-        tool="Run #42 Pipeline Output"
-        definition="Official machine-readable security reports, SARIF logs, and cryptographic signatures generated during pipeline execution."
+        tool="Run #42 Pipeline Output (Sample)"
+        definition="Sample pipeline reports covering Gitleaks, SonarCloud, Checkov, Trivy JSON, Cosign signature, Kyverno policy report, and OWASP ZAP."
         gradient="blue"
         changeDirection="up"
-        changeText="Full coverage of 6 stages"
+        changeText="Full coverage of 7 reports"
         icon={FileCheck}
-        outcome="Audit Ready"
+        outcome="Sample Data"
       />
 
       <KpiCard
         label="Cryptographic Integrity"
         figure="100%"
-        tool="Cosign + AWS KMS"
-        definition="All production container images and SBOMs signed with asymmetric AWS KMS keys and verified before admission."
+        tool="Cosign + GitHub OIDC"
+        definition="Production container images pushed to Amazon ECR are signed keyless via GitHub OIDC (Sigstore Fulcio & Rekor) and verified before admission."
         gradient="emerald"
         changeDirection="up"
         changeText="Zero unsigned releases"
         icon={ShieldCheck}
-        outcome="Fully Attested"
+        outcome="Keyless OIDC"
       />
 
       <KpiCard
         label="Supply Chain Standard"
         figure="SLSA Level 3"
         tool="Supply Chain Integrity"
-        definition="Meets Supply-chain Levels for Software Artifacts (SLSA) Level 3 requirements for hardened build platforms and non-falsifiable provenance."
+        definition="Meets Supply-chain Levels for Software Artifacts (SLSA) Level 3 requirements for hardened build platforms and non-falsifiable OIDC provenance."
         gradient="cyan"
         changeDirection="neutral"
         changeText="Non-falsifiable provenance"
@@ -59,13 +59,13 @@ export const EvidenceOverviewCards: React.FC<EvidenceOverviewCardsProps> = ({
       <KpiCard
         label="Compliance Retention"
         figure="90 Days"
-        tool="AWS S3 Glacier Vault"
-        definition="Immutable object-locked compliance archive ensuring audit reports cannot be deleted or tampered with by any IAM role."
+        tool="GitHub Actions + ECR"
+        definition="Pipeline scan reports and Rekor transparency attestations retained for audit verification alongside ECR release tags (AWS infrastructure not built yet)."
         gradient="amber"
         changeDirection="neutral"
-        changeText="WORM Object Lock Active"
+        changeText="CI Artifact Policy"
         icon={Archive}
-        outcome="Immutable Archive"
+        outcome="Audit Retention"
       />
     </div>
   );

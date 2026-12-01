@@ -27,7 +27,7 @@ const getToolVivaRationale = (tool: string): string => {
     case 'trivy':
       return 'Trivy scans container images for CVEs in both OS packages (Alpine/Debian) and language dependencies. Gate 3 enforces a strict zero-tolerance policy on CRITICAL vulnerabilities (e.g. Log4Shell CVE-2021-44228), halting builds if unpatched base layers are discovered.';
     case 'cosign':
-      return 'Sigstore Cosign provides cryptographic supply chain attestation. Validated OCI container images in Amazon ECR are signed using an AWS KMS key pair, creating tamper-evident cryptographic provenance that proves the image originated exclusively from this approved CI/CD workflow.';
+      return 'Sigstore Cosign provides keyless cryptographic supply chain attestation. Validated OCI container images pushed to Amazon ECR are signed via GitHub Actions OIDC identity tokens (Fulcio and Rekor), creating tamper-evident provenance proving the image originated exclusively from this approved CI/CD workflow.';
     case 'kyverno':
       return 'Kyverno is a Kubernetes-native Policy-as-Code admission controller. Unlike Open Policy Agent (OPA) which requires learning the Rego domain language, Kyverno policies are authored as standard Kubernetes CRDs. It enforces runtime image verification and blocks unsigned or root containers at admission time.';
     case 'owasp zap':

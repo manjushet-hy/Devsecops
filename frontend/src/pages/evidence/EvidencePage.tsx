@@ -63,7 +63,7 @@ export const EvidencePage: React.FC = () => {
     <div className="space-y-6 animate-fade-in">
       <PageHeader
         title="Security Evidence & Audit Artifacts"
-        description="Official compliance artifacts and cryptographic signatures from Run #42 across all security gates."
+        description="Sample pipeline reports (Gitleaks, Checkov, Trivy JSON, ZAP, SonarCloud, Cosign, Kyverno) modeling Run #42 across all gates."
         section="Reports"
       />
 

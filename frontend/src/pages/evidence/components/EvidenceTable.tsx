@@ -24,7 +24,7 @@ export interface EvidenceTableProps {
   onSelectArtifact: (artifact: EvidenceItem) => void;
 }
 
-type FilterCategory = 'All' | 'Signatures' | 'SARIF & Scans' | 'IaC & Cloud' | 'DAST Security' | 'Cluster Admission';
+type FilterCategory = 'All' | 'Signatures' | 'Container & Code Scans' | 'IaC & Cloud' | 'DAST Security' | 'Cluster Admission';
 
 export const EvidenceTable: React.FC<EvidenceTableProps> = ({
   evidence,
@@ -37,7 +37,7 @@ export const EvidenceTable: React.FC<EvidenceTableProps> = ({
   const categories: FilterCategory[] = [
     'All',
     'Signatures',
-    'SARIF & Scans',
+    'Container & Code Scans',
     'IaC & Cloud',
     'DAST Security',
     'Cluster Admission',
@@ -46,19 +46,24 @@ export const EvidenceTable: React.FC<EvidenceTableProps> = ({
   const filteredEvidence = useMemo(() => {
     return evidence.filter((item) => {
       // Category filter
-      if (activeCategory === 'Signatures' && !item.type.toLowerCase().includes('signature')) {
+      if (activeCategory === 'Signatures' && !item.type.toLowerCase().includes('cosign') && !item.type.toLowerCase().includes('signature')) {
         return false;
       }
-      if (activeCategory === 'SARIF & Scans' && !item.type.toLowerCase().includes('sarif') && !item.type.toLowerCase().includes('sast') && !item.type.toLowerCase().includes('secret')) {
+      if (
+        activeCategory === 'Container & Code Scans' &&
+        !item.type.toLowerCase().includes('trivy') &&
+        !item.type.toLowerCase().includes('gitleaks') &&
+        !item.type.toLowerCase().includes('sonarcloud')
+      ) {
         return false;
       }
-      if (activeCategory === 'IaC & Cloud' && !item.type.toLowerCase().includes('iac')) {
+      if (activeCategory === 'IaC & Cloud' && !item.type.toLowerCase().includes('checkov')) {
         return false;
       }
-      if (activeCategory === 'DAST Security' && !item.type.toLowerCase().includes('dast')) {
+      if (activeCategory === 'DAST Security' && !item.type.toLowerCase().includes('zap')) {
         return false;
       }
-      if (activeCategory === 'Cluster Admission' && !item.type.toLowerCase().includes('admission')) {
+      if (activeCategory === 'Cluster Admission' && !item.type.toLowerCase().includes('kyverno')) {
         return false;
       }
 
@@ -84,12 +89,12 @@ export const EvidenceTable: React.FC<EvidenceTableProps> = ({
   };
 
   const handleQuickDownload = (item: EvidenceItem) => {
-    const dummyContent = `// GateRail Official Compliance Artifact\n// Name: ${item.name}\n// Tool: ${item.tool}\n// Run: #${item.runId}\n// SHA-256: ${item.sha256 || 'N/A'}\n`;
-    const blob = new Blob([dummyContent], { type: 'text/plain;charset=utf-8' });
+    const sampleContent = `// SAMPLE DATA — GateRail Preview Artifact (not produced by a live CI/CD run)\n// Name: ${item.name}\n// Type: ${item.type}\n// Tool: ${item.tool}\n// Run: #${item.runId}\n// Sample SHA-256: ${item.sha256 || 'N/A'}\n`;
+    const blob = new Blob([sampleContent], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = item.name;
+    link.download = `sample-${item.name}`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -105,8 +110,8 @@ export const EvidenceTable: React.FC<EvidenceTableProps> = ({
             <Award className="w-5 h-5 mr-2 text-blue-600 dark:text-blue-400" />
             Official Pipeline Evidence Registry
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Cryptographically signed audit artifacts and vulnerability scanner outputs from Run #42.
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+            Sample pipeline audit reports (Gitleaks, Checkov, Trivy JSON, ZAP, SonarCloud, Cosign, Kyverno) modeling Run #42. All SHA-256 values and downloads are sample preview data.
           </p>
         </div>
 
@@ -194,7 +199,7 @@ export const EvidenceTable: React.FC<EvidenceTableProps> = ({
                           <span className="block">{item.name}</span>
                           {item.sha256 && (
                             <span className="block text-[11px] text-slate-600 dark:text-slate-400 font-mono">
-                              sha256:{item.sha256.slice(0, 12)}...
+                              Sample SHA-256: {item.sha256.slice(0, 12)}...
                             </span>
                           )}
                         </div>
@@ -246,9 +251,9 @@ export const EvidenceTable: React.FC<EvidenceTableProps> = ({
                         {item.sha256 && (
                           <button
                             onClick={() => handleCopyHash(item.id, item.sha256)}
-                            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                            title="Copy SHA-256 Digest"
-                            aria-label={`Copy SHA-256 for ${item.name}`}
+                            className="p-1 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                            title="Copy Sample SHA-256 Digest"
+                            aria-label={`Copy Sample SHA-256 for ${item.name}`}
                           >
                             {isCopied ? (
                               <Check className="w-4 h-4 text-emerald-500" />
@@ -260,9 +265,9 @@ export const EvidenceTable: React.FC<EvidenceTableProps> = ({
 
                         <button
                           onClick={() => handleQuickDownload(item)}
-                          className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                          title="Download Artifact"
-                          aria-label={`Download ${item.name}`}
+                          className="p-1 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                          title="Download Sample Artifact"
+                          aria-label={`Download sample ${item.name}`}
                         >
                           <Download className="w-4 h-4" />
                         </button>

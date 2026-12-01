@@ -253,12 +253,12 @@ export const RunStageDetails: React.FC<RunStageDetailsProps> = ({
               </div>
 
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                All 6 automated gates passed with zero blocker defects. The OCI container image was signed with Cosign using an AWS KMS key before push to Amazon ECR. At admission time, the in-cluster Kyverno admission controller verified the cryptographic signature and confirmed non-root privileges.
+                All 6 automated gates passed with zero blocker defects. The OCI container image was signed with keyless Sigstore Cosign via GitHub OIDC before push to Amazon ECR. At admission time, the in-cluster Kyverno admission controller verified the cryptographic signature and confirmed non-root privileges.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-mono text-slate-700 dark:text-slate-300">
                 <span className="inline-flex items-center gap-1 rounded bg-slate-100 dark:bg-slate-800 px-2 py-1">
-                  <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" /> Cosign Signature: KMS Asymmetric Key
+                  <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" /> Cosign Signature: Keyless GitHub OIDC
                 </span>
                 <span className="inline-flex items-center gap-1 rounded bg-slate-100 dark:bg-slate-800 px-2 py-1">
                   <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-400" /> Kyverno Status: ADMITTED

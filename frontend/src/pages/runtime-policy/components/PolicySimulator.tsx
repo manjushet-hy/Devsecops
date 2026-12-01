@@ -212,7 +212,7 @@ export const PolicySimulator: React.FC = () => {
                   Cryptographic Cosign Signature
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Signed by authorized AWS KMS key pair
+                  Signed via Keyless GitHub OIDC (Sigstore Cosign)
                 </span>
               </div>
               <button

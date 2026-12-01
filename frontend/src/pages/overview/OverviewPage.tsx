@@ -226,7 +226,7 @@ export const OverviewPage: React.FC = () => {
             icon={History}
             viewDetailsTo="/runs"
             viewDetailsLabel="View full history"
-            takeawayCaption={`Run #${data.summary.latestRun.id} passed all 6 gates with Cosign KMS image signature verified.`}
+            takeawayCaption={`Run #${data.summary.latestRun.id} passed all 6 gates with keyless Cosign OIDC signature verified.`}
           >
             <LatestRunsCard runs={data.runs} />
           </ChartCard>

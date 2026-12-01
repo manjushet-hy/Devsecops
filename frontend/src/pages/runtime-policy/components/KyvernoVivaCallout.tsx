@@ -49,7 +49,7 @@ export const KyvernoVivaCallout: React.FC = () => {
             <span>Native Cosign Signature Gating</span>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Kyverno natively supports Sigstore Cosign image verification via <code>imageVerification</code> rules directly backed by AWS KMS public keys. It verifies cryptographic signatures inside the admission webhook before etcd persistence.
+            Kyverno natively supports Sigstore Cosign image verification via <code>imageVerification</code> rules validating keyless GitHub OIDC Fulcio certificates and Rekor transparency entries. It verifies cryptographic signatures inside the admission webhook before etcd persistence.
           </p>
         </div>
 

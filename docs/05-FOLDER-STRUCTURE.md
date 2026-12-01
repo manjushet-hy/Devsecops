@@ -403,11 +403,11 @@ DevSecops/
 | `frontend/src/pages/runtime-policy/components/PolicySimulator.tsx` | Interactive Kubernetes Pod securityContext tester + Pod YAML generator | Frontend | Imported by `RuntimePolicyPage.tsx` |
 | `frontend/src/pages/runtime-policy/__tests__/RuntimePolicyPage.test.tsx` | 6 tests for attack presets, toggles, YAML preview, and log filters | Frontend | Executed by Vitest |
 | `frontend/src/pages/evidence/EvidencePage.tsx` | Compliance Evidence & Audit Registry view (`/evidence`) | Frontend | Routed in `App.tsx` |
-| `frontend/src/pages/evidence/content/artifactPayloads.ts` | Machine-readable payload examples (Cosign, SARIF, Checkov, ZAP, Kyverno) | Frontend | Imported by `ArtifactDetailModal.tsx` & `EvidenceTable.tsx` |
+| `frontend/src/pages/evidence/content/artifactPayloads.ts` | Sample payload examples (Cosign OIDC, Trivy JSON, Checkov, ZAP, Kyverno, Gitleaks, SonarCloud) | Frontend | Imported by `ArtifactDetailModal.tsx` & `EvidenceTable.tsx` |
 | `frontend/src/pages/evidence/components/ArtifactDetailModal.tsx` | Inspector modal for cryptographic signatures, hashes, and downloads | Frontend | Imported by `EvidencePage.tsx` |
 | `frontend/src/pages/evidence/components/EvidenceOverviewCards.tsx` | 4 audit readiness KPI cards | Frontend | Imported by `EvidencePage.tsx` |
 | `frontend/src/pages/evidence/components/EvidenceTable.tsx` | Searchable evidence registry with Inspect, Copy Hash, and Download | Frontend | Imported by `EvidencePage.tsx` |
-| `frontend/src/pages/evidence/components/SupplyChainVivaCallout.tsx` | SLSA Level 3 & immutable WORM audit storage viva defense card | Frontend | Imported by `EvidencePage.tsx` |
+| `frontend/src/pages/evidence/components/SupplyChainVivaCallout.tsx` | SLSA Level 3 & keyless Cosign OIDC audit provenance defense card | Frontend | Imported by `EvidencePage.tsx` |
 | `frontend/src/pages/evidence/__tests__/EvidencePage.test.tsx` | 6 tests for evidence filtering, inspector modal, and retry | Frontend | Executed by Vitest |
 
 ---

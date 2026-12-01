@@ -103,18 +103,18 @@ sequenceDiagram
     actor Dev as Developer
     participant CI as GitHub Actions
     participant Tools as Scanners (Trivy, Gitleaks, Checkov, ZAP, Kyverno)
-    participant ECR as AWS ECR + KMS
-    participant API as FastAPI Backend (Planned)
+    participant ECR as Amazon ECR
+    participant API as FastAPI Backend
     participant Dashboard as GateRail Dashboard
 
     Dev->>CI: git push feature-branch
     CI->>Tools: Execute Security Gates 1 to 6
-    Tools-->>CI: Generate JSON/SARIF audit reports
+    Tools-->>CI: Generate JSON & HTML scan reports
     alt Gate Failure
         Tools-->>CI: Non-zero exit code
         CI-->>Dev: Pipeline Failed (Fail-Secure)
     else All Gates Passed
-        CI->>ECR: Push & Cosign Image with KMS Key
+        CI->>ECR: Push & Keyless Cosign Sign via GitHub OIDC
         CI->>API: Ingest Scan Reports & Admission Logs
     end
     Dashboard->>API: GET /api/summary & GET /api/runs

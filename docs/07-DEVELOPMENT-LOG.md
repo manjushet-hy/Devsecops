@@ -622,7 +622,7 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - `BeforeAfterScrubber.tsx` featured a raw unstyled range input, plain strikethrough text, and an uncontained headline (`52 of 55 tracked issues eliminated`) floating awkwardly above a disconnected card.
 - **New behaviour**:
   - **Modern Gate Rail Architecture**:
-    - Replaced generic timeline stepper with **6 interactive Gate Pods** displaying gate sequence tags (`GATE 01` to `06`), dedicated tool icons (`Key`, `Code2`, `PackageCheck`, `FileSignature`, `Lock`, `Activity`), gate category badges (`Secrets Gate`, `SAST & IaC`, `Container CVE`, `KMS Signature`, `Admission Gate`, `DAST Scan`), live status pills (`✓ Passed`, `✕ Blocked`, `● Running`, `Pending`), and duration tags.
+    - Replaced generic timeline stepper with **6 interactive Gate Pods** displaying gate sequence tags (`GATE 01` to `06`), dedicated tool icons (`Key`, `Code2`, `PackageCheck`, `FileSignature`, `Lock`, `Activity`), gate category badges (`Secrets Gate`, `SAST & IaC`, `Container CVE`, `Keyless Signature`, `Admission Gate`, `DAST Scan`), live status pills (`✓ Passed`, `✕ Blocked`, `● Running`, `Pending`), and duration tags.
     - Integrated a unified header with an elevated icon tile, a segmented run selection bar with real-time outcome status dots (emerald, rose, slate), and an inline `Replay run` button with icon.
     - Added an illuminated connecting rail with glowing animated data packet traveling between gate pods during replay simulations.
     - Implemented a dynamic security decision banner displaying color-coded status banners (`ShieldCheck` for release admitted, `AlertTriangle` for gate failures) alongside a high-contrast monospace cumulative runtime counter.
@@ -726,7 +726,7 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
     - `GET /api/runs/{id}`: Detail view for individual run, returning 404 with error detail for unknown run ID.
     - `GET /api/findings`: Normalized findings catalog (8 findings) across Trivy, Gitleaks, Checkov, SonarCloud, and ZAP.
     - `GET /api/policy-decisions`: Kyverno admission decisions (5 entries: 1 allowed, 4 blocked) with policy rules and reasons.
-    - `GET /api/evidence`: Compliance audit artifacts (5 entries) including Cosign signature bundles, SARIF reports, and Kyverno logs.
+    - `GET /api/evidence`: Compliance audit artifacts (5 entries) including Cosign signature bundles, JSON scan reports, and Kyverno logs.
     - `GET /api/stage-analysis`: Deep-dive metrics per security tool (7 entries) with gate rules, common mistakes, and avoidance guidance.
   - Implemented Pydantic v2 schemas in `backend/app/models/schemas.py` mirroring frontend TypeScript types in `frontend/src/types/models.ts` 1:1 with exact camelCase attribute names.
   - Configured strict CORS policy via `CORSMiddleware` allowing only `http://localhost:5173`.
@@ -841,7 +841,7 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - Integrated `PipelineDurationChart` area chart inside a `ChartCard` visualizing run duration trends (#38 baseline 32s vs #42 full release 7m 05s vs early aborts).
   - Built `PipelineRunsTable.tsx` supporting instant search filtering (by run ID, branch, commit, or tool), outcome filter pills (All, Passed, Failed), expand/collapse all controls, and keyboard navigation.
   - Built `RunStageDetails.tsx` dynamically evaluating the 6 security gates for each run:
-    - Passed run #42: All 6 stages marked Passed with duration, Cosign KMS signature digest, and Kyverno admission status.
+    - Passed run #42: All 6 stages marked Passed with duration, keyless Cosign OIDC signature digest, and Kyverno admission status.
     - Failed runs (#41, #40, #39): Passed prior stages, marked the stopping stage as Failed (red highlight with gate rule), and marked downstream stages as Aborted ("0s Aborted fail-secure").
     - Baseline run #38: All security gates marked Bypassed (no gates enforced).
   - Built `runRemediationAdvice.ts` detailing exact gate rules, root causes, security impacts, and actionable developer fix checklists for failed runs.
@@ -963,7 +963,7 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - No interactive admission policy simulator or cluster webhook decision log existed.
 - **New behaviour**:
   - **Pure Functional Evaluator (`policyEvaluator.ts`)**: Decoupled policy evaluation logic into a pure TypeScript function `evaluateAdmissionPolicy(spec)`. Evaluates Kubernetes Pod security specifications against 4 Kyverno ClusterPolicies:
-    1. `check-image-signature`: Rejects unsigned images lacking a valid Cosign KMS signature.
+    1. `check-image-signature`: Rejects unsigned images lacking a valid keyless Cosign OIDC signature.
     2. `restrict-image-registries`: Blocks untrusted registries outside approved AWS ECR whitelist (`*.dkr.ecr.*.amazonaws.com`).
     3. `require-non-root-user`: Enforces `runAsUser >= 10000` and `runAsNonRoot: true`.
     4. `disallow-privileged-containers`: Blocks `privileged: true` and `allowPrivilegeEscalation: true`.
@@ -977,8 +977,8 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
     - Rule-by-rule visual check cards with PASS/FAIL indicator badges.
     - Collapsible Kubernetes Pod YAML preview with copy-to-clipboard functionality.
   - **Cluster Admission Decision Log (`AdmissionLogTable.tsx`)**: Built a searchable, filterable data table displaying historical admission webhook decisions with outcome filter pills (`All`, `Allowed`, `Blocked`) and free-text search.
-  - **Academic Viva Defense Callout (`KyvernoVivaCallout.tsx`)**: Articulates why Kyverno was selected over OPA Gatekeeper (Kubernetes-native YAML CRDs vs Rego language, native Sigstore/Cosign KMS integration) and explains the admission webhook flow and `Enforce` vs `Audit` admission modes.
-  - **Master Route View (`RuntimePolicyPage.tsx`)**: Assembled top KPI cards (4 Active Policies, 80% Rejection Rate, 100% Enforce Mode, Cosign KMS Attestation), simulator, log table, and viva callout with loading skeletons and error resilience.
+  - **Academic Viva Defense Callout (`KyvernoVivaCallout.tsx`)**: Articulates why Kyverno was selected over OPA Gatekeeper (Kubernetes-native YAML CRDs vs Rego language, native keyless Sigstore/Cosign OIDC integration) and explains the admission webhook flow and `Enforce` vs `Audit` admission modes.
+  - **Master Route View (`RuntimePolicyPage.tsx`)**: Assembled top KPI cards (4 Active Policies, 80% Rejection Rate, 100% Enforce Mode, Keyless Cosign OIDC Attestation), simulator, log table, and viva callout with loading skeletons and error resilience.
   - **Automated Verification**: Created 6 automated integration tests in `RuntimePolicyPage.test.tsx`. All 21 frontend test suites (107 tests), `tsc -b`, ESLint, and 53 backend tests pass with 0 errors.
 - **Why it was done**:
   - Completes Milestone M6 of the project roadmap, demonstrating runtime Policy-as-Code (PaC) enforcement and admission control mechanics without requiring a live Kubernetes cluster for testing.
@@ -1014,11 +1014,11 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - Navigating to `/evidence` displayed a milestone scaffold placeholder (`PlaceholderEmptyState.tsx`).
   - No official machine-readable compliance artifacts, raw payload inspector, or SLSA Level 3 supply chain defense callouts existed in the UI.
 - **New behaviour**:
-  - **Service & Mock Layer (`evidenceService.ts`, `mockData.ts`)**: Created `evidenceService` exposing `getEvidence()` and `getEvidenceById(id)` targeting `GET /api/evidence`. Enriched `MOCK_EVIDENCE` with 7 official pipeline artifacts covering all 6 stages + admission control (Cosign KMS signature bundle, Trivy SARIF v2.1.0 report, Checkov IaC JSON, ZAP DAST summary, Kyverno admission audit log, Gitleaks secret report, and SonarCloud quality gate JSON).
-  - **4 Top KPI Indicator Cards (`EvidenceOverviewCards.tsx`)**: Displays Total Compliance Artifacts (7 official artifacts), Cryptographic Integrity (100% Cosign KMS verified), Supply Chain Standard (SLSA Level 3 aligned), and Compliance Retention (90 Days with WORM Object Lock in AWS S3 Glacier Vault).
-  - **Searchable & Filterable Evidence Table (`EvidenceTable.tsx`)**: Features real-time search across artifact names, tools, and SHA-256 digests; category filter pills (`All`, `Signatures`, `SARIF & Scans`, `IaC & Cloud`, `DAST Security`, `Cluster Admission`); verification status badges; truncated SHA-256 hashes; and interactive Inspect, Copy Hash, and Download actions.
-  - **Interactive Payload Inspector Modal (`ArtifactDetailModal.tsx`)**: Accessible modal dialog (`role="dialog"`) rendering formatted machine-readable JSON/SARIF/HTML code blocks, full SHA-256 fingerprint with 1-click copy, download trigger, and academic compliance context.
-  - **Supply Chain Academic Defense Callout (`SupplyChainVivaCallout.tsx`)**: Articulates non-repudiation via Sigstore Cosign + asymmetric AWS KMS signing vs raw CI logs, decoupling heavy build-time vulnerability scanning from runtime admission control, and WORM storage for SOC 2 Type II / ISO 27001 regulatory compliance.
+  - **Service & Mock Layer (`evidenceService.ts`, `mockData.ts`)**: Created `evidenceService` exposing `getEvidence()` and `getEvidenceById(id)` targeting `GET /api/evidence`. Enriched `MOCK_EVIDENCE` with 7 pipeline artifacts covering all 6 stages + admission control (keyless Cosign OIDC signature bundle, Trivy JSON CVE report, Checkov IaC JSON, ZAP DAST summary, Kyverno policy report, Gitleaks secret report, and SonarCloud quality-gate status).
+  - **4 Top KPI Indicator Cards (`EvidenceOverviewCards.tsx`)**: Displays Total Compliance Artifacts (7 sample artifacts), Cryptographic Integrity (100% keyless Cosign via GitHub OIDC), Supply Chain Standard (SLSA Level 3 aligned), and Compliance Retention (90 Days CI artifact & ECR retention).
+  - **Searchable & Filterable Evidence Table (`EvidenceTable.tsx`)**: Features real-time search across artifact names, tools, and SHA-256 digests; category filter pills (`All`, `Signatures`, `Container & Code Scans`, `IaC & Cloud`, `DAST Security`, `Cluster Admission`); verification status badges; sample SHA-256 labels; and interactive Inspect, Copy Hash, and Download Sample actions.
+  - **Interactive Payload Inspector Modal (`ArtifactDetailModal.tsx`)**: Accessible modal dialog (`role="dialog"`) rendering formatted sample JSON/HTML code blocks, full Sample SHA-256 fingerprint with 1-click copy, sample download trigger, and academic compliance context.
+  - **Supply Chain Academic Defense Callout (`SupplyChainVivaCallout.tsx`)**: Articulates non-repudiation via keyless Sigstore Cosign + GitHub OIDC signing vs raw CI logs, decoupling heavy build-time vulnerability scanning from runtime admission control, and verifiable JSON + Rekor provenance.
   - **Master Route View (`EvidencePage.tsx`)**: Assembles all components with `useAsync` data hydration, loading skeletons, and error retry resilience.
   - **Accessibility & Polish Pass**: Verified WCAG 2.1 AA luminance contrast across all gradients and tokens (31/31 passed), keyboard navigation (Tab/Shift+Tab, Enter/Space, Escape dismissal), screen reader ARIA roles (`role="dialog"`, `role="status"`), and light/dark theme styling across all 7 views.
   - **Automated Verification**: Created 6 automated integration tests in `EvidencePage.test.tsx`. Full frontend suite passes with 22 test files and 113 tests (100% pass rate); backend pytest suite passes with 53 tests (96% coverage); production bundle builds cleanly in 8.67s; 0 TypeScript errors; 0 ESLint warnings.
@@ -1099,6 +1099,18 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - `pytest backend/tests`: `61 passed`; `npm run type-check`, `npm run lint`, and `npm run test:coverage` (`22 suites, 113 tests, 74.96% statement coverage`): all passed.
 - **Risks, limits or follow-ups**:
   - Clean-room setups should run `python -m pip install --upgrade pip setuptools` if `pip-audit` scans base Python `.venv` packages outside `-r backend/requirements.txt`.
+
+---
+
+### [DL-029] 2026-12-01T18:56:00+05:30 — Fix: Architecture Scope Corrections (Keyless Cosign OIDC, Pipeline JSON Reports, Sample SHA-256 Labels)
+- **Type**: Fix
+- **Milestone**: Close-Out Task Step 2
+- **What was done**:
+  - Removed out-of-scope **AWS KMS** and **AWS S3 Glacier / WORM** references across backend (`sample_data.py`, `evidence.py`), frontend (`mockData.ts`, `policyEvaluator.ts`, `lessons.ts`, `GateRail.tsx`, `OverviewPage.tsx`, `RunStageDetails.tsx`, `KyvernoVivaCallout.tsx`, `PolicySimulator.tsx`, `DeveloperPreventionCard.tsx`, `EvidenceOverviewCards.tsx`, `SupplyChainVivaCallout.tsx`, `artifactPayloads.ts`), and documentation (`README.md`, `02`, `03`, `05`, `06`, `07`, `09`, `10`, `review/M7-review.md`), aligning Cosign text to **keyless signing via GitHub OIDC (Fulcio & Rekor)** while keeping Amazon ECR, Amazon EKS, AWS Secrets Manager, and Terraform.
+  - Replaced `"Trivy SARIF"` (`trivy-cve-scan-report.sarif`) with the 7 real pipeline reports modeled by the suite: **Gitleaks report** (`gitleaks-secret-audit.json`), **Checkov report** (`checkov-iac-compliance.json`), **Trivy report (JSON)** (`trivy-cve-report.json`), **ZAP report** (`zap-dast-security-summary.html`), **SonarCloud quality-gate status** (`sonarcloud-quality-gate.json`), **Cosign signature** (`cosign-signature-bundle.json`), and **Kyverno policy report** (`kyverno-policy-report.json`). Replaced `SARIF & Scans` pill with `Container & Code Scans` in `EvidenceTable.tsx` and updated `EVD-001`/`EVD-002` sample payloads in `artifactPayloads.ts`.
+  - Labeled every SHA-256 digest (`Sample SHA-256`, `Sample SHA-256 Digest (Preview Data)`) and download (`sample-<artifact>`, header disclaimer banner, `Download Sample`) explicitly as sample data in `EvidenceTable.tsx` and `ArtifactDetailModal.tsx`, and updated `EvidencePage.test.tsx`.
+- **Verification**:
+  - Zero remaining occurrences of `AWS KMS`, `S3 Glacier`, or `SARIF` in code or docs; `pytest backend/tests` (including `test_contract_drift.py`) and `vitest run` pass.
 
 ---
 

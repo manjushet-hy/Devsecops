@@ -35,7 +35,7 @@ To keep this project honest and transparent for users and reviewers:
 
 ### Not Built Yet (Future Cloud & CI/CD Infrastructure)
 - **Live GitHub Actions Workflow YAML** running real scanners automatically on every git push
-- **Terraform Cloud Scripts & Live AWS Account Deployment** (ECR, EKS, KMS, Secrets Manager, S3 Glacier Object Lock)
+- **Terraform Cloud Scripts & Live AWS Account Deployment** (ECR, EKS, Secrets Manager, and Terraform)
 - **Live Kubernetes + Kyverno Cluster** (currently demonstrated safely in the interactive browser **Policy Simulator** without needing an AWS account)
 - **Live Scanner Output Ingestion**: Pipeline run history (`#38`–`#42`), findings catalog, and compliance reports currently come from verified sample data modeling the target pipeline; **NIST NVD CVE lookups** query the real NVD database.
 
@@ -49,7 +49,7 @@ To keep this project honest and transparent for users and reviewers:
 | **2** | **SonarCloud** | Source Code Scanner (SAST) | Reads the app source code for risky coding mistakes like SQL injection (`45s`). |
 | **3** | **Checkov** | Infrastructure Scanner (IaC) | Checks cloud setup scripts (Terraform, Dockerfiles, Kubernetes YAML) for unsafe settings like open ports or root access (`20s`). |
 | **4** | **Trivy** | Container Vulnerability Scanner | Inspects the packaged software container and fails immediately if any **CRITICAL** known vulnerability (CVE) is inside (`100s`). |
-| **5** | **Cosign** | Digital Signature / Stamp | Places an unforgeable cryptographic seal (using AWS KMS keys) on verified container images so nobody can swap the image later (`22s`). |
+| **5** | **Cosign** | Digital Signature / Stamp | Signs verified container images keyless via GitHub OIDC (Sigstore Fulcio & Rekor) so nobody can swap an image after build (`22s`). |
 | **6** | **Kyverno** | Kubernetes Gatekeeper (Policy-as-Code) | Checks every app starting up in Kubernetes — rejects anything missing a valid Cosign stamp, running as `root`, or from an untrusted registry (`4s`). |
 | **7** | **OWASP ZAP** | Live App Security Tester (DAST) | Attacks the running test website safely to verify there are no missing security headers or runtime flaws (`190s`). |
 
@@ -107,7 +107,7 @@ Each file handles one specific URL group so code stays small and easy to maintai
 - **`runs.py`**: Handles `GET /api/runs` and `GET /api/runs/{run_id}` — returns pipeline execution history and returns a clean `404` if a run ID does not exist.
 - **`findings.py`**: Handles `GET /api/findings` — serves all detected security vulnerabilities and fix instructions.
 - **`policy.py`**: Handles `GET /api/policy-decisions` — serves Kubernetes Kyverno admission allow/block events.
-- **`evidence.py`**: Handles `GET /api/evidence` — serves compliance evidence records (Cosign signatures, SARIF files, ZAP HTML, audit logs).
+- **`evidence.py`**: Handles `GET /api/evidence` — serves sample compliance evidence records (Gitleaks, Checkov, Trivy JSON, OWASP ZAP, SonarCloud, Cosign signature, and Kyverno policy report).
 - **`stage_analysis.py`**: Handles `GET /api/stage-analysis` — serves per-tool pass rates, latencies, common mistakes, and viva insights.
 - **`cves.py`**: Handles `GET /api/cves/{cve_id}` — validates CVE format (rejects bad input with HTTP `422`), queries local NIST NVD SQLite (`404` if missing), and returns real vulnerability details.
 
