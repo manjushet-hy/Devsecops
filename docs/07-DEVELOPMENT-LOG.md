@@ -1076,6 +1076,17 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-027] 2026-12-01T18:25:00+05:30 — User-Approved Removal of Unwanted & Orphaned Files
+- **Type**: Cleanup / Maintenance
+- **Milestone**: Post-M7 Structure Cleanup
+- **What was done**:
+  - Deleted unwanted/unused files approved by user: `files.zip` (untracked archive), `frontend/src/components/common/PlaceholderEmptyState.tsx` (unused orphan), `frontend/src/data/gateRailData.ts` (unreferenced duplicate), and `docs/screenshots/.gitkeep` (empty placeholder directory).
+  - Updated `docs/05-FOLDER-STRUCTURE.md` inventory counts (`166` tracked files across `55` folders).
+- **Verification**:
+  - Re-ran frontend `type-check`, `lint`, `vitest run`, `vite build`, backend `pytest`, and `scripts/verify_docs.py`.
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](08-DEPENDENCIES.md) per `13-DOCS-PROTOCOL.md`.
@@ -1119,4 +1130,4 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - **External Pipeline Infrastructure Not Built Yet**: GitHub Actions CI workflows, Terraform AWS IaC provisioning, live Kubernetes/Kyverno EKS cluster enforcement, AWS deployment, and automated live scanner ingestion (Trivy/Checkov/ZAP/Gitleaks/SonarCloud) are not yet provisioned; the backend currently serves verified sample pipeline data (`sample_data.py`) alongside the real 23,501-record local NIST NVD SQLite database (`backend/data/nvd/nvd.sqlite`).
   - **Audit & Coverage Tooling**: `@vitest/coverage-v8` is not installed (`package.json` uses approved dependencies only); `npm audit` (11 devDependency findings) and `pip-audit` (8 findings in `pytest 8.3.4` and `starlette 0.45.3`) await upgrade approval.
 - **Next Steps**:
-  - Review and approve cleanup candidates flagged in `docs/05-FOLDER-STRUCTURE.md` (`files.zip`, `PlaceholderEmptyState.tsx`, `gateRailData.ts`, `docs/design/DESIGN_BRIEF_v2.md`) and any desired dependency upgrades.
+  - Approved unwanted/orphan cleanup complete (`files.zip`, `PlaceholderEmptyState.tsx`, `gateRailData.ts`, `docs/screenshots/.gitkeep` removed). Remaining optional items: dependency upgrades flagged by `npm audit`/`pip-audit` and optional renaming of `docs/design/DESIGN_BRIEF_v2.md`.

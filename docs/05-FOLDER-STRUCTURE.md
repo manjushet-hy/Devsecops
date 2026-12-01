@@ -30,7 +30,6 @@ DevSecops/
 ├── .gitignore                              # Ignores secrets, venvs, NVD binary data, dist, *.zip, test-results/
 ├── AGENTS.md                               # Root AI agent entrypoint pointing to docs/01-AGENT-INSTRUCTIONS.md
 ├── README.md                               # Clean-room quickstart, commands, and architecture overview
-├── files.zip                               # [STRAY ARCHIVE - UNTRACKED] Needs approval to delete
 ├── backend/                                # FastAPI REST API + local NIST NVD SQLite engine
 │   ├── .env.example                        # Safe template for ALLOWED_ORIGINS and NVD_DATA_DIR
 │   ├── requirements.txt                    # Core FastAPI, Pydantic, httpx, pytest dependencies
@@ -90,8 +89,6 @@ DevSecops/
 │   │   ├── M5-review.md
 │   │   ├── M6-review.md
 │   │   └── M7-review.md
-│   └── screenshots/
-│       └── .gitkeep                        # Historical placeholder (Playwright saves screenshots to test-results/screenshots/)
 ├── frontend/                               # React 19 + TypeScript + Vite + Tailwind CSS v4 dashboard
 │   ├── .env.example                        # Safe VITE_USE_MOCK_DATA & VITE_API_BASE_URL template
 │   ├── .prettierrc                         # Formatting rules
@@ -125,7 +122,6 @@ DevSecops/
 │       │   │   │   KpiCard.tsx, LatestRunsCard.tsx, LessonsTable.tsx, Logo.tsx,
 │       │   │   │   QuickLinkCard.tsx, SampleDataBadge.tsx, SeverityBadge.tsx,
 │       │   │   │   SkeletonLoader.tsx, StatusBadge.tsx
-│       │   │   ├── PlaceholderEmptyState.tsx       # [ORPHAN] Unused after M7; needs approval to delete
 │       │   │   └── __tests__/                      # 6 common component test suites
 │       │   ├── gate-rail/                          # Renamed from mission-control/
 │       │   │   ├── BeforeAfterScrubber.tsx
@@ -138,8 +134,6 @@ DevSecops/
 │       │   └── lessons.ts                  # Qualitative viva lessons metadata
 │       ├── context/
 │       │   └── ThemeContext.tsx            # Dark/light state + `<html>.dark` toggle + storage persistence
-│       ├── data/
-│       │   └── gateRailData.ts             # [ORPHAN DUPLICATE] Renamed from missionControlData.ts; decoupled & unused
 │       ├── hooks/
 │       │   ├── useAsync.ts                 # Loading / error / retry hook + `?simulate=` support
 │       │   └── __tests__/useAsync.test.ts
@@ -183,7 +177,6 @@ DevSecops/
 | `docs/` | Numbered documentation suite (`00`–`10`, `13`) | Docs | Indexed in `docs/00-INDEX.md` |
 | `docs/design/` | UI design brief specification folder | Docs | Referenced in `docs/00-INDEX.md` |
 | `docs/review/` | Historical milestone review reports (`B1`–`B2`, `M3`–`M7`) | Docs | Referenced in `docs/00-INDEX.md` |
-| `docs/screenshots/` | Placeholder directory for manual documentation assets | Docs | **Orphaned empty folder** (screenshots saved to `test-results/screenshots/`) |
 | `frontend/` | React 19 + TypeScript + Vite SPA root | Frontend | Active root |
 | `frontend/e2e/` | Playwright functional, accessibility, and screenshot tests | Frontend | Executed via `npx playwright test` |
 | `frontend/public/` | Static assets copied verbatim to `dist/` | Frontend | Referenced by `frontend/index.html` |
@@ -199,7 +192,6 @@ DevSecops/
 | `frontend/src/components/layout/__tests__/` | Unit tests for command palette dialog | Frontend | Executed by Vitest |
 | `frontend/src/content/` | Qualitative lessons commentary | Frontend | Imported by `OverviewPage.tsx` |
 | `frontend/src/context/` | Global React theme provider | Frontend | Imported by `App.tsx` & `Topbar.tsx` |
-| `frontend/src/data/` | Legacy static data module | Frontend | **Contains only unused duplicate `gateRailData.ts`** |
 | `frontend/src/hooks/` | Shared React hooks (`useAsync.ts`) | Frontend | Imported by all data-driven pages |
 | `frontend/src/hooks/__tests__/` | Unit tests for `useAsync` | Frontend | Executed by Vitest |
 | `frontend/src/pages/` | Feature page views in `lowercase-kebab-case` | Frontend | Lazy/directly routed in `App.tsx` |
@@ -220,7 +212,7 @@ DevSecops/
 
 ---
 
-## 4. Complete Tracked File Inventory (169 Files)
+## 4. Complete Tracked File Inventory (166 Files)
 
 ### 4.1 Root, Config & Maintenance Scripts
 
@@ -289,7 +281,6 @@ DevSecops/
 | `docs/review/M5-review.md` | Milestone M5 Stage Analysis review pack | Docs | Listed in `docs/00-INDEX.md` |
 | `docs/review/M6-review.md` | Milestone M6 Runtime Policy Simulator review pack | Docs | Listed in `docs/00-INDEX.md` |
 | `docs/review/M7-review.md` | Milestone M7 Evidence Registry review pack | Docs | Listed in `docs/00-INDEX.md` |
-| `docs/screenshots/.gitkeep` | Empty folder keep file from M0 | Docs | **Unused placeholder** (live PNGs stored in `test-results/screenshots/`) |
 
 ### 4.4 Frontend Configuration, E2E & Core Files (`frontend/`)
 
@@ -332,7 +323,6 @@ DevSecops/
 | `frontend/src/components/common/LatestRunsCard.tsx` | Overview recent runs summary table with `/runs` links | Frontend | Imported by `OverviewPage.tsx` |
 | `frontend/src/components/common/LessonsTable.tsx` | Qualitative engineering lessons table & viva notes | Frontend | Imported by `OverviewPage.tsx` |
 | `frontend/src/components/common/Logo.tsx` | GateRail SVG shield-gate brand mark | Frontend | Imported by `Sidebar.tsx` |
-| `frontend/src/components/common/PlaceholderEmptyState.tsx` | Designed placeholder screen for unbuilt M3–M7 pages | Frontend | **ORPHAN:** 0 imports (replaced by real M3–M7 pages; **needs approval to delete**) |
 | `frontend/src/components/common/QuickLinkCard.tsx` | Overview quick navigation card tiles | Frontend | Imported by `OverviewPage.tsx` |
 | `frontend/src/components/common/SampleDataBadge.tsx` | "Sample Data" disclosure badge with tooltip | Frontend | Imported by `Topbar.tsx` & `PageHeader.tsx` |
 | `frontend/src/components/common/SeverityBadge.tsx` | Accessible Critical/High/Medium/Low icon + text badges | Frontend | Imported by `FindingCard.tsx` & tables |
@@ -357,7 +347,6 @@ DevSecops/
 | `frontend/src/components/layout/__tests__/CommandPalette.test.tsx` | 1 unit test for palette search & navigation | Frontend | Executed by Vitest |
 | `frontend/src/content/lessons.ts` | 6 qualitative takeaways & viva notes | Frontend | Imported by `OverviewPage.tsx` |
 | `frontend/src/context/ThemeContext.tsx` | Dark/light theme state + `documentElement.classList` toggle | Frontend | Imported by `App.tsx` & `Topbar.tsx` |
-| `frontend/src/data/gateRailData.ts` | Legacy static GateRail dataset *(renamed from `missionControlData.ts`)* | Frontend | **DUPLICATE / ORPHAN:** 0 imports (superseded by `services/mockData.ts` & `utils/pipelineTime.ts`; **needs approval to delete**) |
 | `frontend/src/hooks/useAsync.ts` | Standardized loading/data/error state hook honoring `?simulate=` | Frontend | Imported by all pages |
 | `frontend/src/hooks/__tests__/useAsync.test.ts` | 2 unit tests for async resolution & errors | Frontend | Executed by Vitest |
 | `frontend/src/services/api.ts` | HTTP fetch client (`mock` vs `real` mode, explicit `ApiError`, `?simulate=`) | Frontend | Imported by all services & tested |
@@ -423,18 +412,15 @@ DevSecops/
 
 ---
 
-## 5. Audit Findings & "Needs My Approval"
+## 5. Audit Findings & Cleanup Status
 
-### 5.1 Completed Cleanups & Renames (No Code Behavior Risk)
+### 5.1 Completed Cleanups, Renames & Approved Deletions
 - Renamed `docs/DOCS_PROTOCOL.md` → `docs/13-DOCS-PROTOCOL.md` and fixed all links across `docs/` and `README.md`.
 - Renamed `frontend/src/components/mission-control/` → `frontend/src/components/gate-rail/`.
 - Renamed `frontend/src/types/missionControl.ts` → `frontend/src/types/gateRail.ts`.
-- Renamed `frontend/src/data/missionControlData.ts` → `frontend/src/data/gateRailData.ts`, and refactored `Topbar.tsx` and `BeforeAfterScrubber.tsx` to consume canonical `services/mockData.ts` + `utils/pipelineTime.ts`.
+- Renamed `frontend/src/data/missionControlData.ts` → `frontend/src/data/gateRailData.ts`, refactored `Topbar.tsx` and `BeforeAfterScrubber.tsx` to consume canonical `services/mockData.ts` + `utils/pipelineTime.ts`, and subsequently removed unused `frontend/src/data/gateRailData.ts` with user approval.
 - Renamed all `frontend/src/pages/` directories from PascalCase to `lowercase-kebab-case` (`overview`, `pipeline-runs`, `findings`, `fix-checklist`, `stage-analysis`, `runtime-policy`, `evidence`).
+- Deleted approved unwanted/unused files: `files.zip` (stray archive), `frontend/src/components/common/PlaceholderEmptyState.tsx` (orphan M3–M7 placeholder), `frontend/src/data/gateRailData.ts` (unused duplicate), and `docs/screenshots/.gitkeep` (empty placeholder superseded by `test-results/screenshots/`).
 
-### 5.2 Flagged Under "Needs My Approval" (Untouched Awaiting User Confirmation)
-1. **Stray archive (`files.zip`)** at repository root (`d:\DevSecops\files.zip`, untracked/ignored by `*.zip`): appears to be an old leftover archive; recommend deletion.
-2. **Orphaned component (`frontend/src/components/common/PlaceholderEmptyState.tsx`)**: tracked file with zero imports anywhere in the codebase since M7 completed all 7 real views; recommend deletion.
-3. **Orphaned duplicate data file (`frontend/src/data/gateRailData.ts`)**: tracked file with zero remaining consumers after decoupling `Topbar.tsx` and `BeforeAfterScrubber.tsx` onto `services/mockData.ts`; duplicates sample metrics already guarded by `test_contract_drift.py`; recommend deletion.
-4. **Non-conforming doc filename (`docs/design/DESIGN_BRIEF_v2.md`)**: does not follow `NN-UPPER-KEBAB.md`; recommend renaming to `docs/design/11-DESIGN-BRIEF-V2.md` (or `14-DESIGN-BRIEF-V2.md`) and updating links.
-5. **Unused `.gitkeep` (`docs/screenshots/.gitkeep`)**: Playwright saves verified PNGs to `test-results/screenshots/`; recommend removing `docs/screenshots/` if not used for static doc embeds.
+### 5.2 Remaining Convention Note
+- **Non-conforming doc filename (`docs/design/DESIGN_BRIEF_v2.md`)**: kept intact as design history; does not follow `NN-UPPER-KEBAB.md`.
