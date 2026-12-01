@@ -233,12 +233,12 @@ $env:PYTHONPATH = "backend"
 ```
 *(In a populated NVD workspace: **61 passed, 97% coverage**. In a clean clone before running `app.nvd load`, `test_cve_real_data_2021_log4shell` skips cleanly: **60 passed, 1 skipped**.)*
 
-### Frontend Type-Check, Lint, Unit Tests (22 Suites, 113 Tests) & Build
+### Frontend Type-Check, Lint, Unit Tests with Coverage (22 Suites, 113 Tests) & Build
 ```powershell
 Set-Location frontend
 npm run type-check
 npm run lint
-npm test
+npm run test:coverage
 npm run build
 Set-Location ..
 ```
@@ -277,10 +277,12 @@ Set-Location frontend; npm audit; Set-Location ..
 - [`docs/02-PROJECT-BRIEF.md`](docs/02-PROJECT-BRIEF.md) — Problem statement, toolchain, and academic baseline
 - [`docs/03-SYSTEM-ARCHITECTURE.md`](docs/03-SYSTEM-ARCHITECTURE.md) — Mermaid architecture diagrams and API contract
 - [`docs/04-DESIGN-SYSTEM.md`](docs/04-DESIGN-SYSTEM.md) — Visual tokens, typography, and WCAG contrast guide
-- [`docs/05-FOLDER-STRUCTURE.md`](docs/05-FOLDER-STRUCTURE.md) — Naming rules, folder tree, and complete 169-file inventory
+- [`docs/05-FOLDER-STRUCTURE.md`](docs/05-FOLDER-STRUCTURE.md) — Naming rules, folder tree, and complete 168-file inventory
 - [`docs/06-CODE-EXPLANATION.md`](docs/06-CODE-EXPLANATION.md) — Plain-English code walkthroughs and viva defense Q&A
 - [`docs/07-DEVELOPMENT-LOG.md`](docs/07-DEVELOPMENT-LOG.md) — Chronological engineering log (`DL-001` onward)
 - [`docs/08-DEPENDENCIES.md`](docs/08-DEPENDENCIES.md) — Dependency explanations and raw `npm audit` / `pip-audit` records
 - [`docs/09-MOCK-DATA-REGISTER.md`](docs/09-MOCK-DATA-REGISTER.md) — Inventory of sample vs. real NVD data consumers
 - [`docs/10-TEST-CASES-AND-RESULTS.md`](docs/10-TEST-CASES-AND-RESULTS.md) — Complete test register across Pytest, Vitest, Playwright, and Axe
+- [`docs/11-GLOSSARY.md`](docs/11-GLOSSARY.md) — Plain-English glossary of DevSecOps, security, and testing terms
+- [`docs/12-USER-GUIDE.md`](docs/12-USER-GUIDE.md) — Step-by-step user guide for shortcuts, 7 views, and simulators
 - [`docs/13-DOCS-PROTOCOL.md`](docs/13-DOCS-PROTOCOL.md) — Rules keeping documentation synchronized

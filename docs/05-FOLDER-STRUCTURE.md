@@ -78,6 +78,8 @@ DevSecops/
 │   ├── 08-DEPENDENCIES.md                  # Package justifications and raw npm/pip audit records
 │   ├── 09-MOCK-DATA-REGISTER.md            # Sample metric inventory and consumer traceability
 │   ├── 10-TEST-CASES-AND-RESULTS.md        # Master test register (Vitest, Pytest, Drift, Playwright, Axe)
+│   ├── 11-GLOSSARY.md                      # Plain-English DevSecOps & project glossary
+│   ├── 12-USER-GUIDE.md                    # Step-by-step plain-English UI & demo user guide
 │   ├── 13-DOCS-PROTOCOL.md                 # Permanent documentation governance protocol (renamed from DOCS_PROTOCOL.md)
 │   ├── design/
 │   │   └── DESIGN_BRIEF_v2.md              # [NON-CONFORMING NAME] Needs approval to rename to NN-UPPER-KEBAB.md
@@ -212,7 +214,7 @@ DevSecops/
 
 ---
 
-## 4. Complete Tracked File Inventory (166 Files)
+## 4. Complete Tracked File Inventory (168 Files)
 
 ### 4.1 Root, Config & Maintenance Scripts
 
@@ -272,6 +274,8 @@ DevSecops/
 | `docs/08-DEPENDENCIES.md` | Dependency rationales and verbatim `npm audit` / `pip-audit` records | Docs | Listed in `docs/00-INDEX.md` |
 | `docs/09-MOCK-DATA-REGISTER.md` | Canonical register of sample metrics and frontend/backend consumers | Docs | Listed in `docs/00-INDEX.md` |
 | `docs/10-TEST-CASES-AND-RESULTS.md` | Test specifications, coverage breakdowns, E2E/axe/sensitivity results | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/11-GLOSSARY.md` | Plain-English glossary of DevSecOps, security, cloud, and testing terms | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/12-USER-GUIDE.md` | Step-by-step user guide for shortcuts, 7 views, simulators, and flags | Docs | Listed in `docs/00-INDEX.md` |
 | `docs/13-DOCS-PROTOCOL.md` | Single-purpose documentation protocol & update matrix *(renamed from `DOCS_PROTOCOL.md`)* | Docs | Listed in `docs/00-INDEX.md` & referenced across docs |
 | `docs/design/DESIGN_BRIEF_v2.md` | Early GateRail visual/UI design brief specification | Docs | Listed in `docs/00-INDEX.md`; **non-conforming filename** |
 | `docs/review/B1-review.md` | Milestone B1 backend review pack | Docs | Listed in `docs/00-INDEX.md` |

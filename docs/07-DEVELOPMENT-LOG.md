@@ -1114,6 +1114,17 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-030] 2026-12-01T19:03:00+05:30 — Plain-English Docs Completion & E2E Traceability Hardening
+- **Type**: Feature / Documentation
+- **Milestone**: Close-Out Task Steps 3 & 4
+- **What was done**:
+  - **Expanded Playwright Assertions (`frontend/e2e/app.spec.ts`)**: Added explicit assertions for all 4 Overview KPI figures, light-mode & sidebar-expand reload persistence, Ctrl+K filtering visibility, and Before/After slider numeric value interpolation (`12 → 6 → 0` for CVEs; `31 → 17 → 3` for Checkov). Confirmed `git grep disableRules` returns 0 matches.
+  - **Completed Missing Plain-English Documentation**: Created `docs/11-GLOSSARY.md` and `docs/12-USER-GUIDE.md`, structured `docs/13-DOCS-PROTOCOL.md` with the 7-section plain-English template (`In one sentence`, `Who this is for`, `The simple explanation`, `The details`, `How to check it yourself`, `Key terms`, `Where to go next`), and updated `docs/00-INDEX.md`, `docs/05-FOLDER-STRUCTURE.md` (`168` tracked files), and `README.md`.
+- **Verification**:
+  - `npx playwright test e2e/app.spec.ts`: 7 passed; `scripts/verify_docs.py`: 0 broken links, 0 unlisted docs, 0 placeholders.
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](08-DEPENDENCIES.md) per `13-DOCS-PROTOCOL.md`.

@@ -1,6 +1,18 @@
 # Documentation Protocol (one-time migration, then permanent rules)
 
-## Goal
+## In one sentence
+This protocol ensures every project document lives in one clear place under `docs/`, stays synchronized via the update matrix, and stays easy to verify automatically.
+
+## Who this is for
+- Developers and AI agents making changes to code, tests, dependencies, or documentation.
+- Project reviewers verifying that docs accurately reflect what is built in the repository.
+
+## The simple explanation
+Instead of piling all notes into a single messy file, GateRail stores each topic (architecture, folder inventory, tests, dependencies, glossary, user guide) in one numbered file (`NN-UPPER-KEBAB.md`). Whenever code changes, the update matrix tells you exactly which document to update so nothing drifts out of date.
+
+## The details
+
+### Goal
 All documentation lives in ONE folder, `docs/`, with ONE file per purpose. Nothing important is buried in chat or in one giant file.
 
 ## Target structure
@@ -61,3 +73,16 @@ Purpose, where it is used, inputs (props or arguments), data source, how it work
 
 ## Review pack
 At the end of every milestone, create `docs/review/M{n}-review.md` (150 lines at most): goal, commit hash, files changed with a one-line purpose, key decisions and deviations, results of type-check, lint, tests and build, npm audit summary, and anything uncertain. No source code.
+
+## How to check it yourself
+Run the automated link, index, and placeholder checker from the repository root:
+```powershell
+.\backend\.venv\Scripts\python.exe scripts/verify_docs.py
+```
+
+## Key terms
+`Single Source of Truth`, `Update Matrix`, `NN-UPPER-KEBAB.md`, `Review Pack`, `Append-Only Log`.
+
+## Where to go next
+- Browse the full file index in [`00-INDEX.md`](00-INDEX.md).
+- Look up project terminology in [`11-GLOSSARY.md`](11-GLOSSARY.md) or UI walkthroughs in [`12-USER-GUIDE.md`](12-USER-GUIDE.md).

@@ -71,9 +71,12 @@ test.describe('GateRail End-to-End Functional Suite', () => {
     await expect(page.locator('html')).toHaveClass(/dark/);
     await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible();
 
-    // Reset state back to light & expanded
+    // Reset state back to light & expanded and confirm reload remembers it
     await page.getByRole('button', { name: 'Switch to light mode' }).click();
     await page.getByRole('button', { name: 'Expand sidebar' }).click();
+    await page.reload();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+    await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
   });
 
   test('Ctrl+K command palette opens, filters, navigates, closes on Escape, and restores focus', async ({ page }) => {
@@ -95,10 +98,11 @@ test.describe('GateRail End-to-End Functional Suite', () => {
     await expect(dialog).toBeHidden();
     await expect(themeBtn).toBeFocused();
 
-    // Re-open, type query, navigate to Findings
+    // Re-open, type query to filter commands, navigate to Findings
     await page.keyboard.press('Control+k');
     await expect(dialog).toBeVisible();
     await searchInput.fill('Findings');
+    await expect(dialog.getByText('Compliance Evidence')).toBeHidden();
     await page.keyboard.press('Enter');
 
     await expect(dialog).toBeHidden();
@@ -120,9 +124,17 @@ test.describe('GateRail End-to-End Functional Suite', () => {
   test('Overview KPI values, +6m 33s overhead, Gate Rail replay (#42 & #41), and Before/After slider work', async ({ page }) => {
     await page.goto('/');
 
-    // KPI values & +6m 33s
+    // Explicit Overview KPI values & +6m 33s
     const kpiCards = page.getByTestId('kpi-card');
     await expect(kpiCards).toHaveCount(4);
+    await expect(kpiCards.nth(0)).toContainText('Critical CVEs');
+    await expect(kpiCards.nth(0)).toContainText('100% eliminated');
+    await expect(kpiCards.nth(1)).toContainText('Leaked Secrets');
+    await expect(kpiCards.nth(1)).toContainText('Zero in release');
+    await expect(kpiCards.nth(2)).toContainText('Misconfigurations');
+    await expect(kpiCards.nth(2)).toContainText('90.3% eliminated');
+    await expect(kpiCards.nth(3)).toContainText('Pipeline Duration');
+    await expect(kpiCards.nth(3)).toContainText('7m 05s');
     await expect(page.getByText('+6m 33s overhead')).toBeVisible();
     await expect(page.getByTestId('gate-time-pill')).toContainText('+6m 33s');
 
@@ -136,17 +148,26 @@ test.describe('GateRail End-to-End Functional Suite', () => {
     await page.getByTestId('replay-run-button').click();
     await expect(page.getByTestId('gate-status-message')).toContainText('Stopped at Trivy', { timeout: 15_000 });
 
-    // Before/After slider changes numbers and headline
+    // Before/After slider changes both interpolated metric numbers and headline
     const slider = page.getByLabel('Compare baseline before versus pipeline after');
+    const cveRow = page.getByTestId('metric-row-cves');
+    const iacRow = page.getByTestId('metric-row-misconfigs');
+
     await slider.fill('0');
     await expect(page.getByTestId('scrubber-headline')).toHaveText('0 of 55');
+    await expect(cveRow).toContainText('12');
+    await expect(iacRow).toContainText('31');
 
     await slider.fill('50');
     await expect(page.getByTestId('scrubber-headline')).not.toHaveText('0 of 55');
     await expect(page.getByTestId('scrubber-headline')).not.toHaveText('52 of 55');
+    await expect(cveRow).toContainText('6');
+    await expect(iacRow).toContainText('17');
 
     await slider.fill('100');
     await expect(page.getByTestId('scrubber-headline')).toHaveText('52 of 55');
+    await expect(cveRow).toContainText('0');
+    await expect(iacRow).toContainText('3');
   });
 
   test('?simulate=loading shows skeleton and ?simulate=error shows error state with working retry', async ({ page }) => {
