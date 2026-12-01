@@ -14,13 +14,13 @@ This document serves as the single source of truth for all test specifications, 
 
 | Test Domain | Framework / Runner | Scope / Files | Test Cases | Passed | Failed | Coverage / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Backend Test Suite** | `pytest 8.3.4` + `pytest-cov 6.0.0` + `httpx` | 3 files (`test_api.py`, `test_contract_drift.py`, `test_nvd.py`) | **61** | **61** | **0** | **97% total statement coverage** (`543` stmts, `19` missed) |
-| **Frontend Unit Suite** | `vitest 3.2.7` + `@testing-library/react` | 22 suites (`*.test.ts` / `*.test.tsx`) | **113** | **113** | **0** | `@vitest/coverage-v8` not installed; 100% pass rate |
-| **Playwright E2E (Mock Mode)** | `@playwright/test 1.65.1` (Chromium) | `e2e/app.spec.ts` (`VITE_USE_MOCK_DATA=true`) | **7** | **7** | **0** | Full UI workflows, reload persistence, `?simulate=` modes |
+| **Backend Test Suite** | `pytest 9.2.0` + `pytest-cov 7.1.0` + `httpx` | 3 files (`test_api.py`, `test_contract_drift.py`, `test_nvd.py`) | **61** | **61** | **0** | **97% total statement coverage** (`543` stmts, `19` missed) |
+| **Frontend Unit Suite** | `vitest 5.1.2` + `@vitest/coverage-v8` + RTL | 22 suites (`*.test.ts` / `*.test.tsx`) | **113** | **113** | **0** | **74.96% stmts / 75.46% lines** V8 coverage across `src/` |
+| **Playwright E2E (Mock Mode)** | `@playwright/test 1.65.1` (Chromium) | `e2e/app.spec.ts` (`VITE_USE_MOCK_DATA=true`) | **7** | **7** | **0** | All 7 routes, persistence, `Ctrl+K`, bell, KPIs, replay, slider, `?simulate=` |
 | **Playwright E2E (Real Mode)** | `@playwright/test 1.65.1` (Chromium) | `e2e/app.spec.ts` (`VITE_USE_MOCK_DATA=false` + Uvicorn) | **8** | **8** | **0** | Live FastAPI integration + live NIST NVD CVE-2021-44228 lookup |
-| **Accessibility Audit** | `@axe-core/playwright 4.14.1` | `e2e/accessibility.spec.ts` | **42 scans** | **42** | **0** | 7 routes × 2 themes (light/dark) × 3 widths (1440/768/390px) |
+| **Accessibility Audit** | `@axe-core/playwright 4.14.1` | `e2e/accessibility.spec.ts` | **42 scans** | **42** | **0** | 7 routes × 2 themes (light/dark) × 3 widths (1440/768/390px); 0 disabled rules |
 | **Responsive Screenshots** | `@playwright/test 1.65.1` | `e2e/screenshots.spec.ts` | **21 PNGs** | **21** | **0** | Saved to `test-results/screenshots/` |
-| **Docs Integrity Script** | Python (`scripts/verify_docs.py`) | All non-ignored repo `.md` files | **All MD** | **All** | **0** | 0 broken links, 0 `file://` URLs, 0 unlisted docs, 0 placeholders |
+| **Docs Integrity Script** | Python (`scripts/verify_docs.py`) | All non-ignored repo `.md` files | **26 MD** | **26** | **0** | 0 broken links, 0 `file://` URLs, 0 unlisted docs, 0 placeholders |
 
 > **Lowest-Covered Backend Files (`pytest-cov`):**
 > - `backend/app/nvd/loader.py` — **90%** (missing lines: `96, 186-194, 197, 203, 223`, live NIST network download stream loops intentionally mocked offline)
@@ -94,7 +94,7 @@ All 41 unit and integration tests pass cleanly without live external network req
 | `src/pages/stage-analysis/__tests__/StageAnalysisPage.test.tsx` | 5 | **PASSED** | 7-tool tabs, Checkov remaining backlog bar, `?tool=` deep-linking, and error retry. |
 | `src/pages/runtime-policy/__tests__/RuntimePolicyPage.test.tsx` | 6 | **PASSED** | 5 attack presets, live Cosign toggle evaluation, Pod YAML preview, and admission log filter. |
 | `src/pages/evidence/__tests__/EvidencePage.test.tsx` | 6 | **PASSED** | 4 KPI cards, 7 audit rows, category filters, payload inspector modal, and error retry. |
-| **Total Frontend Unit Tests** | **113** | **ALL PASSED** | **22 suites, 0 failed** *(Note: `@vitest/coverage-v8` not installed)* |
+| **Total Frontend Unit Tests** | **113** | **ALL PASSED** | **22 suites, 0 failed (`@vitest/coverage-v8`: 74.96% Stmts, 75.46% Lines)** |
 
 ---
 

@@ -2,7 +2,7 @@
  * Vitest Test Setup
  * Extends test assertions with DOM-specific matchers from jest-dom.
  */
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 // Polyfill window.matchMedia for JSDOM environment
 Object.defineProperty(window, 'matchMedia', {
@@ -20,7 +20,7 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 // Polyfill ResizeObserver for Recharts in JSDOM environment
-global.ResizeObserver = class ResizeObserver {
+globalThis.ResizeObserver = class ResizeObserver {
   observe() {}
   unobserve() {}
   disconnect() {}

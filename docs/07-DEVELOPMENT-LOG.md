@@ -1125,6 +1125,16 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-031] 2026-12-01T19:07:00+05:30 — Performance: Route-Level Code Splitting & Vitest 5 Type-Check Fix
+- **Type**: Refactor / Fix
+- **Milestone**: Close-Out Task Step 5
+- **What was done**:
+  - **Route Splitting (`frontend/src/App.tsx`, `frontend/src/components/layout/AppShell.tsx`)**: Converted all 7 route imports to `React.lazy(...)` using a shared `lazyPage()` helper and wrapped `<Outlet />` inside `<Suspense>` with existing `<SkeletonLoader />` fallback (`data-testid="route-suspense-fallback"`). Reduced the initial `index.js` entry bundle from `941.28 kB` (`266.91 kB` gzip) down to `313.35 kB` (`99.52 kB` gzip) with per-route chunks (`9.03 kB`–`42.72 kB`) and zero >500 kB Vite warnings.
+  - **Vitest 5 Type-Check Fix (`frontend/package.json`, `tsconfig.app.json`, `vite.config.ts`, `src/test/setup.ts`)**: Switched `npm run type-check` from root `tsc --noEmit` (which skipped project references) to `tsc -b`, switched `vite.config.ts` to `defineConfig` from `vitest/config`, imported `@testing-library/jest-dom/vitest`, and used `globalThis.ResizeObserver` in `src/test/setup.ts`.
+  - Synchronized `docs/06-CODE-EXPLANATION.md` and `docs/10-TEST-CASES-AND-RESULTS.md` ahead of the final clean-tree verification commit.
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](08-DEPENDENCIES.md) per `13-DOCS-PROTOCOL.md`.

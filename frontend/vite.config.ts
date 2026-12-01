@@ -2,8 +2,7 @@
  * Vite Configuration for DevSecOps Security Operations Dashboard.
  * Configures React plugin, Tailwind CSS v4 Vite integration, and Vitest test environment.
  */
-/// <reference types="vitest" />
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 

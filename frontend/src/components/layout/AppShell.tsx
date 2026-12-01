@@ -8,11 +8,12 @@
  * - Accessible Command Palette dialog
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { CommandPalette } from './CommandPalette';
+import { SkeletonLoader } from '../common/SkeletonLoader';
 import { safeStorage } from '../../utils/storage';
 
 const SIDEBAR_COLLAPSED_KEY = 'gaterail_sidebar_collapsed';
@@ -58,7 +59,16 @@ export const AppShell: React.FC = () => {
           className="flex-1 w-full max-w-full px-4 py-6 sm:px-8 sm:py-8 overflow-x-hidden"
         >
           <div className="mx-auto w-full max-w-[1440px] min-w-0">
-            <Outlet />
+            <Suspense
+              fallback={
+                <div className="space-y-6 animate-fade-in" data-testid="route-suspense-fallback">
+                  <SkeletonLoader className="h-12" />
+                  <SkeletonLoader className="h-32" count={2} />
+                </div>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

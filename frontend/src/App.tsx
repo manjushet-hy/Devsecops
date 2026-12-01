@@ -1,22 +1,44 @@
 /**
  * App Root Component
- * Sets up client-side routing across all 7 dashboard views inside the SOC AppShell.
+ * Sets up route-level React.lazy code splitting across all 7 dashboard views inside AppShell.
  * Wraps the entire tree with ThemeProvider to support dark/light theming.
  */
 
-import React from 'react';
+import React, { lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AppShell } from './components/layout/AppShell';
 
-// Page Views
-import { OverviewPage } from './pages/overview/OverviewPage';
-import { PipelineRunsPage } from './pages/pipeline-runs/PipelineRunsPage';
-import { FindingsPage } from './pages/findings/FindingsPage';
-import { StageAnalysisPage } from './pages/stage-analysis/StageAnalysisPage';
-import { FixChecklistPage } from './pages/fix-checklist/FixChecklistPage';
-import { RuntimePolicyPage } from './pages/runtime-policy/RuntimePolicyPage';
-import { EvidencePage } from './pages/evidence/EvidencePage';
+function lazyPage<T extends Record<string, React.ComponentType>>(
+  loader: () => Promise<T>,
+  exportName: keyof T
+) {
+  return lazy(async () => {
+    const mod = await loader();
+    return { default: mod[exportName] };
+  });
+}
+
+// Route-split page views
+const OverviewPage = lazyPage(() => import('./pages/overview/OverviewPage'), 'OverviewPage');
+const PipelineRunsPage = lazyPage(
+  () => import('./pages/pipeline-runs/PipelineRunsPage'),
+  'PipelineRunsPage'
+);
+const FindingsPage = lazyPage(() => import('./pages/findings/FindingsPage'), 'FindingsPage');
+const StageAnalysisPage = lazyPage(
+  () => import('./pages/stage-analysis/StageAnalysisPage'),
+  'StageAnalysisPage'
+);
+const FixChecklistPage = lazyPage(
+  () => import('./pages/fix-checklist/FixChecklistPage'),
+  'FixChecklistPage'
+);
+const RuntimePolicyPage = lazyPage(
+  () => import('./pages/runtime-policy/RuntimePolicyPage'),
+  'RuntimePolicyPage'
+);
+const EvidencePage = lazyPage(() => import('./pages/evidence/EvidencePage'), 'EvidencePage');
 
 export const App: React.FC = () => {
   return (
@@ -42,4 +64,3 @@ export const App: React.FC = () => {
 };
 
 export default App;
-
