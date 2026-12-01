@@ -1087,6 +1087,21 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-028] 2026-12-01T18:48:00+05:30 — Fix: Security Vulnerability Upgrades & Frontend Coverage Setup
+- **Type**: Fix
+- **Milestone**: Close-Out Task Step 1
+- **What was done**:
+  - **Backend (`backend/requirements.txt` & `.venv`)**: Upgraded `fastapi` (`0.115.8` → `0.165.0`), `starlette` (`0.45.3` → `1.10.0`), `pytest` (`8.3.4` → `9.2.0`), and `pytest-cov` (`6.0.0` → `7.1.0`), plus `pip` (`26.3`) and `setuptools` (`84.2.1`) inside `backend/.venv`. Eliminated all **8** `requirements.txt` advisories (`PYSEC-2026-1845`, `PYSEC-2026-161`, `248`, `249`, `1941`, `1942`, `2280`, `2281`) and **11** `.venv` build-tool advisories.
+  - **Frontend (`frontend/package.json` & `vite.config.ts`)**: Ran `npm audit fix`, upgraded `vitest` (`^5.1.2`) and `typescript-eslint` (`^8.74.0`), and installed approved `@vitest/coverage-v8` (`^5.1.2`) with `test:coverage` script and V8 coverage configuration in `vite.config.ts`. Eliminated all **11** npm advisories (`8 moderate`, `3 critical`).
+- **Verification**:
+  - `pip-audit -r backend/requirements.txt`: `No known vulnerabilities found` (down from `8`).
+  - `npm audit`: `found 0 vulnerabilities` (down from `11`).
+  - `pytest backend/tests`: `61 passed`; `npm run type-check`, `npm run lint`, and `npm run test:coverage` (`22 suites, 113 tests, 74.96% statement coverage`): all passed.
+- **Risks, limits or follow-ups**:
+  - Clean-room setups should run `python -m pip install --upgrade pip setuptools` if `pip-audit` scans base Python `.venv` packages outside `-r backend/requirements.txt`.
+
+---
+
 ## 3. Dependency Table
 
 > **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](08-DEPENDENCIES.md) per `13-DOCS-PROTOCOL.md`.
