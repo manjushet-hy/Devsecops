@@ -18,7 +18,6 @@ export const Logo: React.FC<LogoProps> = ({ collapsed = false, className = '' })
     <Link
       to="/"
       className={`group flex items-center gap-3 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg p-1 ${className}`}
-      aria-label="GateRail Home"
     >
       {/* Original Shield-Gate SVG Mark */}
       <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 shadow-md shadow-blue-500/20 ring-1 ring-white/20">

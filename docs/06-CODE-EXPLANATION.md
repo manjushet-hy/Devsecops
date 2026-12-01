@@ -2,7 +2,7 @@
 
 > **Product Name:** GateRail · DevSecOps Policy-as-Code  
 > **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
-> **Last updated:** Milestone M1 (Docs Migration), commit pending
+> **Last updated:** End-to-End Audit & E2E Hardening
 
 This document provides a technical walkthrough for each frontend component, hook, and module in GateRail, designed specifically to help the student explain and defend the implementation during an academic viva defense.
 
@@ -13,7 +13,7 @@ This document provides a technical walkthrough for each frontend component, hook
 - **Where Used**: `OverviewPage.tsx`.
 - **Inputs (Props)**:
   - `onRunChange?: (run: PipelineRun) => void` (optional callback notifying parent of run selection).
-- **Data Source**: `src/data/missionControlData.ts` (`GATE_STAGES`, `PIPELINE_RUNS`, `BASELINE_RUN_SECONDS`).
+- **Data Source**: `src/services/mockData.ts` (`MOCK_STAGES`, `MOCK_RUNS`, `BASELINE_SECONDS`).
 - **How It Works**:
   1. On mount or run selection, initializes the 6 nodes to `idle` state and resets the moving glowing packet to stage 0 (0%).
   2. Sequential animation loop advances through each gate sequentially (duration scaled by stage seconds or step interval).
@@ -28,7 +28,7 @@ This document provides a technical walkthrough for each frontend component, hook
   - Replay button has explicit focus rings and `aria-label`.
   - Run switcher chips use semantic `<button type="button" aria-pressed={...}>`.
   - Respects `prefers-reduced-motion` by immediately rendering final gate outcomes without sequential delay.
-- **Tests**: `src/components/mission-control/__tests__/GateRail.test.tsx` (5 tests covering rendering, node states, duration accumulation, failure halting, and baseline skipping).
+- **Tests**: `src/components/gate-rail/__tests__/GateRail.test.tsx` (5 tests covering rendering, node states, duration accumulation, failure halting, and baseline skipping).
 - **Viva Defense Question & Answer**:
   - *Question*: "Why does your pipeline add +6m 33s to build execution, and how do you justify that overhead to a DevOps team?"
   - *Answer*: "The baseline build without security checks takes only 32 seconds, but releases 12 critical CVEs and 4 plaintext secrets into production. The 6-minute security checks (primarily Trivy container scanning and OWASP ZAP dynamic testing) automate compliance, eliminating 52 vulnerabilities before deployment and saving hundreds of hours of post-breach incident response."
@@ -41,7 +41,7 @@ This document provides a technical walkthrough for each frontend component, hook
 - **Inputs (Props)**:
   - `initialProgress?: number` (starting slider position between 0 and 1, defaults to 0 with glide animation).
   - `onProgressChange?: (progress: number, eliminated: number, total: number) => void`.
-- **Data Source**: `src/data/missionControlData.ts` (`TRACKED_METRICS`).
+- **Data Source**: `src/services/mockData.ts` (`MOCK_TRACKED_METRICS`).
 - **How It Works**:
   1. Renders an accessible `<input type="range" min="0" max="100" />`.
   2. Dynamically calculates interpolated values for each of the 5 tracked metrics: `current = Math.round(before - (before - after) * (val / 100))`.
@@ -53,7 +53,7 @@ This document provides a technical walkthrough for each frontend component, hook
 - **Accessibility Notes**:
   - Slider input has explicit `aria-label`, `aria-valuemin="0"`, `aria-valuemax="100"`, `aria-valuenow`, and descriptive `aria-valuetext`.
   - Includes a visually hidden semantic HTML `<table>` (`.sr-only`) containing all 5 metrics, tools, baseline, and remediated values for screen reader users.
-- **Tests**: `src/components/mission-control/__tests__/BeforeAfterScrubber.test.tsx` (4 tests covering headline derivation, 50% intermediate position, and table rendering).
+- **Tests**: `src/components/gate-rail/__tests__/BeforeAfterScrubber.test.tsx` (4 tests covering headline derivation, 50% intermediate position, and table rendering).
 - **Viva Defense Question & Answer**:
   - *Question*: "Why are 3 misconfigurations still present in the remediated after state instead of 0?"
   - *Answer*: "Checkov initially detected 31 misconfigurations. 28 were remediated by hardening Terraform configurations and Kubernetes manifests. The remaining 3 represent documented, low-risk operational exceptions (e.g. read-only filesystem waivers for specific logging sidecars) configured as accepted risks, demonstrating real-world policy governance rather than unrealistic zero-tolerance."
@@ -131,7 +131,7 @@ This document provides a technical walkthrough for each frontend component, hook
 ## 8. `RemediationDonutRings.tsx` (Per-Tool Remediation Donut Rings)
 - **Purpose**: Displays the percentage of vulnerabilities remediated for each security tool as an SVG circular progress ring.
 - **Where Used**: `OverviewPage.tsx`, `StageAnalysisPage.tsx`.
-- **Data Source**: Derived directly from `TRACKED_METRICS` in `missionControlData.ts`.
+- **Data Source**: Derived directly from `TRACKED_METRICS` (`SummaryResponse.trackedMetrics`) via `mockData.ts` / `/api/summary`.
 - **How It Works**:
   1. Computes percentage: `Math.round(((before - after) / before) * 100)`.
   2. Renders SVG `<circle>` with `strokeDasharray` equal to circumference ($2\pi r$) and `strokeDashoffset` scaled to percentage.
@@ -304,7 +304,7 @@ Milestone B2 introduces a dedicated National Vulnerability Database (NVD) mirror
 
 ---
 
-## 18. Pipeline Runs & Security Gates View (`frontend/src/pages/PipelineRuns/`)
+## 18. Pipeline Runs & Security Gates View (`frontend/src/pages/pipeline-runs/`)
 
 Milestone M3 implements the dedicated CI/CD execution audit page, visualizing runs (#42 down to #38 baseline), duration progression, gate-by-gate stage execution, and actionable developer advice for failed gates.
 
@@ -342,7 +342,7 @@ Milestone M3 implements the dedicated CI/CD execution audit page, visualizing ru
 
 ---
 
-## 19. Findings Catalog & Fix Checklist (`frontend/src/pages/Findings/` & `FixChecklist/`)
+## 19. Findings Catalog & Fix Checklist (`frontend/src/pages/findings/` & `fix-checklist/`)
 
 Milestone M4 delivers the developer-facing remediation workflow: the searchable multi-tool Findings Catalog (`/findings`) with live NIST NVD intelligence modals, and the prioritized, persistent Remediation Fix Checklist (`/checklist`).
 
@@ -382,7 +382,7 @@ Milestone M4 delivers the developer-facing remediation workflow: the searchable 
 
 ---
 
-## 20. Pipeline Stage Analysis View (`frontend/src/pages/StageAnalysis/`)
+## 20. Pipeline Stage Analysis View (`frontend/src/pages/stage-analysis/`)
 
 Milestone M5 implements the per-tool deep dive audit page (`/stages`), delivering comprehensive technical visibility into all 7 security scanners (Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, and OWASP ZAP).
 
@@ -436,7 +436,7 @@ Milestone M5 implements the per-tool deep dive audit page (`/stages`), deliverin
 
 ---
 
-## 21. Runtime Policy Simulator & Admission Log (`frontend/src/pages/RuntimePolicy/`)
+## 21. Runtime Policy Simulator & Admission Log (`frontend/src/pages/runtime-policy/`)
 
 Milestone M6 implements the interactive Kyverno Runtime Policy Simulator and Cluster Admission Decision Log (`/policy`), bringing runtime Policy-as-Code (PaC) enforcement into the dashboard.
 
@@ -490,7 +490,7 @@ Milestone M6 implements the interactive Kyverno Runtime Policy Simulator and Clu
 
 ---
 
-## 22. Compliance Evidence & Audit Registry (`frontend/src/pages/Evidence/`)
+## 22. Compliance Evidence & Audit Registry (`frontend/src/pages/evidence/`)
 
 Milestone M7 implements the official **Compliance Evidence & Audit Registry** view (`/evidence`), providing a central regulatory audit trail for Run #42. It delivers machine-readable security reports, cryptographic container signatures, SARIF logs, and an interactive artifact inspector modal.
 
@@ -545,3 +545,12 @@ Milestone M7 implements the official **Compliance Evidence & Audit Registry** vi
 
 
 
+
+---
+
+## 23. End-to-End Verification, Contract Parity & Accessibility Hardening
+- **Tailwind v4 Class-Based Dark Mode (`frontend/src/index.css`)**: Added `@custom-variant dark (&:where(.dark, .dark *));` so toggling `.dark` on `document.documentElement` activates every `dark:*` utility consistently alongside CSS custom properties.
+- **Contract Drift Guard (`backend/tests/test_contract_drift.py`)**: Compiles and evaluates `frontend/src/services/mockData.ts` using Vite's local `esbuild` binary and asserts exact parity with `backend/app/data/sample_data.py` across KPIs, 6 stage durations, runs `#38`–`#42`, findings, policy decisions, evidence items, and stage analyses.
+- **Keyboard Focus Restoration & Retry Hygiene (`CommandPalette.tsx`, `ErrorState.tsx`)**: `CommandPalette` captures `document.activeElement` when opened and restores focus when dismissed with `Escape`; `ErrorState` strips `?simulate=error` from browser history before invoking `onRetry()`.
+- **Accessible Tables & Contrast (`LatestRunsCard.tsx`, `AdmissionLogTable.tsx`, `FindingsPage.tsx`, `ToolMetricsOverview.tsx`)**: Added keyboard-focusable `/runs` navigation links in `LatestRunsCard`, a sortable Decision header button in `AdmissionLogTable`, explicit switch labels (`aria-label`) in `PolicySimulator`, and WCAG AA-compliant small-text shades validated across all 42 `@axe-core/playwright` scans.
+- **Automated Documentation Verification (`scripts/verify_docs.py`)**: Scans every Markdown file for broken relative links, hardcoded `file://` URLs, missing entries in `docs/00-INDEX.md`, and unfinished placeholder tokens.

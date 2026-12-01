@@ -40,6 +40,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
 
@@ -90,7 +92,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
       description: 'Kyverno admission log and interactive policy simulator',
       icon: <Lock className="h-4 w-4" />,
       category: 'Pages',
-      action: () => navigate('/runtime-policy'),
+      action: () => navigate('/policy'),
     },
     {
       id: 'page-evidence',
@@ -116,12 +118,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
     cmd.description.toLowerCase().includes(query.toLowerCase())
   );
 
-  // Focus input and reset query when opened
+  // Focus input and reset query when opened; restore focus when closed
   useEffect(() => {
     if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+      wasOpenRef.current = true;
       setQuery('');
       setSelectedIndex(0);
       setTimeout(() => inputRef.current?.focus(), 50);
+    } else if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const target = previousFocusRef.current;
+      previousFocusRef.current = null;
+      if (target && document.contains(target)) {
+        setTimeout(() => target.focus(), 0);
+      }
     }
   }, [isOpen]);
 
@@ -188,6 +199,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
+            aria-label="Search commands or pages"
             placeholder="Type a command or jump to page... (Esc to close)"
             className="h-12 w-full bg-transparent px-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder-slate-500"
           />

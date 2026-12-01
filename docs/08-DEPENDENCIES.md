@@ -1,83 +1,101 @@
-# Dependencies Manifest
+# Dependencies and Security Audit Log
 
 > **Product Name:** GateRail · DevSecOps Policy-as-Code  
 > **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
-> **Last updated:** Milestone B1 (Contract-First FastAPI Backend & Pinned Dependencies)  
-> **Status:** All dependencies strictly pinned and audited
+> **Last updated:** End-to-End Audit & E2E Hardening  
+> **Protocol:** [`13-DOCS-PROTOCOL.md`](13-DOCS-PROTOCOL.md)
 
-This document catalogs every runtime, development, and system dependency utilized by GateRail across both the **Frontend** and **Backend**, along with architectural justifications, licenses, and security audit logs.
-
----
-
-## 1. Runtime & System Environment
-- **Node.js**: `v22.21.0` (LTS baseline: Node 20+)
-- **npm**: `10.9.4`
-- **Python**: `3.11.9` (Compatible with Python 3.10+)
-- **Virtual Environment**: Python `venv` (`backend/.venv`)
-- **Tailwind CSS**: `tailwindcss@4.3.4` with `@tailwindcss/vite@4.3.4` (Tailwind CSS v4 native Vite integration, no postcss/tailwind config files)
-- **PowerShell**: Windows 10/11 native PowerShell (all npm, python, and pytest scripts cross-platform)
+This document lists every direct dependency in the frontend (`frontend/package.json`) and backend (`backend/requirements.txt`, `backend/requirements-dev.txt`), explains why each was chosen, and records the latest raw vulnerability audit findings.
 
 ---
 
-## 2. Backend Dependencies (`backend/requirements.txt`)
+## 1. Frontend Dependencies (`frontend/package.json`)
 
-All backend dependencies are strictly pinned with exact versions (`==`) to ensure deterministic builds and reproducibility for viva defense demonstrations.
+### 1.1 Runtime Dependencies
 
-| Package | Pinned Version | License | Purpose | Why Chosen Over Alternatives |
-| :--- | :--- | :--- | :--- | :--- |
-| `fastapi` | `0.115.8` | MIT | Core API framework | Modern, high-performance async Python web framework with native OpenAPI/Swagger generation and seamless Pydantic v2 data validation. Chosen over Flask (lacks native async, manual validation) and Django (unnecessary heavy ORM overhead for contract-first REST microservice). |
-| `uvicorn` | `0.34.0` | BSD-3-Clause | ASGI web server | Lightning-fast ASGI web server implementation based on uvloop and httptools. Standards-compliant runtime for hosting FastAPI applications. |
-| `pydantic` | `2.10.6` | MIT | Domain data validation & typing | Rust-backed (pydantic-core) type validation providing 1:1 parity with frontend TypeScript models. Enforces field types and automatic OpenAPI schema serialization. |
-| `pydantic-settings` | `2.7.1` | MIT | Configuration & environment parsing | Declarative settings model reading environment variables from `.env` with type coercion for CORS origins, host, and port. |
-| `httpx` | `0.28.1` | BSD-3-Clause | HTTP client for test suite | Next-generation async and sync HTTP client used by Starlette `TestClient` to execute end-to-end integration tests without opening network ports. |
-| `pytest` | `8.3.4` | MIT | Automated testing framework | Powerful, extensible testing framework with detailed failure diagnostics, test discovery, and fixture dependency injection. |
-| `pytest-cov` | `6.0.0` | MIT | Code coverage measurement | Pytest plugin for coverage.py enabling automated line coverage auditing and missing line reporting. Target >= 90% coverage for mission-critical packages. |
-
----
-
-## 3. Frontend Production & Development Dependencies (`frontend/package.json`)
-
-| Package | Purpose | Why Chosen Over Alternatives | Installed Version |
+| Package | Version | License | Purpose in GateRail |
 | :--- | :--- | :--- | :--- |
-| `react` | Core UI component model | Declarative component model, robust hooks ecosystem, and virtual DOM state rendering. | `19.3.1` |
-| `react-dom` | React DOM renderer | Renders React components to browser DOM nodes. | `19.3.1` |
-| `react-router-dom` | Client-side routing | Declarative client-side routing across all 7 views with active link states and URL synchronization. | `7.18.5` |
-| `recharts` | Responsive SVG charts | Declarative, component-based SVG charting library tailored for pipeline execution metrics and duration trends. | `3.11.0` |
-| `lucide-react` | Semantic SVG icons | Tree-shakeable, lightweight icons essential for SOC indicators and WCAG non-color severity badges. | `0.475.0` |
-| `@fontsource-variable/inter` | Variable UI typography | Clean, modern SaaS aesthetic (Linear/Vercel standard) self-hosted with variable axes. | `5.3.0` |
-| `@fontsource-variable/jetbrains-mono` | Monospace typography | High legibility for commit hashes, paths, code, and tabular numbers across metrics. | `5.3.0` |
-| `vite` | Build tool & dev server | Native ES modules, sub-second HMR, fast production bundling, and zero Webpack configuration overhead. | `6.1.0` |
-| `@vitejs/plugin-react` | Vite React integration | Enables Fast Refresh and JSX/TSX transformations using Babel/SWC. | `4.7.0` |
-| `tailwindcss` | Utility CSS framework | Version 4: CSS-first configuration, instant compilation, and low runtime footprint. | `4.3.4` |
-| `@tailwindcss/vite` | Tailwind v4 Vite plugin | Official Vite plugin for Tailwind v4: eliminates need for postcss.config.js and tailwind.config.js. | `4.3.4` |
-| `typescript` | Static type checker | Enforces strict compile-time types for domain models and UI props, eliminating runtime type errors. | `5.9.3` |
-| `@types/react` | React TypeScript types | Type declarations for React components, hooks, and synthetic events. | `19.3.0` |
-| `@types/react-dom` | React DOM TypeScript types | Type declarations for DOM mounting and client APIs. | `19.3.0` |
-| `@types/node` | Node.js TypeScript types | Type definitions for Node runtime APIs used in tooling configurations. | `22.20.5` |
-| `eslint` | Linter | Static code analysis enforcing clean code patterns and preventing security bugs. | `9.39.5` |
-| `typescript-eslint` | TypeScript ESLint tooling | Allows ESLint to parse and lint TypeScript files with strict type-aware rules. | `8.72.1` |
-| `eslint-plugin-react-hooks` | React Hooks linter | Enforces the Rules of Hooks (dependencies, calling conventions). | `5.2.0` |
-| `eslint-plugin-jsx-a11y` | Accessibility linter | Flags WCAG compliance violations in JSX markup at compile time. | `6.10.2` |
-| `prettier` | Opinionated code formatter | Enforces deterministic formatting across all files. | `3.9.10` |
-| `vitest` | Unit & component test runner | Blazing-fast test runner sharing Vite's pipeline, eliminating double-transpilation. | `3.2.7` |
-| `jsdom` | Headless browser DOM | Emulates browser DOM APIs in Node for Testing Library execution. | `26.1.0` |
-| `@testing-library/react` | Component testing library | Tests React components from the end-user perspective rather than implementation details. | `16.3.3` |
-| `@testing-library/jest-dom` | DOM matcher assertions | Extends Vitest `expect` with custom DOM assertions (`toBeInTheDocument`, etc.). | `6.9.1` |
-| `@testing-library/user-event` | User event simulator | Accurately simulates real user clicks, keyboard navigation, and focus events. | `14.6.8` |
+| `react` | `^19.0.0` | MIT | Core UI component library and state hooks. |
+| `react-dom` | `^19.0.0` | MIT | DOM rendering engine for the React client application. |
+| `react-router-dom` | `^7.1.5` | MIT | Client-side routing across all 7 operational views (`/`, `/runs`, `/findings`, `/checklist`, `/stages`, `/policy`, `/evidence`). |
+| `recharts` | `^3.11.0` | MIT | Responsive SVG chart library rendering the pipeline duration trend chart on `/runs`. |
+| `lucide-react` | `^0.475.0` | ISC | Clean 1.5px stroke icon set pairing icons with semantic status and severity labels. |
+| `@fontsource-variable/inter` | `^5.3.0` | OFL-1.1 | Self-hosted variable UI sans-serif font (no external Google Fonts CDN dependency). |
+| `@fontsource-variable/jetbrains-mono` | `^5.3.0` | OFL-1.1 | Self-hosted variable monospace font for CVEs, git commit SHAs, YAML, and SHA-256 digests. |
+
+### 1.2 Development & Verification Dependencies
+
+| Package | Version | License | Purpose in GateRail |
+| :--- | :--- | :--- | :--- |
+| `vite` | `^6.1.0` (built `7.3.7` runtime) | MIT | Development server (`127.0.0.1:5173`) and Rollup production bundler. |
+| `@vitejs/plugin-react` | `^4.3.4` | MIT | Fast Refresh and JSX compilation transform for Vite. |
+| `tailwindcss` | `^4.0.6` | MIT | CSS-first utility styling framework (`@theme` and `@custom-variant dark` tokens in `src/index.css`). |
+| `@tailwindcss/vite` | `^4.0.6` | MIT | First-party Vite compiler plugin for Tailwind CSS v4. |
+| `typescript` | `^5.7.3` | Apache-2.0 | Strict compile-time type checker (`tsc --noEmit` / `tsc -b`). |
+| `@types/react` | `^19.0.8` | MIT | TypeScript definitions for React 19. |
+| `@types/react-dom` | `^19.0.3` | MIT | TypeScript definitions for React DOM 19. |
+| `@types/node` | `^22.13.1` | MIT | Node.js type definitions for Vite config, Playwright config, and CLI test utilities. |
+| `vitest` | `^3.0.5` (`3.2.7` installed) | MIT | Fast JSDOM unit and component test runner (`22` suites, `113` tests). *(Note: `@vitest/coverage-v8` is not installed.)* |
+| `@testing-library/react` | `^16.2.0` | MIT | User-centric DOM testing utilities for React components. |
+| `@testing-library/jest-dom` | `^6.6.3` | MIT | Semantic DOM matchers (`toBeInTheDocument`, `toHaveAttribute`). |
+| `@testing-library/user-event` | `^14.6.1` | MIT | Realistic keyboard and click interaction simulator in unit tests. |
+| `jsdom` | `^26.0.0` | MIT | Lightweight DOM implementation for Vitest headless component tests. |
+| `eslint` | `^9.20.0` | MIT | Static code quality and flat configuration linter (`eslint .`). |
+| `typescript-eslint` | `^8.24.0` | MIT | TypeScript parser and lint rule plugins. |
+| `eslint-plugin-react-hooks` | `^5.1.0` | MIT | Enforces React Rules of Hooks and effect dependencies. |
+| `eslint-plugin-jsx-a11y` | `^6.10.2` | MIT | Compile-time WCAG accessibility linting for JSX elements and ARIA roles. |
+| `prettier` | `^3.5.0` | MIT | Deterministic code formatting (`singleQuote`, 2-space indent). |
+| `@playwright/test` | `^1.65.1` | Apache-2.0 | **Approved Dev Tool:** Real headless Chromium end-to-end browser verification in mock and live backend modes, plus responsive screenshots. |
+| `@axe-core/playwright` | `^4.14.1` | MPL-2.0 | **Approved Dev Tool:** Automated WCAG 2.1 AA accessibility scanning across all 7 pages, light/dark themes, and 1440/768/390px viewports. |
 
 ---
 
-## 4. Security Hygiene & Auditing Records
+## 2. Backend Python Dependencies (`backend/requirements.txt` & `backend/requirements-dev.txt`)
 
-### Frontend Audit (`npm audit`)
-- **Command Executed**: `npm audit` (within `frontend/`)
-- **Result**: `15 vulnerabilities (13 moderate, 2 critical)`
-- **Vulnerability Breakdown**:
-  - `tinypool` (Critical): Prototype pollution in worker thread options used internally by `vitest` in development.
-  - `minimatch` (Moderate): Glob amplification ReDoS risk used by development linter dependencies (`@eslint/config-array`).
-  - `@vitest/mocker` (Moderate): File read via redirect mock in vitest development runner.
-- **Risk Assessment**: All 15 vulnerabilities reside exclusively in devDependencies (`vitest` and `eslint`). Zero vulnerabilities exist in client-side production runtime bundles. Lockfile committed.
+### 2.1 Core & Test Dependencies (`backend/requirements.txt`)
 
-### Backend Audit (`pip audit` / Vulnerability Inspection)
-- **Toolchain**: Pinned dependencies evaluated against PyPI and GitHub Advisory Database.
-- **Result**: `0 known vulnerabilities` across FastAPI 0.115.8, Pydantic 2.10.6, Uvicorn 0.34.0, and HTTPX 0.28.1.
+| Package | Pinned / Installed | License | Purpose in GateRail |
+| :--- | :--- | :--- | :--- |
+| `fastapi` | `0.115.8` | MIT | REST API framework serving pipeline summaries, runs, findings, evidence, policy decisions, and NVD CVEs (`/docs`, `/redoc`). |
+| `uvicorn` | `0.34.0` | BSD-3-Clause | ASGI server running the FastAPI application (`uvicorn app.main:app`). |
+| `pydantic` | `2.10.6` | MIT | Strict schema validation and response serialization for all 14 FastAPI routes. |
+| `pydantic-settings` | `2.7.1` | MIT | Typed environment variable configuration (`ALLOWED_ORIGINS`, `NVD_DATA_DIR`). |
+| `python-dotenv` | `1.2.4` | BSD-3-Clause | Reads optional `.env` overrides in local development. |
+| `httpx` | `0.28.1` | BSD-3-Clause | Async/sync HTTP client backing `fastapi.testclient.TestClient` and offline NVD downloader. |
+| `pytest` | `8.3.4` | MIT | Python test runner (`61` API, NVD, and contract-drift tests). |
+| `pytest-cov` | `6.0.0` | MIT | Statement coverage reporting across `backend/app` (`97%` total coverage). |
+
+### 2.2 Developer Security Audit Dependency (`backend/requirements-dev.txt`)
+
+| Package | Pinned Version | Purpose in GateRail |
+| :--- | :--- | :--- |
+| `pip-audit` | `2.9.0` | **Approved Dev Tool:** Queries the PyPA vulnerability database against `backend/requirements.txt` to detect known Python CVEs. |
+
+---
+
+## 3. Security & Vulnerability Audit Status
+
+### 3.1 Frontend `npm audit` (Latest Verification)
+Command: `cd frontend; npm audit` (Exit code `1`, `11 vulnerabilities (8 moderate, 3 critical)` — all inside **development/test toolchain** transitive dependencies; zero runtime production bundle vulnerabilities reported):
+
+- `@vitest/mocker <=4.1.11` (`moderate`): `GHSA-82fw-gwwq-j7x9`, `GHSA-qxg6-89mg-rqv8` (`vitest` transitive dev dependency; fix requires `npm audit fix --force` upgrading `vitest` to `5.1.2`).
+- `cross-spawn 7.0.0 - 7.0.6` (`critical`): `GHSA-ghv9-86vm-4v8m` (Windows batch spawning issue; non-breaking `npm audit fix` available).
+- `minimatch 7.0.0 - 11.0.0` (`moderate`): `GHSA-g3hv-75wg-m249` (inside `@typescript-eslint/typescript-estree`; non-breaking `npm audit fix` available).
+- `tinypool <=2.1.1` (`critical`): `GHSA-5gmw-xhrv-c9v3`, `GHSA-85c8-ppgw-ccpr` (`vitest` transitive worker pool; fix requires breaking upgrade to `vitest@5.1.2`).
+
+### 3.2 Backend `pip-audit -r backend/requirements.txt` (Latest Verification)
+Command: `.\backend\.venv\Scripts\pip-audit.exe -r backend/requirements.txt` (Exit code `1`, `Found 8 known vulnerabilities in 2 packages`):
+
+| Package | Installed Version | Vulnerability ID | Fix Version(s) | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `pytest` | `8.3.4` | `PYSEC-2026-1845` | `9.0.3` | Dev/test runner only (not deployed at runtime). |
+| `starlette` | `0.45.3` | `PYSEC-2026-161` | `1.0.1` | Transitive dependency pinned via `fastapi==0.115.8`. |
+| `starlette` | `0.45.3` | `PYSEC-2026-249` | `1.3.1` | Transitive dependency pinned via `fastapi==0.115.8`. |
+| `starlette` | `0.45.3` | `PYSEC-2026-248` | `1.3.0` | Transitive dependency pinned via `fastapi==0.115.8`. |
+| `starlette` | `0.45.3` | `PYSEC-2026-1942` | `0.49.1` | Transitive dependency pinned via `fastapi==0.115.8`. |
+| `starlette` | `0.45.3` | `PYSEC-2026-1941` | `0.47.2` | Transitive dependency pinned via `fastapi==0.115.8`. |
+| `starlette` | `0.45.3` | `PYSEC-2026-2281` | `1.1.0` | Transitive dependency pinned via `fastapi==0.115.8`. |
+| `starlette` | `0.45.3` | `PYSEC-2026-2280` | `1.1.0` | Transitive dependency pinned via `fastapi==0.115.8`. |
+
+> [!NOTE]
+> Upgrading `fastapi`/`starlette`, `pytest`, or `vitest` (`npm audit fix --force`) is deferred pending explicit approval because it changes locked dependency versions outside this audit task.

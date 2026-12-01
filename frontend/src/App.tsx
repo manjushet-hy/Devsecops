@@ -10,13 +10,13 @@ import { ThemeProvider } from './context/ThemeContext';
 import { AppShell } from './components/layout/AppShell';
 
 // Page Views
-import { OverviewPage } from './pages/Overview/OverviewPage';
-import { PipelineRunsPage } from './pages/PipelineRuns/PipelineRunsPage';
-import { FindingsPage } from './pages/Findings/FindingsPage';
-import { StageAnalysisPage } from './pages/StageAnalysis/StageAnalysisPage';
-import { FixChecklistPage } from './pages/FixChecklist/FixChecklistPage';
-import { RuntimePolicyPage } from './pages/RuntimePolicy/RuntimePolicyPage';
-import { EvidencePage } from './pages/Evidence/EvidencePage';
+import { OverviewPage } from './pages/overview/OverviewPage';
+import { PipelineRunsPage } from './pages/pipeline-runs/PipelineRunsPage';
+import { FindingsPage } from './pages/findings/FindingsPage';
+import { StageAnalysisPage } from './pages/stage-analysis/StageAnalysisPage';
+import { FixChecklistPage } from './pages/fix-checklist/FixChecklistPage';
+import { RuntimePolicyPage } from './pages/runtime-policy/RuntimePolicyPage';
+import { EvidencePage } from './pages/evidence/EvidencePage';
 
 export const App: React.FC = () => {
   return (

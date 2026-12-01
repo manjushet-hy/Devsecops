@@ -116,7 +116,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {sections.map((section) => (
             <div key={section.title} className="space-y-1">
               {!isCollapsed && (
-                <div className="px-3 pb-1.5 text-[10px] font-bold tracking-wider text-slate-400 uppercase dark:text-slate-500">
+                <div className="px-3 pb-1.5 text-[10px] font-bold tracking-wider text-slate-600 uppercase dark:text-slate-400">
                   {section.title}
                 </div>
               )}

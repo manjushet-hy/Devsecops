@@ -174,3 +174,44 @@ def test_cors_preflight_disallowed_origin(client: TestClient):
     )
     assert response.headers.get("access-control-allow-origin") != "http://malicious-site.com"
 
+
+def test_cors_get_allowed_and_disallowed_origin(client: TestClient):
+    """GET requests honor strict CORS origin whitelist."""
+    ok_res = client.get("/api/health", headers={"Origin": "http://localhost:5173"})
+    assert ok_res.status_code == 200
+    assert ok_res.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+    bad_res = client.get("/api/health", headers={"Origin": "https://attacker.invalid"})
+    assert bad_res.status_code == 200
+    assert bad_res.headers.get("access-control-allow-origin") is None
+
+
+def test_runs_malformed_and_hostile_inputs(client: TestClient):
+    """GET /api/runs/{id} safely rejects non-integer, very long, SQLi, and traversal inputs."""
+    hostile_ids = [
+        "A" * 512,
+        "42; DROP TABLE runs--",
+        "' OR '1'='1",
+        "../../etc/passwd",
+        "..%2F..%2Fetc%2Fpasswd",
+        "-999999999999",
+    ]
+    for bad_id in hostile_ids:
+        res = client.get(f"/api/runs/{bad_id}")
+        assert res.status_code in (404, 422), f"Unexpected status {res.status_code} for {bad_id}"
+
+
+def test_cves_malformed_and_hostile_inputs(client: TestClient):
+    """GET /api/cves/{cve_id} rejects very long IDs, SQLi, and path traversal safely."""
+    hostile_cves = [
+        "CVE-2021-" + "9" * 500,
+        "CVE-2021-44228' OR '1'='1",
+        "../../nvd.sqlite",
+        "CVE-9999-9999;SELECT * FROM sqlite_master",
+        "not-a-cve",
+    ]
+    for bad_cve in hostile_cves:
+        res = client.get(f"/api/cves/{bad_cve}")
+        assert res.status_code in (404, 422), f"Unexpected status {res.status_code} for {bad_cve}"
+
+

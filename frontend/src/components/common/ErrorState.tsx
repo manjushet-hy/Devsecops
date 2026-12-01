@@ -21,6 +21,15 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
   onRetry,
   className = '',
 }) => {
+  const handleRetry = () => {
+    if (typeof window !== 'undefined' && window.location.search.includes('simulate=error')) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('simulate');
+      window.history.replaceState({}, '', url.toString());
+    }
+    onRetry?.();
+  };
+
   return (
     <div
       role="alert"
@@ -39,7 +48,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
           <Button
             variant="outline"
             size="sm"
-            onClick={onRetry}
+            onClick={handleRetry}
             icon={<RefreshCw className="h-3.5 w-3.5" />}
           >
             Retry Request

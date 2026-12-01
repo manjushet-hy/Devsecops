@@ -38,10 +38,10 @@ export const QuickLinkCard: React.FC<QuickLinkCardProps> = ({
           <Icon className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="font-bold text-sm text-slate-900 group-hover:text-blue-600 dark:text-slate-100 dark:group-hover:text-blue-400 transition-colors truncate">
+          <h2 className="font-bold text-sm text-slate-900 group-hover:text-blue-600 dark:text-slate-100 dark:group-hover:text-blue-400 transition-colors truncate">
             {title}
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug truncate">
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-snug truncate">
             {subtitle}
           </p>
         </div>

@@ -97,7 +97,7 @@ export const RemediationDonutRings: React.FC<RemediationDonutRingsProps> = ({
                   <span className="font-mono text-base font-extrabold tabular-nums text-slate-900 dark:text-slate-100">
                     {ring.percentage}%
                   </span>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500">
+                  <span className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400">
                     Fixed
                   </span>
                 </div>
@@ -105,13 +105,13 @@ export const RemediationDonutRings: React.FC<RemediationDonutRingsProps> = ({
 
               {/* Label and Tool Details Below */}
               <div className="mt-2.5">
-                <h4 className="font-semibold text-xs text-slate-900 dark:text-slate-200 truncate max-w-[120px]">
+                <h3 className="font-semibold text-xs text-slate-900 dark:text-slate-200 truncate max-w-[120px]">
                   {ring.category}
-                </h4>
-                <p className="font-mono text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                </h3>
+                <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                   {ring.tool}
                 </p>
-                <p className="font-mono text-[10px] text-slate-400 dark:text-slate-500 mt-0.5">
+                <p className="font-mono text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">
                   {ring.before} ➔ {ring.after}
                 </p>
               </div>

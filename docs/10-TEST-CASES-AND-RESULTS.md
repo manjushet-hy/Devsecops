@@ -2,166 +2,115 @@
 
 > **Product Name:** GateRail · DevSecOps Policy-as-Code  
 > **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
-> **Last updated:** Milestone M7 (Compliance Evidence Registry & Final Verification)  
-> **Status:** All Backend & Frontend Suites Passing (100% Pass Rate, 96% Backend Coverage)
+> **Last updated:** End-to-End Audit & E2E Hardening  
+> **Protocol:** [`13-DOCS-PROTOCOL.md`](13-DOCS-PROTOCOL.md)  
+> **Status:** All Backend, Contract Drift, Frontend Unit, Playwright E2E (Mock & Real), Axe WCAG (42 scans), and Docs Checks Passing
 
-This document serves as the single source of truth for all test specifications, validation fixtures, contract checks, and execution results across both the **FastAPI backend** and **React TypeScript frontend**. It records test cases, assertions, mock data schemas, and real API verification logs.
+This document serves as the single source of truth for all test specifications, validation fixtures, contract drift checks, end-to-end browser tests, accessibility audits, and execution results across GateRail.
 
 ---
 
 ## 1. Executive Testing Summary
 
-| Test Domain | Framework / Runner | Total Test Files | Total Test Cases | Passed | Failed | Execution Time | Coverage |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Backend Test Suite** | `pytest 8.3.4` + `pytest-cov 6.0.0` + `httpx` | 2 files (`test_api.py`, `test_nvd.py`) | 53 | 53 | 0 | 0.58s | **96%** |
-| **Frontend Test Suite** | `vitest 3.2.7` + `@testing-library/react` | 22 suites | 113 | 113 | 0 | ~17.5s | 100% Pass |
-| **Total Test Suite** | Combined Backend & Frontend | **24 files** | **166 tests** | **166** | **0** | **~18.1s** | **100% Pass Rate** |
+| Test Domain | Framework / Runner | Scope / Files | Test Cases | Passed | Failed | Coverage / Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Backend Test Suite** | `pytest 8.3.4` + `pytest-cov 6.0.0` + `httpx` | 3 files (`test_api.py`, `test_contract_drift.py`, `test_nvd.py`) | **61** | **61** | **0** | **97% total statement coverage** (`543` stmts, `19` missed) |
+| **Frontend Unit Suite** | `vitest 3.2.7` + `@testing-library/react` | 22 suites (`*.test.ts` / `*.test.tsx`) | **113** | **113** | **0** | `@vitest/coverage-v8` not installed; 100% pass rate |
+| **Playwright E2E (Mock Mode)** | `@playwright/test 1.65.1` (Chromium) | `e2e/app.spec.ts` (`VITE_USE_MOCK_DATA=true`) | **7** | **7** | **0** | Full UI workflows, reload persistence, `?simulate=` modes |
+| **Playwright E2E (Real Mode)** | `@playwright/test 1.65.1` (Chromium) | `e2e/app.spec.ts` (`VITE_USE_MOCK_DATA=false` + Uvicorn) | **8** | **8** | **0** | Live FastAPI integration + live NIST NVD CVE-2021-44228 lookup |
+| **Accessibility Audit** | `@axe-core/playwright 4.14.1` | `e2e/accessibility.spec.ts` | **42 scans** | **42** | **0** | 7 routes × 2 themes (light/dark) × 3 widths (1440/768/390px) |
+| **Responsive Screenshots** | `@playwright/test 1.65.1` | `e2e/screenshots.spec.ts` | **21 PNGs** | **21** | **0** | Saved to `test-results/screenshots/` |
+| **Docs Integrity Script** | Python (`scripts/verify_docs.py`) | All non-ignored repo `.md` files | **All MD** | **All** | **0** | 0 broken links, 0 `file://` URLs, 0 unlisted docs, 0 placeholders |
+
+> **Lowest-Covered Backend Files (`pytest-cov`):**
+> - `backend/app/nvd/loader.py` — **90%** (missing lines: `96, 186-194, 197, 203, 223`, live NIST network download stream loops intentionally mocked offline)
+> - `backend/app/main.py` — **94%** (line `53`, `__main__` Uvicorn runner block)
+> - `backend/app/nvd/repository.py` — **94%** (lines `90-92, 147-148`, defensive error/close fallbacks)
+> - `backend/app/config.py` — **95%** (line `30`, empty origin string fallback)
+> *(All router files, Pydantic schema files, and `sample_data.py` are at **100%** statement coverage.)*
 
 ---
 
-## 2. Backend API Test Suite (`backend/tests/test_api.py`)
+## 2. Backend API & Hostile Input Suite (`backend/tests/test_api.py` — 15 Tests)
 
-The backend test suite validates that every FastAPI endpoint conforms strictly to the Pydantic schemas in `backend/app/models/schemas.py`, responds with HTTP 200/404 as expected, and enforces strict CORS policy.
-
-| Test ID | Endpoint / Scenario | HTTP Method | Target Schema | Key Assertions | Execution Result |
+| Test ID | Endpoint / Scenario | HTTP Method | Target Schema | Key Assertions | Result |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TC-BE-01** | `/api/health` | `GET` | `HealthResponse` | Status 200; `status="ok"`, `service="gaterail-backend"`, `version="1.0.0"`, `mode="static sample data"`, ISO timestamp present. | **PASSED** (0.01s) |
-| **TC-BE-02** | `/api/summary` | `GET` | `MetricSummary` | Status 200; 4 KPIs, 6 stages, 5 tracked metrics, 5 tool remediations; headline `totalTracked=55`, `totalEliminated=52`, `percentage=94.5%`; latestRun #42. | **PASSED** (0.01s) |
-| **TC-BE-03** | `/api/runs` | `GET` | `List[Run]` | Status 200; exactly 5 runs returned (#42 to #38); run #42 passed, run #41 failed at stage index 2, run #38 baseline with failedStageIndex -2. | **PASSED** (0.01s) |
-| **TC-BE-04** | `/api/runs/42` | `GET` | `Run` | Status 200; run #42 attributes match: `status="Passed"`, `commitHash="a7c92e1"`, `branch="main"`, `failedStageIndex=-1`. | **PASSED** (0.01s) |
-| **TC-BE-05** | `/api/runs/41` | `GET` | `Run` | Status 200; run #41 failure attributes match: `status="Failed"`, `failedStageIndex=2`, `failedAt="Trivy (Container CVE)"`. | **PASSED** (0.01s) |
-| **TC-BE-06** | `/api/runs/999` (404 Case) | `GET` | `HTTPException` | Status 404; JSON response contains descriptive detail: `"Run #999 not found in execution history"`. | **PASSED** (0.01s) |
-| **TC-BE-07** | `/api/findings` | `GET` | `List[Finding]` | Status 200; 8 findings returned; severities include Critical, High, Medium, Low; status values include Open, Remediated. | **PASSED** (0.01s) |
-| **TC-BE-08** | `/api/policy-decisions`| `GET` | `List[PolicyDecision]` | Status 200; 5 Kyverno admission decisions returned; all `enforcedBy="Kyverno"`; contains both `Allowed` and `Blocked` decisions. | **PASSED** (0.01s) |
-| **TC-BE-09** | `/api/evidence` | `GET` | `List[EvidenceItem]` | Status 200; 5 compliance evidence artifacts returned; includes Cosign signatures, Trivy SARIF report, Checkov IaC JSON, ZAP HTML, and Kyverno audit log. | **PASSED** (0.01s) |
-| **TC-BE-10** | `/api/stage-analysis` | `GET` | `List[ToolAnalysis]` | Status 200; 7 tool analyses returned (Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, ZAP); includes pass rates, durations, common mistakes, and guidance. | **PASSED** (0.01s) |
-| **TC-BE-11** | CORS Preflight (Allowed) | `OPTIONS` | Preflight Header | Status 200; preflight from `http://localhost:5173` returns `access-control-allow-origin: http://localhost:5173`. | **PASSED** (0.01s) |
-| **TC-BE-12** | CORS Preflight (Disallowed) | `OPTIONS` | Preflight Header | Request from unauthorized origin (`http://malicious-site.com`) does not receive matching allow-origin header. | **PASSED** (0.01s) |
+| **TC-BE-01** | `/api/health` | `GET` | `HealthResponse` | Status 200; `status="ok"`, `service="gaterail-backend"`, `version="1.0.0"`, `mode="static sample data"`, ISO timestamp present. | **PASSED** |
+| **TC-BE-02** | `/api/summary` | `GET` | `MetricSummary` | Status 200; 4 KPIs, 6 stages, 5 tracked metrics, 5 tool remediations; `totalTracked=55`, `totalEliminated=52`, `percentage=94.5%`; latestRun #42. | **PASSED** |
+| **TC-BE-03** | `/api/runs` | `GET` | `List[Run]` | Status 200; 5 runs (#42 to #38); #42 passed, #41 failed at stage index 2, #38 baseline (`failedStageIndex=-2`). | **PASSED** |
+| **TC-BE-04** | `/api/runs/42` | `GET` | `Run` | Status 200; `status="Passed"`, `commitHash="a7c92e1"`, `branch="main"`, `failedStageIndex=-1`. | **PASSED** |
+| **TC-BE-05** | `/api/runs/41` | `GET` | `Run` | Status 200; `status="Failed"`, `failedStageIndex=2`, `failedAt="Trivy (Container CVE)"`. | **PASSED** |
+| **TC-BE-06** | `/api/runs/999` (404 Case) | `GET` | `HTTPException` | Status 404; detail `"Run #999 not found in execution history"`. | **PASSED** |
+| **TC-BE-07** | `/api/findings` | `GET` | `List[Finding]` | Status 200; 8 findings covering Critical/High/Medium/Low and Open/Remediated. | **PASSED** |
+| **TC-BE-08** | `/api/policy-decisions` | `GET` | `List[PolicyDecision]` | Status 200; 5 Kyverno admission decisions (`Allowed` & `Blocked`). | **PASSED** |
+| **TC-BE-09** | `/api/evidence` | `GET` | `List[EvidenceItem]` | Status 200; 7 compliance artifacts (Cosign, Trivy SARIF, Checkov JSON, SonarCloud, ZAP HTML, Kyverno log). | **PASSED** |
+| **TC-BE-10** | `/api/stage-analysis` | `GET` | `List[ToolAnalysis]` | Status 200; 7 tool analyses (Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, ZAP). | **PASSED** |
+| **TC-BE-11** | CORS Preflight (Allowed) | `OPTIONS` | Preflight Header | Status 200; origin `http://localhost:5173` returns matching `access-control-allow-origin`. | **PASSED** |
+| **TC-BE-12** | CORS Preflight (Disallowed) | `OPTIONS` | Preflight Header | Disallowed origin `http://malicious-site.com` receives no matching allow-origin header. | **PASSED** |
+| **TC-BE-13** | CORS Actual `GET` Origin Check | `GET` | CORS Header | `http://localhost:5173` accepted; `https://evil.example.com` receives no allow-origin header. | **PASSED** |
+| **TC-BE-14** | Hostile `/api/runs/{id}` Inputs | `GET` | Error Handling | Very long numeric ID (`9`×100 -> 404), non-numeric/SQL injection strings, path traversal strings (`..%2F..%2Fetc%2Fpasswd`) safely rejected (404/422, no 500). | **PASSED** |
+| **TC-BE-15** | Hostile `/api/cves/{id}` Inputs | `GET` | Error Handling | Very long IDs (`CVE-2021-`+`9`×500), SQLi payloads (`CVE-2021-44228' OR 1=1`), traversal strings safely rejected with `422` or `404` (no 500). | **PASSED** |
 
 ---
 
-## 3. Backend NVD Ingestion & CVE API Test Suite (`backend/tests/test_nvd.py`)
+## 3. Contract Drift Parity Suite (`backend/tests/test_contract_drift.py` — 5 Tests)
 
-| Test ID | Test Function Name | What It Proves | Result |
+Evaluates `frontend/src/services/mockData.ts` directly via Vite's `esbuild` bundler in memory and asserts 1:1 structural and numerical equality against `backend/app/data/sample_data.py`:
+
+| Test ID | Function Name | Verified Invariants | Result |
 | :--- | :--- | :--- | :--- |
-| **TC-NVD-01** | `test_metric_selection_hierarchy` | CVSS v3.1 is prioritized over v3.0, v4.0, and v2 | **PASSED** |
-| **TC-NVD-02** | `test_metric_selection_fallback_to_v30_v40_v2` | Deterministic fallback to v3.0, v4.0, or v2 when v3.1 is absent | **PASSED** |
-| **TC-NVD-03** | `test_metric_selection_primary_preference` | Primary NVD rating is preferred over Secondary CNA score for the same version | **PASSED** |
-| **TC-NVD-04** | `test_metric_selection_no_metrics` | Returns (None, None, None, None) safely when no metrics exist | **PASSED** |
-| **TC-NVD-05** | `test_to_row_english_description_selection` | Selects English description when multiple languages are present | **PASSED** |
-| **TC-NVD-06** | `test_to_row_cwe_extraction` | Extracts unique, sorted CWE weakness IDs (e.g. CWE-400, CWE-502) | **PASSED** |
-| **TC-NVD-07** | `test_to_row_cisa_exploited_flag` | Correctly flags CISA KEV exploitation and extracts date/name | **PASSED** |
-| **TC-NVD-08** | `test_id_validation_valid` | Standard CVE identifiers across years (1999–2026) are accepted | **PASSED** |
-| **TC-NVD-09** | `test_id_validation_lowercase` | Lowercase CVE inputs are accepted and normalized to uppercase | **PASSED** |
-| **TC-NVD-10** | `test_id_validation_too_short` | Rejects sequence numbers shorter than 4 digits with ValueError | **PASSED** |
-| **TC-NVD-11** | `test_id_validation_wrong_prefix` | Rejects non-CVE prefixes (GHSA, VULN) with ValueError | **PASSED** |
-| **TC-NVD-12** | `test_id_validation_injection_strings` | Rejects SQL injection payloads and path traversal attempts | **PASSED** |
-| **TC-NVD-13** | `test_resolve_feed_name_valid` | Resolves year feeds, recent, and modified to standard feed names | **PASSED** |
-| **TC-NVD-14** | `test_resolve_feed_name_refuses_all` | Explicitly refuses 'all' feed option with helpful message | **PASSED** |
-| **TC-NVD-15** | `test_resolve_feed_name_invalid_year_or_text` | Rejects out-of-range years (<1999 or future) and unknown strings | **PASSED** |
-| **TC-NVD-16** | `test_loader_successful_import` | Successfully imports a valid in-memory .xz archive fixture into SQLite | **PASSED** |
-| **TC-NVD-17** | `test_loader_idempotent_reimport` | Re-importing the same feed archive updates rows without duplicating | **PASSED** |
-| **TC-NVD-18** | `test_loader_corrupt_file` | Detects corrupt .xz archives and raises clean ValueError | **PASSED** |
-| **TC-NVD-19** | `test_loader_missing_file` | Raises FileNotFoundError when archive path does not exist | **PASSED** |
-| **TC-NVD-20** | `test_loader_wrong_structure` | Detects archives missing 'cve_items' and raises ValueError | **PASSED** |
-| **TC-NVD-21** | `test_loader_offline_network_failure` | Mocks network failure: raises ConnectionError with friendly message (NO NETWORK) | **PASSED** |
-| **TC-NVD-22** | `test_loader_404_not_found` | Mocks HTTP 404: raises FileNotFoundError with friendly message (NO NETWORK) | **PASSED** |
-| **TC-NVD-23** | `test_repository_read_only_and_not_found` | Querying missing DB or missing CVE returns None without crashing | **PASSED** |
-| **TC-NVD-24** | `test_repository_stats` | Accurately aggregates total count, severity breakdown, and KEV counts | **PASSED** |
-| **TC-NVD-25** | `test_cli_lookup_success` | CLI lookup prints formatted key-value pairs for found CVE | **PASSED** |
-| **TC-NVD-26** | `test_cli_lookup_not_found` | CLI lookup exits with code 1 and advice when CVE is missing | **PASSED** |
-| **TC-NVD-27** | `test_cli_stats` | CLI stats prints summary table of indexed CVEs | **PASSED** |
-| **TC-NVD-28** | `test_cli_load` | CLI load successfully invokes download, parse, and save pipeline | **PASSED** |
-| **TC-NVD-29** | `test_cli_main_help_and_errors` | CLI main prints usage on empty args and exits on unknown command | **PASSED** |
-| **TC-NVD-30** | `test_cve_endpoint_found` | `GET /api/cves/{cve_id}` returns 200 with CveDetail model | **PASSED** |
-| **TC-NVD-31** | `test_cve_endpoint_lowercase_accepted` | `GET /api/cves/cve-2021-44228` accepts lowercase and returns 200 | **PASSED** |
-| **TC-NVD-32** | `test_cve_endpoint_not_found_404` | `GET /api/cves/{cve_id}` returns 404 with helpful guidance when absent | **PASSED** |
-| **TC-NVD-33** | `test_cve_endpoint_invalid_422` | `GET /api/cves/{cve_id}` returns 422 for malformed or non-CVE IDs | **PASSED** |
-| **TC-NVD-34** | `test_cve_endpoint_sql_injection_rejected` | URL path SQL injection attempts are safely rejected with 422 | **PASSED** |
-| **TC-NVD-35** | `test_type_guards_and_empty_inputs` | Asserts non-string inputs and empty row saves are handled gracefully | **PASSED** |
-| **TC-NVD-36** | `test_download_feed_existing_file` | `download_feed` immediately returns when archive already exists | **PASSED** |
-| **TC-NVD-37** | `test_download_feed_http_error_500` | HTTP 500 error raises RuntimeError with status code | **PASSED** |
-| **TC-NVD-38** | `test_parse_feed_archive_bare_list_and_invalid_items` | Bare list root parsed; non-list cve_items rejected with ValueError | **PASSED** |
-| **TC-NVD-39** | `test_cli_error_branches` | CLI error paths (empty feeds, invalid feeds, download/parse errors) exit with code 1 | **PASSED** |
-| **TC-NVD-40** | `test_cli_main_dispatch` | Verifies `main()` dispatch for load, lookup, stats, and missing arguments | **PASSED** |
-| **TC-NVD-41** | `test_cve_real_data_2021_log4shell` | Real Log4Shell ground-truth assertions (score 10.0, CRITICAL, V31, CWE-502, KEV true, refs >= 100) | **PASSED** |
-
+| **TC-DRIFT-01** | `test_drift_tracked_metrics` | Critical CVEs (`12 -> 0`), Secrets (`4 -> 0`), Misconfigurations (`31 -> 3`), ZAP High Alerts (`5 -> 0`), Unsigned Images Deployed (`3 -> 0`). | **PASSED** |
+| **TC-DRIFT-02** | `test_drift_stages_and_durations` | Exact 6 stage IDs, labels, tool names, and durations summing to `+6m 33s` (`393s`) overhead and `7m 05s` (`425s`) total. | **PASSED** |
+| **TC-DRIFT-03** | `test_drift_runs_38_to_42` | Verbatim equality on runs `#42` down to `#38` (`status`, `durationSeconds`, `failedStageIndex`, `stages`). | **PASSED** |
+| **TC-DRIFT-04** | `test_drift_kpis_timing_and_summary` | Exact `MOCK_KPIS` (`changeText` & labels), `BASELINE_SECONDS`, `OVERHEAD_SECONDS`, and `MOCK_SUMMARY` headline (`52` of `55`, `94.5%`). | **PASSED** |
+| **TC-DRIFT-05** | `test_drift_findings_policies_evidence_and_stage_analysis` | Full verbatim equality on all 8 findings, 5 policy decisions, 7 evidence items, and 7 stage analyses. | **PASSED** |
 
 ---
 
-## 3. Frontend Unit & Integration Test Suites
+## 4. Backend NVD Ingestion & CVE API Suite (`backend/tests/test_nvd.py` — 41 Tests)
 
-Frontend tests are executed with Vitest and React Testing Library in a headless JSDOM environment.
-
-| Test File | Test Suite Focus | Test Cases | Status | Key Verifications |
-| :--- | :--- | :--- | :--- | :--- |
-| `src/services/__tests__/api.test.ts` | API Transport & Switching | 8 | **PASSED** | Mock vs real switching via `VITE_USE_MOCK_DATA`; no silent fallback; network errors throw explicit `ApiError`; 404 handling. |
-| `src/utils/__tests__/contrast.test.ts` | WCAG 2.1 AA Contrast Ratios | 31 | **PASSED** | Programmatic verification of all gradient tokens (blue, emerald, cyan, orange-red, amber) in light/dark modes (text >= 4.5:1, bold >= 3:1). |
-| `src/utils/__tests__/pipelineTime.test.ts` | Pipeline Timing Pure Functions | 4 | **PASSED** | Duration formatting (seconds -> mm:ss), baseline delta accumulation, and gate overhead calculation. |
-| `src/hooks/__tests__/useAsync.test.ts` | Asynchronous Data Hook | 2 | **PASSED** | Initial loading state transition, successful data resolution, error capture without component unmount crash. |
-| `src/pages/Overview/__tests__/OverviewPage.test.tsx` | Overview Dashboard Page | 3 | **PASSED** | Asynchronous hydration from services, KPI card rendering, lessons table accordion expansion. |
-| `src/components/mission-control/__tests__/GateRail.test.tsx` | GateRail Interactive Rail | 5 | **PASSED** | 6 gate nodes rendering, stage selection chip toggle, Replay animation state transitions, run time counter display. |
-| `src/components/mission-control/__tests__/BeforeAfterScrubber.test.tsx` | Before/After Scrubber | 4 | **PASSED** | Slider drag range (0% to 100%), metric interpolation across 5 security categories, headline summary calculation. |
-| `src/components/charts/__tests__/PipelineDurationChart.test.tsx` | Pipeline Duration Chart | 3 | **PASSED** | Area chart rendering, filter buttons (All / Passed / Failed), screen reader accessible data table fallback. |
-| `src/components/layout/__tests__/CommandPalette.test.tsx` | Global Command Palette | 1 | **PASSED** | Ctrl+K open/close toggle, fuzzy search filtering, route selection dispatch. |
-| `src/components/common/__tests__/KpiCard.test.tsx` | Metric KPI Cards | 1 | **PASSED** | Gradient backgrounds, count-up animation formatting, accessibility tooltip trigger. |
-| `src/components/common/__tests__/SeverityBadge.test.tsx` | Severity Indicators | 4 | **PASSED** | High-contrast badges for Critical, High, Medium, Low, Info severities with distinct icons. |
-| `src/components/common/__tests__/SampleDataBadge.test.tsx` | Data Provenance Badge | 1 | **PASSED** | Renders "Sample Data" banner with informative tooltip explaining static demo nature. |
-| `src/components/common/__tests__/SkeletonLoader.test.tsx` | Shimmer Loading Placeholders | 2 | **PASSED** | Accessible `role="status"`, `aria-busy="true"`, correct line counts and variants. |
-| `src/components/common/__tests__/EmptyState.test.tsx` | Zero-State Component | 2 | **PASSED** | Renders no-results icon, explanatory text, and optional action button. |
-| `src/components/common/__tests__/ErrorState.test.tsx` | Error State Component | 2 | **PASSED** | Renders error icon, failure description, and retry callback execution. |
-| `src/pages/PipelineRuns/__tests__/PipelineRunsPage.test.tsx` | Pipeline Runs Page & Stage Details | 5 | **PASSED** | Asynchronous hydration, outcome pill filtering (Passed vs Failed), branch search, 6-stage details expansion, Log4Shell failure remediation advice, and error retry flow. |
-| `src/pages/Findings/__tests__/FindingsPage.test.tsx` | Findings Catalog & Live NVD Modal | 6 | **PASSED** | Asynchronous loading, tool pill filtering (Trivy, Gitleaks, Checkov, SonarCloud, ZAP), severity filtering, search, live NVD intelligence modal trigger, and error recovery. |
-| `src/pages/FixChecklist/__tests__/FixChecklistPage.test.tsx` | Fix Checklist & Persistent Progress | 4 | **PASSED** | Asynchronous hydration, P0/P1/P2 priority grouping, completion progress bar calculation, checkbox toggling, Show Open Only filter, and reset to defaults. |
-| `src/pages/StageAnalysis/__tests__/StageAnalysisPage.test.tsx` | Stage Analysis & Tool Deep Dives | 5 | **PASSED** | Asynchronous loading skeleton, 7-tool tab switching, Checkov remaining backlog visualization, ?tool= URL deep-linking, and error recovery flow. |
-| `src/utils/__tests__/policyEvaluator.test.ts` | Kyverno Policy Evaluator & YAML Generator | 8 | **PASSED** | Validates all 4 Kyverno policies individually (signature, registry, non-root UID, privilege escalation), combined rejections, and Pod YAML formatting. |
-| `src/pages/RuntimePolicy/__tests__/RuntimePolicyPage.test.tsx` | Runtime Policy Page & Admission Log | 6 | **PASSED** | Asynchronous loading skeletons, KPI indicators, 5 preset switches, interactive toggle re-evaluations, Pod YAML manifest preview toggle, and decision log outcome filtering. |
-| `src/pages/Evidence/__tests__/EvidencePage.test.tsx` | Compliance Evidence & Audit Registry | 6 | **PASSED** | Asynchronous loading skeletons, 4 KPI indicators, 7 official artifact rows, search filtering, category pill filtering, raw payload inspector modal, and error recovery flow. |
-| **Total Frontend** | **22 Test Suites** | **113 Tests** | **ALL PASSED** | **100% Pass Rate** |
+All 41 unit and integration tests pass cleanly without live external network requests (`TC-NVD-01` through `TC-NVD-41`), covering CVSS v3.1/v3.0/v4.0/v2 hierarchy selection, Primary vs. Secondary preference, CWE extraction, CISA KEV flags, strict regex validation (`1999–2026` + injection guards), `.json.xz` parsing, idempotent SQLite upserts, offline HTTP error handling, CLI commands (`load`, `lookup`, `stats`), and real Log4Shell (`CVE-2021-44228`) ground-truth assertions (`10.0 CRITICAL`, `CWE-502`, KEV active).
 
 ---
 
-## 4. Live Backend Probe & Verification Results
+## 5. Frontend Unit & Integration Suites (22 Suites, 113 Tests)
 
-When `VITE_USE_MOCK_DATA=false` and `VITE_API_BASE_URL=http://localhost:8000`, the frontend connects directly to the FastAPI backend. Live probe execution log:
-
-```text
-Target: http://127.0.0.1:8000
-Server: uvicorn 0.34.0 (FastAPI 0.115.8, Python 3.11.9)
-
-[PROBE 1] GET /api/health
-Response: 200 OK
-Body: {"status":"ok","service":"gaterail-backend","version":"1.0.0","timestamp":"2026-11-23T03:45:04.054153+00:00","mode":"static sample data"}
-
-[PROBE 2] GET /api/summary
-Response: 200 OK
-Headline Total Eliminated: 52 of 55 (94.5%)
-KPI Count: 4
-Stages Count: 6
-
-[PROBE 3] GET /api/runs
-Response: 200 OK
-Total Runs: 5 (#42 down to #38)
-Latest Run (#42) Status: Passed
-Duration: 7m 05s
-
-[PROBE 4] GET /api/runs/42
-Response: 200 OK
-Run Message: "All six gates passed. The image was signed and admitted."
-```
+| Test File | Test Cases | Status | Key Verifications |
+| :--- | :--- | :--- | :--- |
+| `src/services/__tests__/api.test.ts` | 8 | **PASSED** | Mock vs real switching via `VITE_USE_MOCK_DATA`; zero silent fallback; explicit `ApiError`; 404 checks. |
+| `src/utils/__tests__/contrast.test.ts` | 31 | **PASSED** | Programmatic WCAG AA contrast ratios across light & dark color tokens. |
+| `src/utils/__tests__/pipelineTime.test.ts` | 4 | **PASSED** | Stage duration summation, baseline delta (`32s -> 7m 05s`), and `+6m 33s` overhead derivation. |
+| `src/utils/__tests__/policyEvaluator.test.ts` | 8 | **PASSED** | All 4 Kyverno admission rules individually & combined + Kubernetes Pod YAML serializer. |
+| `src/hooks/__tests__/useAsync.test.ts` | 2 | **PASSED** | Loading, resolution, and error recovery lifecycle. |
+| `src/components/common/__tests__/*` (6 suites) | 12 | **PASSED** | `Button`/`KpiCard`, `SeverityBadge`, `SampleDataBadge`, `SkeletonLoader`, `EmptyState`, `ErrorState`. |
+| `src/components/charts/__tests__/PipelineDurationChart.test.tsx` | 3 | **PASSED** | Duration trend chart render, filter toggles, and accessible screen-reader table. |
+| `src/components/gate-rail/__tests__/GateRail.test.tsx` | 5 | **PASSED** | All 6 gate stages, Run #42 full pass replay, and Run #41 Trivy halt + skipped downstream gates. |
+| `src/components/gate-rail/__tests__/BeforeAfterScrubber.test.tsx` | 4 | **PASSED** | Interactive slider interpolation (0%–100%), headline counts, and `+6m 33s` timing pill. |
+| `src/components/layout/__tests__/CommandPalette.test.tsx` | 1 | **PASSED** | `Ctrl+K` filtering and navigation action dispatch. |
+| `src/pages/overview/__tests__/OverviewPage.test.tsx` | 3 | **PASSED** | Async hydration, error retry, and lessons table viva accordions. |
+| `src/pages/pipeline-runs/__tests__/PipelineRunsPage.test.tsx` | 5 | **PASSED** | Outcome pill filters, branch/commit search, 6-stage details expansion, and error retry. |
+| `src/pages/findings/__tests__/FindingsPage.test.tsx` | 6 | **PASSED** | Multi-tool pill filters, severity/status filters, search, and live NVD modal integration. |
+| `src/pages/fix-checklist/__tests__/FixChecklistPage.test.tsx` | 4 | **PASSED** | P0/P1/P2 urgency grouping, progress bar updates, open-only filter, and error retry. |
+| `src/pages/stage-analysis/__tests__/StageAnalysisPage.test.tsx` | 5 | **PASSED** | 7-tool tabs, Checkov remaining backlog bar, `?tool=` deep-linking, and error retry. |
+| `src/pages/runtime-policy/__tests__/RuntimePolicyPage.test.tsx` | 6 | **PASSED** | 5 attack presets, live Cosign toggle evaluation, Pod YAML preview, and admission log filter. |
+| `src/pages/evidence/__tests__/EvidencePage.test.tsx` | 6 | **PASSED** | 4 KPI cards, 7 audit rows, category filters, payload inspector modal, and error retry. |
+| **Total Frontend Unit Tests** | **113** | **ALL PASSED** | **22 suites, 0 failed** *(Note: `@vitest/coverage-v8` not installed)* |
 
 ---
 
-## 5. Mock Data Register & Inventory Reference
+## 6. Playwright E2E & Accessibility Suites (`frontend/e2e/`)
 
-The mock and sample data inventory powering the dashboard is formally cataloged below:
+### 6.1 End-to-End Functional Verification (`e2e/app.spec.ts`)
+Executed against Playwright headless Chromium with cross-platform `webServer` launching Uvicorn (`127.0.0.1:18000`) and Vite (`127.0.0.1:15173`):
+1. **All 7 routes** (`/`, `/runs`, `/findings`, `/checklist`, `/stages`, `/policy`, `/evidence`): verified exact tab title (`<Page> · GateRail`), breadcrumb, `<h1>`, populated content, and zero console/page errors.
+2. **Sidebar & Theme Persistence**: collapsed sidebar state (`w-20`) and dark mode class (`dark` on `<html>`) persist across `page.reload()`.
+3. **Command Palette (`Ctrl+K`)**: opens dialog, filters typing, navigates to target view, closes on `Escape`, and returns keyboard focus to the trigger control.
+4. **Notification Bell**: toggles alert dropdown with failed run context.
+5. **Overview Core Mechanics**: validates KPI figures, `+6m 33s` gate overhead pill, Gate Rail replay on **#42** (`Passed`) and **#41** (stops at `Trivy`), and Before/After slider changing rendered numbers (`52 of 55` vs `0 of 55`).
+6. **Simulation Query Modes**: verifies `?simulate=loading` renders skeleton loaders (`role="status"` / `aria-busy="true"`) and `?simulate=error` displays the error boundary whose Retry button clears the flag and recovers content.
+7. **Keyboard Navigation**: verifies tab/enter keyboard movement across sidebar items.
+8. **Real Backend Mode (`PW_API_MODE=real`)**: 8/8 passing including live `GET /api/cves/CVE-2021-44228` inspection inside the Findings NVD modal.
 
-| Dataset | Backend Endpoint | Frontend Type / Model | Ground-Truth Baseline | Remediated Value | Delta / Elimination |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Critical CVEs** | `/api/summary` (trackedMetrics[0]) | `TrackedMetric` | 12 | 0 | 12 eliminated (100%) |
-| **Leaked Secrets** | `/api/summary` (trackedMetrics[1]) | `TrackedMetric` | 4 | 0 | 4 eliminated (100%) |
-| **IaC Misconfigurations** | `/api/summary` (trackedMetrics[2]) | `TrackedMetric` | 31 | 3 | 28 eliminated (90.3%) |
-| **ZAP DAST Alerts** | `/api/summary` (trackedMetrics[3]) | `TrackedMetric` | 5 | 0 | 5 eliminated (100%) |
-| **Unsigned Deployments**| `/api/summary` (trackedMetrics[4]) | `TrackedMetric` | 3 | 0 | 3 eliminated (100%) |
-| **Total Issues** | `/api/summary` (headline) | `HeadlineSummary` | **55 total** | **3 remaining** | **52 eliminated (94.5%)** |
-| **Pipeline Duration** | `/api/summary` (timing) | `PipelineTimingSummary` | 32s (baseline) | 7m 05s (run #42) | +6m 33s gate overhead |
+### 6.2 Accessibility Audit (`e2e/accessibility.spec.ts`) & Visual Screenshots (`e2e/screenshots.spec.ts`)
+- `@axe-core/playwright` scanned all **7 routes × 2 themes (`light`, `dark`) × 3 viewport widths (`1440`, `768`, `390px`) = 42 scans**: **0 violations** across WCAG 2.0/2.1 A/AA tags after remediating dark variant configuration, small-text contrast, interactive row semantics, heading hierarchy, and switch labeling.
+- `e2e/screenshots.spec.ts` captured all **21 full-page PNGs** into `test-results/screenshots/` (`<page>-light.png`, `<page>-dark.png`, `<page>-mobile.png`).

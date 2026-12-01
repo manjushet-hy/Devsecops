@@ -1051,15 +1051,40 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
 
 ---
 
+### [DL-026] 2026-12-01T15:00:00+05:30 — End-to-End Audit, Structure Cleanup, Playwright/Axe Verification & Docs Sync
+- **Type**: Refactor / Test Hardening / Documentation
+- **Milestone**: Post-M7 End-to-End Audit & Clean-Room Readiness
+- **What was done**:
+  - **Step 1 Structure & Naming Enforcement**:
+    - Renamed `docs/DOCS_PROTOCOL.md` → `docs/13-DOCS-PROTOCOL.md` and replaced broken `file://` and deleted milestone review links in `docs/00-INDEX.md`, `docs/01-AGENT-INSTRUCTIONS.md`, and `docs/07-DEVELOPMENT-LOG.md` pointers.
+    - Renamed legacy identifiers via `git mv`: `frontend/src/components/mission-control/` → `frontend/src/components/gate-rail/`, `frontend/src/types/missionControl.ts` → `frontend/src/types/gateRail.ts`, and `frontend/src/data/missionControlData.ts` → `frontend/src/data/gateRailData.ts`.
+    - Standardized all page folders under `frontend/src/pages/` to `lowercase-kebab-case` (`overview`, `pipeline-runs`, `findings`, `fix-checklist`, `stage-analysis`, `runtime-policy`, `evidence`) and updated imports across `App.tsx`, `Topbar.tsx`, `BeforeAfterScrubber.tsx`, and test suites.
+    - Decoupled `Topbar.tsx` and `BeforeAfterScrubber.tsx` from `gateRailData.ts` onto `services/mockData.ts` and `utils/pipelineTime.ts`, isolating `gateRailData.ts` and `PlaceholderEmptyState.tsx` as clean unreferenced items flagged under `"Needs my approval"`.
+  - **Step 2 Verification Hardening (Backend, Contract Drift, E2E, WCAG Axe, Security, Docs)**:
+    - Expanded `backend/tests/test_api.py` to 15 tests covering CORS `GET` allowed/disallowed origins and malformed/hostile inputs on `/api/runs/{id}` and `/api/cves/{id}`.
+    - Created `backend/tests/test_contract_drift.py` (5 checks comparing `backend/app/data/sample_data.py` against `frontend/src/services/mockData.ts`); fixed real drift detected in `MOCK_KPIS` (`changeText`), quote mismatches in `FND-005`/`006`/`008`, `POL-002`..`004`, and `Kyverno.howToAvoid`.
+    - Added approved dev dependencies (`@playwright/test ^1.65.1`, `@axe-core/playwright ^4.14.1`, `pip-audit==2.9.0` in `backend/requirements-dev.txt`) and Playwright configuration (`frontend/playwright.config.ts`) starting FastAPI (`127.0.0.1:18000`) and Vite (`127.0.0.1:15173`) cross-platform on Windows.
+    - Fixed real UI/accessibility defects surfaced by Playwright & `@axe-core/playwright`: enabled class-based dark mode in Tailwind CSS v4 (`@custom-variant dark` in `frontend/src/index.css`), restored focus on `Escape` in `CommandPalette.tsx`, cleared `?simulate=error` on retry in `ErrorState.tsx`, fixed heading order (`H1` -> `H2` -> `H3`), added `aria-label` to `PolicySimulator.tsx` signature switch, resolved `nested-interactive` rows in `PipelineRunsTable.tsx` & `FixChecklistPage.tsx`, added `/runs` link in `LatestRunsCard.tsx` and sortable Decision header button in `AdmissionLogTable.tsx` to eliminate `scrollable-region-focusable` and `jsx-a11y/no-noninteractive-tabindex` issues cleanly, and darkened slate/orange/emerald small-text colors for WCAG AA contrast across light & dark themes.
+    - Added `scripts/verify_docs.py` verifying zero broken relative links, zero hardcoded `file://` URLs, 100% `docs/00-INDEX.md` coverage, and zero placeholder strings.
+- **Verification**:
+  - `tsc --noEmit`: 0 errors; `eslint .`: 0 errors, 0 warnings; `vitest run`: 22 suites, 113 tests passed; `vite build`: succeeded (`index.css` 128.83 kB, `index.js` 941.28 kB).
+  - `python -m compileall -q backend/app` & `pytest backend/tests --cov=backend/app --cov-report=term-missing`: 61 passed, 97% total coverage.
+  - Playwright Chromium (`app.spec.ts` mock: 7 passed; `app.spec.ts` real backend + NVD: 8 passed; `accessibility.spec.ts`: 42/42 scans with 0 violations; `screenshots.spec.ts`: 21 PNGs saved to `test-results/screenshots/`).
+- **Risks, limits or follow-ups**:
+  - Pending user approval to delete `files.zip`, `PlaceholderEmptyState.tsx`, `gateRailData.ts`, `docs/screenshots/.gitkeep`, and rename `docs/design/DESIGN_BRIEF_v2.md`; and pending approval before upgrading `pip-audit` / `npm audit` dependencies.
+  - External CI/cloud infrastructure (GitHub Actions workflow, Terraform, live EKS/Kyverno cluster, AWS deployment, live scanner runs) remains **Not built yet**.
+
+---
+
 ## 3. Dependency Table
 
-> **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) per `DOCS_PROTOCOL.md`.
+> **Migration Pointer:** The complete package manifest, runtime dependencies, justifications, and npm audit records have been moved to [`docs/08-DEPENDENCIES.md`](08-DEPENDENCIES.md) per `13-DOCS-PROTOCOL.md`.
 
 ---
 
 ## 4. File Index
 
-> **Migration Pointer:** The complete repository directory tree and comprehensive file index have been moved to [`docs/05-FOLDER-STRUCTURE.md`](file:///d:/DevSecops/docs/05-FOLDER-STRUCTURE.md) per `DOCS_PROTOCOL.md`.
+> **Migration Pointer:** The complete repository directory tree and comprehensive file index have been moved to [`docs/05-FOLDER-STRUCTURE.md`](05-FOLDER-STRUCTURE.md) per `13-DOCS-PROTOCOL.md`.
 
 ---
 
@@ -1091,6 +1116,7 @@ The final result is a before-and-after comparison on a deliberately vulnerable a
   - **M6**: Runtime policy simulator page (`/policy`) with interactive Kyverno admission simulator, pure functional evaluator, live YAML preview, searchable admission log table, and academic viva callout.
   - **M7**: Compliance Evidence & Audit Registry page (`/evidence`) with 7 official machine-readable artifacts, payload inspector modal with copy/download, SLSA Level 3 callout, full accessibility pass, and final project verification.
 - **Known Limitations**:
-  - External vulnerability data currently indexed for NVD feed (23,501 CVEs in `backend/data/nvd/nvd.sqlite`).
+  - **External Pipeline Infrastructure Not Built Yet**: GitHub Actions CI workflows, Terraform AWS IaC provisioning, live Kubernetes/Kyverno EKS cluster enforcement, AWS deployment, and automated live scanner ingestion (Trivy/Checkov/ZAP/Gitleaks/SonarCloud) are not yet provisioned; the backend currently serves verified sample pipeline data (`sample_data.py`) alongside the real 23,501-record local NIST NVD SQLite database (`backend/data/nvd/nvd.sqlite`).
+  - **Audit & Coverage Tooling**: `@vitest/coverage-v8` is not installed (`package.json` uses approved dependencies only); `npm audit` (11 devDependency findings) and `pip-audit` (8 findings in `pytest 8.3.4` and `starlette 0.45.3`) await upgrade approval.
 - **Next Steps**:
-  - All roadmap milestones (M0 through M7, B1 through B2) are 100% completed, fully tested, documented, and ready for academic viva defense presentation.
+  - Review and approve cleanup candidates flagged in `docs/05-FOLDER-STRUCTURE.md` (`files.zip`, `PlaceholderEmptyState.tsx`, `gateRailData.ts`, `docs/design/DESIGN_BRIEF_v2.md`) and any desired dependency upgrades.

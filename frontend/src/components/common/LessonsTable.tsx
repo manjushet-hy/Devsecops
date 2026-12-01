@@ -89,8 +89,8 @@ export const LessonsTable: React.FC<LessonsTableProps> = ({ summary, className =
                     <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                       {lesson.tool}
                     </span>
-                    <span className="text-xs text-slate-400 dark:text-slate-500">•</span>
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-slate-600 dark:text-slate-400">•</span>
+                    <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                       {lesson.category}
                     </span>
                   </div>
@@ -107,10 +107,10 @@ export const LessonsTable: React.FC<LessonsTableProps> = ({ summary, className =
                 {/* Quantitative Delta Pill */}
                 <div className="flex md:flex-col items-end justify-between md:justify-center gap-2 shrink-0 md:pl-4">
                   <div className="flex items-center gap-2 text-right">
-                    <span className="font-mono text-xs text-slate-400 dark:text-slate-500 line-through">
+                    <span className="font-mono text-xs text-slate-600 dark:text-slate-400 line-through">
                       {lesson.baselineFigure}
                     </span>
-                    <span className="text-xs text-slate-400">➔</span>
+                    <span className="text-xs text-slate-600 dark:text-slate-400">➔</span>
                     <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
                       {lesson.remediatedFigure}
                     </span>

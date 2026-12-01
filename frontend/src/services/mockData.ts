@@ -227,6 +227,7 @@ export const MOCK_KPIS: KpiMetricItem[] = [
     definition: 'Known Common Vulnerabilities and Exposures in container base image or packages rated CRITICAL (CVSS >= 9.0).',
     gradient: 'emerald',
     changeDirection: 'down',
+    changeText: 'from 12 vs baseline run #38',
     outcome: '100% eliminated',
   },
   {
@@ -238,6 +239,7 @@ export const MOCK_KPIS: KpiMetricItem[] = [
     definition: 'Committed credentials, API tokens, AWS access keys, or private SSH certificates found in source repositories.',
     gradient: 'blue',
     changeDirection: 'down',
+    changeText: 'from 4 vs baseline run #38',
     outcome: 'Zero in release',
   },
   {
@@ -249,6 +251,7 @@ export const MOCK_KPIS: KpiMetricItem[] = [
     definition: 'Terraform, Dockerfile, and Kubernetes manifest violations against CIS security benchmarks.',
     gradient: 'cyan',
     changeDirection: 'down',
+    changeText: 'from 31 vs baseline run #38',
     outcome: '90.3% eliminated',
   },
   {
@@ -338,7 +341,7 @@ export const MOCK_FINDINGS: Finding[] = [
     line: 15,
     rule: 'ZAP-10038',
     description: 'Content Security Policy (CSP) is an added layer of security that helps to detect and mitigate certain types of attacks, including XSS and data injection.',
-    fixGuidance: 'Configure Content-Security-Policy HTTP response header restricting script-src to "self" and trusted CDNs.',
+    fixGuidance: "Configure Content-Security-Policy HTTP response header restricting script-src to 'self' and trusted CDNs.",
     status: 'Remediated',
   },
   {
@@ -350,7 +353,7 @@ export const MOCK_FINDINGS: Finding[] = [
     line: 28,
     rule: 'CKV_DOCKER_3',
     description: 'Dockerfile does not specify a non-root USER instruction, defaulting container execution to UID 0.',
-    fixGuidance: 'Add "RUN useradd -u 10001 appuser && USER appuser" before the ENTRYPOINT instruction.',
+    fixGuidance: "Add 'RUN useradd -u 10001 appuser && USER appuser' before the ENTRYPOINT instruction.",
     status: 'Remediated',
   },
   {
@@ -374,7 +377,7 @@ export const MOCK_FINDINGS: Finding[] = [
     line: 19,
     rule: 'ZAP-10035',
     description: 'HTTP Strict Transport Security (HSTS) header is missing, allowing initial plaintext HTTP connections.',
-    fixGuidance: 'Add "Strict-Transport-Security: max-age=31536000; includeSubDomains" to reverse proxy headers.',
+    fixGuidance: "Add 'Strict-Transport-Security: max-age=31536000; includeSubDomains' to reverse proxy headers.",
     status: 'Open',
   },
 ];
@@ -477,7 +480,7 @@ export const MOCK_STAGE_ANALYSIS: ToolAnalysis[] = [
     category: 'Runtime Policy-as-Code',
     gateRule: 'Kubernetes admission controller rejects unsigned images, root user, or privileged containers.',
     commonMistake: 'Relying only on CI checks without cluster-level admission enforcement, allowing unvetted pod manifests.',
-    howToAvoid: 'Deploy Kyverno cluster policies in "Enforce" mode to block non-compliant workloads at admission time.',
+    howToAvoid: "Deploy Kyverno cluster policies in 'Enforce' mode to block non-compliant workloads at admission time.",
     totalScans: 42,
     passRate: 95.2,
     avgDurationSeconds: 4,
@@ -517,7 +520,7 @@ export const MOCK_POLICY_DECISIONS: PolicyDecision[] = [
     resource: 'pod/test-service-5b4a1-uvw',
     policyName: 'disallow-privileged-containers',
     decision: 'Blocked',
-    reason: 'Blocked deployment: container "test-app" violates policy by requesting securityContext.privileged: true.',
+    reason: "Blocked deployment: container 'test-app' violates policy by requesting securityContext.privileged: true.",
     enforcedBy: 'Kyverno',
   },
   {
@@ -526,7 +529,7 @@ export const MOCK_POLICY_DECISIONS: PolicyDecision[] = [
     resource: 'pod/debug-runner-8f9e2-abc',
     policyName: 'require-non-root-user',
     decision: 'Blocked',
-    reason: 'Blocked deployment: container "runner" runAsUser is 0 (root). Policy requires UID >= 10000.',
+    reason: "Blocked deployment: container 'runner' runAsUser is 0 (root). Policy requires UID >= 10000.",
     enforcedBy: 'Kyverno',
   },
   {
@@ -535,7 +538,7 @@ export const MOCK_POLICY_DECISIONS: PolicyDecision[] = [
     resource: 'pod/gaterail-api-4d3c2-lmn',
     policyName: 'restrict-image-registries',
     decision: 'Blocked',
-    reason: 'Blocked deployment: image registry "docker.io" is not in approved registry whitelist (*.dkr.ecr.*.amazonaws.com).',
+    reason: "Blocked deployment: image registry 'docker.io' is not in approved registry whitelist (*.dkr.ecr.*.amazonaws.com).",
     enforcedBy: 'Kyverno',
   },
   {

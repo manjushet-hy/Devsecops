@@ -1,301 +1,440 @@
-# Repository Folder Structure & File Index
+# Repository Folder Structure & Inventory Audit
 
 > **Product Name:** GateRail · DevSecOps Policy-as-Code  
 > **Academic Project:** DevSecOps Pipeline with Policy-as-Code  
-> **Last updated:** Milestone M1 (Docs Migration), commit pending
+> **Last updated:** End-to-End Structure Audit & E2E Hardening  
+> **Protocol:** [`13-DOCS-PROTOCOL.md`](13-DOCS-PROTOCOL.md)
 
-This document provides a complete directory tree of the repository and a file index explaining what each file contains and why it exists.
+This document defines GateRail's enforced naming conventions, directory layout, and complete tracked file-and-folder inventory, including items flagged for cleanup approval.
 
 ---
 
-## 1. Directory Tree
+## 1. Enforced Naming Conventions
 
-```
+| Artifact Category | Required Naming Rule | Example in Repo | Compliance Status |
+| :--- | :--- | :--- | :--- |
+| **Folders / Directories** | `lowercase-kebab-case` (except Vitest `__tests__` convention) | `frontend/src/components/gate-rail/`, `frontend/src/pages/pipeline-runs/` | Enforced (`mission-control` & PascalCase page dirs fixed) |
+| **React Components** | `PascalCase.tsx` | `GateRail.tsx`, `PolicySimulator.tsx` | Compliant |
+| **React Custom Hooks** | `useX.ts` | `useAsync.ts` | Compliant |
+| **TypeScript Utils & Services** | `camelCase.ts` | `pipelineTime.ts`, `policyEvaluator.ts`, `mockData.ts` | Compliant |
+| **Python Modules & Scripts** | `snake_case.py` | `sample_data.py`, `stage_analysis.py`, `verify_docs.py` | Compliant |
+| **Unit & E2E Tests** | `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `test_*.py` | `GateRail.test.tsx`, `app.spec.ts`, `test_contract_drift.py` | Compliant |
+| **Documentation Files** | `NN-UPPER-KEBAB.md` | `00-INDEX.md`, `13-DOCS-PROTOCOL.md` | Flagged: `docs/design/DESIGN_BRIEF_v2.md` (needs approval to rename) |
+
+---
+
+## 2. Top-Level Directory Tree
+
+```text
 DevSecops/
-├── .gitignore                          # Git ignore rules for secrets, build outputs, node_modules
-├── AGENTS.md                           # Root stub pointing to docs/01-AGENT-INSTRUCTIONS.md
-├── README.md                           # Root onboarding guide with Windows PowerShell commands
-├── docs/                               # Unified documentation directory (DOCS_PROTOCOL.md)
-│   ├── 00-INDEX.md                     # Map of all documentation files and update triggers
-│   ├── 01-AGENT-INSTRUCTIONS.md        # Governance, scope guard, and code standards
-│   ├── 02-PROJECT-BRIEF.md             # Project requirements, pipeline gates, and viva goals
-│   ├── 03-SYSTEM-ARCHITECTURE.md       # Mermaid architecture diagrams & API contracts
-│   ├── 04-DESIGN-SYSTEM.md             # Tokens, components, palette, and contrast audit
-│   ├── 05-FOLDER-STRUCTURE.md          # Repository tree and file-by-file index
-│   ├── 06-CODE-EXPLANATION.md          # Component, module, and hook technical defense
-│   ├── 07-DEVELOPMENT-LOG.md           # Append-only engineering log (DL-001 onward)
-│   ├── 08-DEPENDENCIES.md              # Package manifest and npm audit records
-│   ├── 09-MOCK-DATA-REGISTER.md        # Inventory of all mock and real datasets, consumer components, and backend mapping
-│   ├── 10-TEST-CASES-AND-RESULTS.md    # Master register of all backend & frontend test cases and execution results
-│   ├── DOCS_PROTOCOL.md                # Permanent documentation governance protocol
-│   ├── design/                         # Design references and specifications
-│   │   ├── DESIGN_BRIEF_v2.md          # Commercial dashboard design brief
-│   │   ├── Screenshot 2026-11-22 115703.png
-│   │   ├── Screenshot 2026-11-22 115721.png
-│   │   └── Screenshot 2026-11-22 115744.png
-│   ├── review/                         # Milestone review packs (M{n}-review.md)
-│   └── screenshots/                    # Milestone visual evidence captures
-├── frontend/                           # GateRail frontend dashboard application
-│   ├── .env.example                    # Non-sensitive client environment template
-│   ├── .prettierrc                     # Prettier deterministic formatting rules
-│   ├── eslint.config.js                # ESLint flat configuration (TS, React Hooks, a11y)
-│   ├── index.html                      # Semantic HTML5 entry point
-│   ├── package.json                    # Package metadata, scripts, and dependencies
-│   ├── package-lock.json               # Deterministic dependency lockfile
-│   ├── tsconfig.json                   # TypeScript project references root
-│   ├── tsconfig.app.json               # Application code TypeScript strict config
-│   ├── tsconfig.node.json              # Build tooling TypeScript configuration
-│   ├── vite.config.ts                  # Vite config (Tailwind v4, React, Vitest)
-│   ├── public/                         # Static web assets (favicon, icons)
+├── .gitignore                              # Ignores secrets, venvs, NVD binary data, dist, *.zip, test-results/
+├── AGENTS.md                               # Root AI agent entrypoint pointing to docs/01-AGENT-INSTRUCTIONS.md
+├── README.md                               # Clean-room quickstart, commands, and architecture overview
+├── files.zip                               # [STRAY ARCHIVE - UNTRACKED] Needs approval to delete
+├── backend/                                # FastAPI REST API + local NIST NVD SQLite engine
+│   ├── .env.example                        # Safe template for ALLOWED_ORIGINS and NVD_DATA_DIR
+│   ├── requirements.txt                    # Core FastAPI, Pydantic, httpx, pytest dependencies
+│   ├── requirements-dev.txt                # Dev audit dependencies (-r requirements.txt, pip-audit)
+│   ├── app/
+│   │   ├── __init__.py                     # Package marker
+│   │   ├── config.py                       # Pydantic settings & CORS allowed origins
+│   │   ├── main.py                         # FastAPI app initialization, CORS middleware, router registration
+│   │   ├── data/
+│   │   │   ├── __init__.py                 # Data module marker
+│   │   │   └── sample_data.py              # Ground-truth pipeline runs (#38-#42), findings, stages, evidence
+│   │   ├── models/
+│   │   │   ├── __init__.py                 # Models module marker
+│   │   │   └── schemas.py                  # Pydantic response models matching TypeScript interfaces
+│   │   ├── nvd/
+│   │   │   ├── __init__.py                 # NVD subpackage exports
+│   │   │   ├── __main__.py                 # CLI (`python -m app.nvd load|lookup|stats`)
+│   │   │   ├── loader.py                   # Streaming .json.xz parser & CVSS hierarchy extractor
+│   │   │   ├── repository.py               # Read-only parameterized SQLite queries
+│   │   │   └── schemas.py                  # Pydantic models for CVE intelligence responses
+│   │   └── routers/
+│   │       ├── __init__.py                 # Routers package marker
+│   │       ├── cves.py                     # GET /api/cves/{cve_id}
+│   │       ├── evidence.py                 # GET /api/evidence
+│   │       ├── findings.py                 # GET /api/findings
+│   │       ├── health.py                   # GET /api/health
+│   │       ├── policy.py                   # GET /api/policy-decisions
+│   │       ├── runs.py                     # GET /api/runs and /api/runs/{run_id}
+│   │       ├── stage_analysis.py           # GET /api/stage-analysis
+│   │       └── summary.py                  # GET /api/summary
+│   └── tests/
+│       ├── __init__.py                     # Test package marker
+│       ├── conftest.py                     # Shared FastAPI TestClient & NVD SQLite fixture
+│       ├── test_api.py                     # 15 API, CORS, and hostile-input endpoint tests
+│       ├── test_contract_drift.py          # 5 backend/frontend contract drift parity checks
+│       └── test_nvd.py                     # 41 NVD loader, repository, CLI, and endpoint tests
+├── docs/                                   # Single-purpose indexed project documentation
+│   ├── 00-INDEX.md                         # Master documentation index & trigger matrix
+│   ├── 01-AGENT-INSTRUCTIONS.md            # Governance rules, scope guard, and code standards
+│   ├── 02-PROJECT-BRIEF.md                 # Project scope, security toolchain, and target baseline
+│   ├── 03-SYSTEM-ARCHITECTURE.md           # System diagrams and REST contract overview
+│   ├── 04-DESIGN-SYSTEM.md                 # Color tokens, typography, and WCAG AA requirements
+│   ├── 05-FOLDER-STRUCTURE.md              # This file: conventions, directory tree, and full audit inventory
+│   ├── 06-CODE-EXPLANATION.md              # Component-level explanations and viva defense Q&A
+│   ├── 07-DEVELOPMENT-LOG.md               # Append-only engineering decision & change log
+│   ├── 08-DEPENDENCIES.md                  # Package justifications and raw npm/pip audit records
+│   ├── 09-MOCK-DATA-REGISTER.md            # Sample metric inventory and consumer traceability
+│   ├── 10-TEST-CASES-AND-RESULTS.md        # Master test register (Vitest, Pytest, Drift, Playwright, Axe)
+│   ├── 13-DOCS-PROTOCOL.md                 # Permanent documentation governance protocol (renamed from DOCS_PROTOCOL.md)
+│   ├── design/
+│   │   └── DESIGN_BRIEF_v2.md              # [NON-CONFORMING NAME] Needs approval to rename to NN-UPPER-KEBAB.md
+│   ├── review/                             # Historical milestone review snapshots (B1-B2, M3-M7)
+│   │   ├── B1-review.md
+│   │   ├── B2-review.md
+│   │   ├── M3-review.md
+│   │   ├── M4-review.md
+│   │   ├── M5-review.md
+│   │   ├── M6-review.md
+│   │   └── M7-review.md
+│   └── screenshots/
+│       └── .gitkeep                        # Historical placeholder (Playwright saves screenshots to test-results/screenshots/)
+├── frontend/                               # React 19 + TypeScript + Vite + Tailwind CSS v4 dashboard
+│   ├── .env.example                        # Safe VITE_USE_MOCK_DATA & VITE_API_BASE_URL template
+│   ├── .prettierrc                         # Formatting rules
+│   ├── eslint.config.js                    # Flat ESLint (TS, React Hooks, jsx-a11y)
+│   ├── index.html                          # SPA shell HTML entrypoint
+│   ├── package.json                        # Frontend scripts & dependencies
+│   ├── package-lock.json                   # Deterministic npm dependency lockfile
+│   ├── playwright.config.ts                # Cross-platform Windows/POSIX Playwright config (port 18000 / 15173)
+│   ├── tsconfig.json                       # Solution TS project references
+│   ├── tsconfig.app.json                   # Application TypeScript configuration
+│   ├── tsconfig.node.json                  # Vite & Playwright TypeScript configuration
+│   ├── vite.config.ts                      # Vite + Tailwind v4 + Vitest configuration
+│   ├── e2e/                                # Playwright Chromium end-to-end, axe, & screenshot suites
+│   │   ├── accessibility.spec.ts           # 42-scan WCAG audit (7 pages x 2 themes x 3 widths)
+│   │   ├── app.spec.ts                     # Functional E2E tests (mock & live FastAPI modes)
+│   │   └── screenshots.spec.ts             # Generates 21 light/dark/mobile PNGs into test-results/screenshots/
+│   ├── public/
+│   │   └── favicon.svg                     # Brand GateRail shield SVG icon
 │   └── src/
-│       ├── main.tsx                    # React DOM client mounting script
-│       ├── App.tsx                     # Router outlet & ThemeProvider container
-│       ├── index.css                   # Tailwind v4 theme tokens & typography imports
-│       ├── context/                    # React Context providers (ThemeContext)
-│       ├── content/                    # Qualitative content & takeaways (lessons.ts)
-│       ├── hooks/                      # Custom React hooks (useAsync)
-│       ├── utils/                      # Utilities (contrast, pipelineTime, safeStorage, policyEvaluator)
-│       │   └── __tests__/              # Pure functions test suite (contrast, pipelineTime, policyEvaluator)
-│       ├── types/                      # TypeScript domain models (models.ts, missionControl.ts)
-│       ├── data/                       # Static typed mock datasets (legacy fallback)
-│       ├── services/                   # Abstracted API & services layer (api, mockData, summaryService, runService, findingService, cveService, stageAnalysisService, policyService)
-│       │   └── __tests__/              # API transport & real switching test suite (api.test.ts)
-│       ├── components/                 # UI components
-│       │   ├── charts/                 # Visualizations (RemediationDonutRings, PipelineDurationChart)
-│       │   ├── common/                 # Primitives (KpiCard, Badges, States, EmptyState, SkeletonLoader, LessonsTable)
-│       │   ├── layout/                 # Shell (AppShell, Sidebar, Topbar, PageHeader, NavItem, CommandPalette)
-│       │   └── mission-control/        # Signature interactions (GateRail, BeforeAfterScrubber)
-│       ├── pages/                      # 7 Application Views
-│       │   ├── Overview/               # Main operations center view
-│       │   ├── PipelineRuns/           # Pipeline Runs execution audit view (Milestone M3)
-│       │   │   ├── PipelineRunsPage.tsx # Master page with metrics, chart, and table
-│       │   │   ├── types.ts            # Run filter and stage evaluation domain types
-│       │   │   ├── content/
-│       │   │   │   └── runRemediationAdvice.ts # Gate failure root causes and avoidance guidance
-│       │   │   ├── components/
-│       │   │   │   ├── PipelineRunsTable.tsx   # Searchable runs table with row expansion
-│       │   │   │   ├── RunStageDetails.tsx     # 6-stage execution breakdown and failure advice
-│       │   │   │   └── FailSecureCallout.tsx   # Academic viva note on fail-secure gate ordering
-│       │   │   └── __tests__/
-│       │   │       └── PipelineRunsPage.test.tsx # 5 automated integration tests
-│       │   ├── Findings/               # Security findings view (Milestone M4)
-│       │   │   ├── FindingsPage.tsx    # Multi-tool filterable & searchable findings catalog
-│       │   │   ├── components/
-│       │   │   │   ├── FindingCard.tsx # Detailed card with file coords, impact, & fix advice
-│       │   │   │   └── CveDetailModal.tsx # Live NVD intelligence modal (CVSS, KEV, CWEs)
-│       │   │   └── __tests__/
-│       │   │       └── FindingsPage.test.tsx # 6 automated integration tests
-│       │   ├── StageAnalysis/          # Per-tool deep-dive analysis view (Milestone M5)
-│       │   │   ├── StageAnalysisPage.tsx # Master audit page with 7 tool tabs, gate rules, & viva insights
-│       │   │   ├── components/
-│       │   │   │   ├── ToolTabNav.tsx  # Horizontal 7-tool tab navigation with keyboard accessibility
-│       │   │   │   ├── ToolMetricsOverview.tsx # 4 KPI cards (delta, pass rate, latency, critical resolved)
-│       │   │   │   ├── GateRuleCallout.tsx # Mandatory gate criterion with fail-secure abort mechanism
-│       │   │   │   ├── ToolComparisonVisual.tsx # Visual before vs after comparison bars & delta summary
-│       │   │   │   └── DeveloperPreventionCard.tsx # Common mistake, avoidance advice, and viva defense rationale
-│       │   │   └── __tests__/
-│       │   │       └── StageAnalysisPage.test.tsx # 5 automated integration tests
-│       │   ├── FixChecklist/           # Prioritized remediation checklist view (Milestone M4)
-│       │   │   ├── FixChecklistPage.tsx # P0/P1/P2 task groups with progress bar & safeStorage
-│       │   │   └── __tests__/
-│       │   │       └── FixChecklistPage.test.tsx # 4 automated integration tests
-│       │   ├── RuntimePolicy/          # Kyverno admission policy simulator view (Milestone M6)
-│       │   │   ├── RuntimePolicyPage.tsx # Master view with KPI cards, simulator, log table, & viva callout
-│       │   │   ├── components/
-│       │   │   │   ├── PolicySimulator.tsx # Interactive pod spec controls with 5 presets & real-time evaluation
-│       │   │   │   ├── AdmissionLogTable.tsx # Searchable and filterable Kyverno admission decision log
-│       │   │   │   └── KyvernoVivaCallout.tsx # Academic defense callout (Kyverno vs OPA, Webhook flow, Enforce mode)
-│       │   │   └── __tests__/
-│       │   │       └── RuntimePolicyPage.test.tsx # 6 automated integration tests
-│       │   └── Evidence/               # Compliance audit artifacts view (Milestone M7)
-│       │       ├── EvidencePage.tsx    # Master compliance evidence view with KPIs, table, & modal
-│       │       ├── content/
-│       │       │   └── artifactPayloads.ts # Mock payloads for Cosign, SARIF, Checkov, ZAP, Kyverno
-│       │       ├── components/
-│       │       │   ├── EvidenceOverviewCards.tsx # 4 KPI cards (Artifacts, Integrity, SLSA, Retention)
-│       │       │   ├── EvidenceTable.tsx   # Searchable & filterable official audit artifacts table
-│       │       │   ├── ArtifactDetailModal.tsx # Raw payload inspector with SHA-256 copy & download
-│       │       │   └── SupplyChainVivaCallout.tsx # Academic defense callout on SLSA Level 3 & WORM
-│       │       └── __tests__/
-│       │           └── EvidencePage.test.tsx # 6 automated integration tests
-│       └── test/                       # Vitest test setup and mock helpers
-├── backend/                            # FastAPI REST API Backend (Milestone B1)
-│   ├── .env.example                    # Non-sensitive backend environment configuration template
-│   ├── requirements.txt                # Pinned Python dependencies (FastAPI, Pydantic, Uvicorn, Pytest, HTTPX)
-│   ├── app/                            # Application package
-│   │   ├── __init__.py                 # Package marker
-│   │   ├── main.py                     # FastAPI application factory, router mount & CORS middleware
-│   │   ├── config.py                   # Pydantic Settings configuration & environment parser
-│   │   ├── models/                     # Domain schemas
-│   │   │   ├── __init__.py
-│   │   │   └── schemas.py              # Pydantic models matching frontend TS contracts 1:1
-│   │   ├── data/                       # Sample data repository
-│   │   │   ├── __init__.py
-│   │   │   └── sample_data.py          # Ground-truth sample data (runs, stages, KPIs, timing, findings)
-│   │   ├── routers/                    # Endpoint route controllers
-│   │   │   ├── __init__.py
-│   │   │   ├── cves.py                 # GET /api/cves/{cve_id} endpoint (Milestone B2)
-│   │   │   ├── health.py               # GET /api/health endpoint
-│   │   │   ├── summary.py              # GET /api/summary endpoint
-│   │   │   ├── runs.py                 # GET /api/runs & GET /api/runs/{id} endpoints
-│   │   │   ├── findings.py             # GET /api/findings endpoint
-│   │   │   ├── policy.py               # GET /api/policy-decisions endpoint
-│   │   │   ├── evidence.py             # GET /api/evidence endpoint
-│   │   │   └── stage_analysis.py       # GET /api/stage-analysis endpoint
-│   │   └── nvd/                        # NVD Ingestion & Lookup Package (Milestone B2)
-│   │       ├── __init__.py             # NVD package exports
-│   │       ├── __main__.py             # CLI interface (load, lookup, stats)
-│   │       ├── loader.py               # Feed download, validation, decompression, and parsing
-│   │       ├── repository.py           # SQLite schema, idempotent save, and read-only query
-│   │       └── schemas.py              # Pydantic schemas for CVE records and NVD stats
-│   ├── data/                           # [Gitignored] Local NVD archives & SQLite databases
-│   │   └── nvd/
-│   │       ├── CVE-2021.json.xz        # Downloaded 2021 NVD feed archive (~7 MB)
-│   │       └── nvd.sqlite              # Local SQLite database (indexed CVEs)
-│   └── tests/                          # Automated Pytest suite
-│       ├── __init__.py
-│       ├── conftest.py                 # TestClient fixture
-│       ├── test_api.py                 # 12 core API contract and CORS tests
-│       └── test_nvd.py                 # 41 NVD unit, CLI, API and real-data tests
-├── app/                                # [Planned] Intentionally vulnerable demo microservice
-├── terraform/                          # [Planned] AWS Infrastructure as Code
-└── k8s/                                # [Planned] Kubernetes manifests & Kyverno policies
+│       ├── App.tsx                         # Router & ThemeProvider entrypoint (7 routes)
+│       ├── index.css                       # Tailwind v4 `@theme` & `@custom-variant dark` tokens
+│       ├── main.tsx                        # React 19 root mount
+│       ├── vite-env.d.ts                   # Vite `ImportMetaEnv` client types
+│       ├── components/
+│       │   ├── charts/
+│       │   │   ├── PipelineDurationChart.tsx
+│       │   │   ├── RemediationDonutRings.tsx
+│       │   │   └── __tests__/PipelineDurationChart.test.tsx
+│       │   ├── common/
+│       │   │   ├── Button.tsx, Card.tsx, ChartCard.tsx, EmptyState.tsx, ErrorState.tsx,
+│       │   │   │   KpiCard.tsx, LatestRunsCard.tsx, LessonsTable.tsx, Logo.tsx,
+│       │   │   │   QuickLinkCard.tsx, SampleDataBadge.tsx, SeverityBadge.tsx,
+│       │   │   │   SkeletonLoader.tsx, StatusBadge.tsx
+│       │   │   ├── PlaceholderEmptyState.tsx       # [ORPHAN] Unused after M7; needs approval to delete
+│       │   │   └── __tests__/                      # 6 common component test suites
+│       │   ├── gate-rail/                          # Renamed from mission-control/
+│       │   │   ├── BeforeAfterScrubber.tsx
+│       │   │   ├── GateRail.tsx
+│       │   │   └── __tests__/ (BeforeAfterScrubber.test.tsx, GateRail.test.tsx)
+│       │   └── layout/
+│       │       ├── AppShell.tsx, CommandPalette.tsx, NavItem.tsx, PageHeader.tsx, Sidebar.tsx, Topbar.tsx
+│       │       └── __tests__/CommandPalette.test.tsx
+│       ├── content/
+│       │   └── lessons.ts                  # Qualitative viva lessons metadata
+│       ├── context/
+│       │   └── ThemeContext.tsx            # Dark/light state + `<html>.dark` toggle + storage persistence
+│       ├── data/
+│       │   └── gateRailData.ts             # [ORPHAN DUPLICATE] Renamed from missionControlData.ts; decoupled & unused
+│       ├── hooks/
+│       │   ├── useAsync.ts                 # Loading / error / retry hook + `?simulate=` support
+│       │   └── __tests__/useAsync.test.ts
+│       ├── pages/                          # Enforced lowercase-kebab-case folders
+│       │   ├── overview/                   # OverviewPage.tsx + __tests__/
+│       │   ├── pipeline-runs/              # PipelineRunsPage.tsx, types.ts, components/, content/, __tests__/
+│       │   ├── findings/                   # FindingsPage.tsx, components/, __tests__/
+│       │   ├── fix-checklist/              # FixChecklistPage.tsx + __tests__/
+│       │   ├── stage-analysis/             # StageAnalysisPage.tsx, components/, __tests__/
+│       │   ├── runtime-policy/             # RuntimePolicyPage.tsx, components/, __tests__/
+│       │   └── evidence/                   # EvidencePage.tsx, components/, content/, __tests__/
+│       ├── services/                       # API transport & per-resource endpoints (+ mockData.ts)
+│       │   └── __tests__/api.test.ts
+│       ├── test/
+│       │   └── setup.ts                    # Vitest JSDOM setup & matchMedia polyfill
+│       ├── types/
+│       │   ├── gateRail.ts                 # GateRail stage & node visual types (renamed from missionControl.ts)
+│       │   ├── index.ts                    # Barrel re-export of domain models & GateRail types
+│       │   └── models.ts                   # Canonical API contracts matching backend Pydantic schemas
+│       └── utils/                          # camelCase pure utilities + __tests__/
+│           ├── contrast.ts, pipelineTime.ts, policyEvaluator.ts, storage.ts
+│           └── __tests__/ (contrast.test.ts, pipelineTime.test.ts, policyEvaluator.test.ts)
+└── scripts/
+    └── verify_docs.py                      # Automated relative-link, 00-INDEX.md, and placeholder check
 ```
 
 ---
 
-## 2. File Index
+## 3. Tracked Folder Inventory
 
-| File Path | What It Contains | Why It Exists |
-| :--- | :--- | :--- |
-| `.gitignore` | Ignore rules for keys, credentials, `.env*`, build outputs, logs, and `node_modules`. | Prevents accidental commits of secrets, runtime artifacts, and dependencies. |
-| `AGENTS.md` | 5-line stub pointing to `docs/01-AGENT-INSTRUCTIONS.md`. | Standard agent entry point at repo root for automated IDE tools. |
-| `README.md` | Windows PowerShell setup instructions, verification commands, and architecture summary. | Primary developer and examiner onboarding document at repo root. |
-| `docs/00-INDEX.md` | Catalog of all documentation files with single-line purpose and update trigger. | Central navigational index for the structured `docs/` architecture. |
-| `docs/01-AGENT-INSTRUCTIONS.md` | Complete rules, scope guard, code standards, and review pack protocol. | Enforces strict scope limits and coding standards across all AI agent sessions. |
-| `docs/02-PROJECT-BRIEF.md` | Detailed project specification, AWS architecture, tools, and academic goals. | Single source of truth for the academic final-year project requirements. |
-| `docs/03-SYSTEM-ARCHITECTURE.md` | Mermaid diagrams (pipeline, frontend layers, scanner data flow) and API contracts. | Architectural viva defense reference demonstrating end-to-end data pipelines. |
-| `docs/04-DESIGN-SYSTEM.md` | Palette tokens, typography, component patterns, and WCAG AA contrast audit ratios. | Design specification ensuring visual consistency and accessibility compliance. |
-| `docs/05-FOLDER-STRUCTURE.md` | This file: repository tree and comprehensive file index. | Explains directory organization and purpose of every file to examiners. |
-| `docs/06-CODE-EXPLANATION.md` | Technical explanations, data flows, accessibility, and viva Q&A for all components. | Explains the "why" and mechanics of every frontend module for viva defense. |
-| `docs/07-DEVELOPMENT-LOG.md` | Append-only history of milestones, features, changes, and architectural decisions. | Historical audit trail proving authentic iterative development. |
-| `docs/08-DEPENDENCIES.md` | Complete package manifest with versions, justifications, and security audit records. | Documents why each dependency was chosen over alternatives and tracks CVE hygiene. |
-| `docs/09-MOCK-DATA-REGISTER.md` | Inventory of all mock and real datasets, consumer components, and backend mapping. | Tracks transition from mock datasets to future live FastAPI endpoints and external feeds. |
-| `docs/10-TEST-CASES-AND-RESULTS.md` | Master register of all backend (Pytest) and frontend (Vitest) test specifications, assertions, and execution results. | Single source of truth for test verification, mock data inventory, and contract testing. |
-| `docs/DOCS_PROTOCOL.md` | Permanent protocol governing the multi-file documentation architecture. | Preserves document integrity and update discipline across tasks. |
-| `backend/.env.example` | Configuration template for FastAPI server port, host, environment, and CORS origins. | Safe template for backend configuration without committing secrets. |
-| `backend/requirements.txt` | Strictly pinned Python dependency manifest (FastAPI, Uvicorn, Pydantic, HTTPX, Pytest). | Ensures deterministic and reproducible Python environment for backend execution. |
-| `backend/app/main.py` | FastAPI application instance, CORS middleware, router registration, and root endpoint. | Central backend entry point running on port 8000. |
-| `backend/app/config.py` | Settings class using Pydantic Settings with CORS origins parsing. | Parses `.env` configuration safely with sensible development defaults. |
-| `backend/app/models/schemas.py` | Pydantic v2 schemas mirroring frontend TypeScript contracts 1:1. | Enforces strict validation and serialization for API requests and responses. |
-| `backend/app/data/sample_data.py` | Ground-truth sample data (5 runs, 6 stages, 4 KPIs, timing, 8 findings, 5 policies, 5 evidence, 7 tool analyses). | Powers backend responses with exact fidelity to frontend ground-truth figures. |
-| `backend/app/routers/cves.py` | CVE router serving GET /api/cves/{cve_id} returning enriched NVD data with 404/422 validation. | Provides instant CVE lookups for detected vulnerabilities with read-only DB access. |
-| `backend/app/routers/health.py` | Health check router serving GET /api/health with status, version, timestamp, and mode. | Used by monitors and Docker/Kube probes to verify service readiness. |
-| `backend/app/routers/summary.py` | Summary router serving GET /api/summary with KPIs, timing, and before/after metrics. | Primary API endpoint consumed by OverviewPage and KPI cards. |
-| `backend/app/routers/runs.py` | Runs router serving GET /api/runs (list) and GET /api/runs/{id} (detail with 404 handler). | Provides execution run history (#42 down to #38 baseline). |
-| `backend/app/routers/findings.py` | Findings router serving GET /api/findings with 8 findings across all tools. | Powers future Findings catalog and Fix checklist views. |
-| `backend/app/routers/policy.py` | Policy router serving GET /api/policy-decisions with Kyverno admission decisions. | Powers future Runtime policy simulator and audit logs. |
-| `backend/app/routers/evidence.py` | Evidence router serving GET /api/evidence with cryptographic signatures and scan logs. | Powers future Evidence artifact download view. |
-| `backend/app/routers/stage_analysis.py` | Stage analysis router serving GET /api/stage-analysis with per-tool pass rates and advice. | Powers future Stage analysis tool tabs. |
-| `backend/app/nvd/loader.py` | Feed downloader, format validator, .xz decompressor, and metric/row extractor. | Ingests NVD JSON feeds into normalized SQLite rows. |
-| `backend/app/nvd/repository.py` | SQLite database manager providing idempotent insertion and read-only parameterized queries. | Isolates data access and enforces parameterized queries for SQL injection safety. |
-| `backend/app/nvd/schemas.py` | Pydantic models for CVE details, CVSS scoring, CISA KEV exploitation, and NVD stats. | Enforces strict API serialization and validation for CVE queries. |
-| `backend/app/nvd/__main__.py` | CLI tool for loading feeds, looking up CVEs, and reporting database statistics. | Standalone administrative CLI (`python -m app.nvd`). |
-| `backend/tests/conftest.py` | Pytest fixtures providing synchronous TestClient instance. | Configures lightweight testing client without opening network sockets. |
-| `backend/tests/test_api.py` | 12 automated test cases verifying status codes, schema shapes, 404s, and CORS headers. | Asserts API contract fidelity with 100% pass rate. |
-| `backend/tests/test_nvd.py` | 41 automated test cases for NVD metric hierarchy, archive decompression, repository, CLI, and /api/cves/{cve_id}. | Asserts NVD ingestion engine and CVE API contracts with 96% coverage. |
-| `frontend/src/services/__tests__/api.test.ts` | 8 frontend unit tests verifying mock/real switching, no silent fallback, and error handling. | Asserts frontend transport layer behavior and error resilience. |
-| `frontend/.env.example` | Template demonstrating safe `VITE_` variables with placeholder values. | Provides local configuration guidance without exposing secret keys. |
-| `frontend/.prettierrc` | Formatting rules (single quotes, 2-space indentation, trailing commas). | Enforces deterministic formatting across the frontend codebase. |
-| `frontend/eslint.config.js` | ESLint flat configuration for TypeScript, React Hooks, and JSX accessibility. | Catches syntax bugs, unused imports, and accessibility violations at compile time. |
-| `frontend/index.html` | HTML entry point with metadata, viewport, and title "GateRail · DevSecOps Policy-as-Code". | Web entry point for Vite application mounting. |
-| `frontend/package.json` | Package manifest defining scripts, dependencies, and metadata (`gaterail-dashboard`). | Defines frontend build scripts and dependency graph. |
-| `frontend/package-lock.json` | Deterministic lockfile pinning exact dependency versions. | Ensures reproducible installs across development and CI environments. |
-| `frontend/tsconfig.json` | Root TypeScript configuration file. | Coordinates TypeScript compiler settings across app and node scripts. |
-| `frontend/tsconfig.app.json` | TypeScript configuration for `src/` application code. | Enforces strict type checking across React components and services. |
-| `frontend/tsconfig.node.json` | TypeScript configuration for build tooling (`vite.config.ts`). | Type-checks Vite configuration and build scripts. |
-| `frontend/vite.config.ts` | Vite configuration embedding React, Tailwind v4, and Vitest. | Fast development server and production bundler configuration. |
-| `frontend/src/main.tsx` | React client entry point rendering `<App />` to DOM root. | Initializes React virtual DOM. |
-| `frontend/src/App.tsx` | Client router wrapping `ThemeProvider` and all 7 page routes. | Coordinates routing and theme state for the application. |
-| `frontend/src/index.css` | Tailwind CSS v4 `@theme` design tokens and self-hosted Inter and JetBrains Mono fonts. | Central design token definitions, fonts, and animation keyframes. |
-| `frontend/src/utils/storage.ts` | Defensive `localStorage` wrapper with try/catch and in-memory fallback. | Protects the application from crashing in privacy-restricted browser environments. |
-| `frontend/src/utils/contrast.ts` | WCAG 2.1 relative luminance and automated contrast audit calculator. | Eliminates manual contrast calculations and verifies token compliance. |
-| `frontend/src/utils/pipelineTime.ts` | Pure functions deriving pipeline timing and stage duration overhead. | Calculates +6m 33s gate overhead and 7m 05s total runtime with unit tests. |
-| `frontend/src/utils/policyEvaluator.ts` | Pure functional simulator evaluating Kubernetes Pod specs against 4 Kyverno admission rules. | Pure logic engine powering real-time admission simulator and Pod manifest YAML generation. |
-| `frontend/src/utils/__tests__/policyEvaluator.test.ts` | 8 automated unit tests verifying Kyverno policy rules, combinations, and YAML generation. | Asserts pure evaluator fidelity and edge case coverage with 100% pass rate. |
-| `frontend/src/hooks/useAsync.ts` | Standardized asynchronous state manager coordinating loading, data, and error lifecycle. | Powers data fetching, loading skeletons, and error retries across views. |
-| `frontend/src/services/api.ts` | API transport layer with strict mock/real mode switching and simulation flags. | Connects to FastAPI backend with zero silent fallback to mock. |
-| `frontend/src/services/mockData.ts` | Central mock data repository providing ground-truth metrics, stages, and runs. | Powers mock mode responses matching real FastAPI JSON contracts. |
-| `frontend/src/services/summaryService.ts` | Summary service exposing GET /api/summary contract. | Provides aggregated KPIs, timing summaries, and tool remediations. |
-| `frontend/src/services/runService.ts` | Run service exposing GET /api/runs and GET /api/runs/{id} contracts. | Provides pipeline run histories and stage execution details. |
-| `frontend/src/services/findingService.ts` | Finding service exposing GET /api/findings contract. | Powers security findings catalog and remediation fix checklist. |
-| `frontend/src/services/cveService.ts` | CVE intelligence service exposing live GET /api/cves/{cve_id} lookup. | Connects findings to local NIST NVD database with real CVSS, CWEs, and CISA KEV data. |
-| `frontend/src/services/stageAnalysisService.ts` | Stage analysis service exposing GET /api/stage-analysis contract. | Retrieves per-tool metrics, gate rules, durations, and remediation guidance. |
-| `frontend/src/services/policyService.ts` | Kyverno policy decisions service exposing GET /api/policy-decisions contract. | Powers runtime admission decision log and filter queries. |
-| `frontend/src/services/evidenceService.ts` | Compliance evidence service exposing GET /api/evidence contract. | Retrieves cryptographic signatures, SARIF scans, and audit artifacts. |
-| `frontend/src/content/lessons.ts` | Qualitative lessons from the results with viva defense notes. | Provides academic commentary hydrated with dynamic metric numbers. |
-| `frontend/src/types/models.ts` | Formal TypeScript domain models for stages, runs, metrics, and findings. | Type-safe API contracts for the entire application. |
-| `frontend/src/context/ThemeContext.tsx` | Theme state provider managing light/dark mode and persistence. | Manages dark mode toggle and syncs `dark` class to `<html>`. |
-| `frontend/src/types/missionControl.ts` | TypeScript interfaces for stages, runs, metrics, and gate nodes. | Type-safe domain models for pipeline simulation and before/after comparisons. |
-| `frontend/src/data/missionControlData.ts` | Static typed data for stages, runs (#42–#38), and 5 before/after security metrics. | Provides consistent baseline and remediated metrics for dashboard components. |
-| `frontend/src/components/common/Button.tsx` | Accessible button with focus rings and brand variants. | Standard interactive button primitive. |
-| `frontend/src/components/common/Card.tsx` | Card container with rounded corners and subtle border/shadow. | Reusable surface container for dashboard cards. |
-| `frontend/src/components/common/EmptyState.tsx` | Generic empty state component with contextual icon and optional call-to-action. | Restored for query/filter empty states across all pages. |
-| `frontend/src/components/common/SkeletonLoader.tsx` | Accessible loading shimmer placeholder with `role="status"` and `aria-busy="true"`. | Restored to prevent layout shift during asynchronous data loading. |
-| `frontend/src/components/common/LessonsTable.tsx` | Comparative analysis table and cards with expandable viva defense guidance. | Translates quantitative metrics into defendable engineering takeaways. |
-| `frontend/src/components/common/ErrorState.tsx` | Accessible error alert box with retry button. | Displays fetch errors with retry trigger. |
-| `frontend/src/components/common/KpiCard.tsx` | KPI metric card featuring count-up, gradient background, and tool provenance. | Highlights primary security indicators on Overview and detail pages. |
-| `frontend/src/components/common/PlaceholderEmptyState.tsx` | Designed placeholder with custom inline SVG illustrations for upcoming milestones. | Clean, non-distracting placeholder for views pending implementation. |
-| `frontend/src/components/common/SampleDataBadge.tsx` | Visual indicator that data is served from typed mock sources. | Fulfills requirement to indicate mock status until FastAPI backend is live. |
-| `frontend/src/components/common/SeverityBadge.tsx` | Accessible multi-modal severity badge (color + text label + semantic icon). | WCAG AA compliant indicator for Critical, High, Medium, Low findings. |
-| `frontend/src/components/common/StatusBadge.tsx` | Pipeline and gate status badge (Passed, Failed, Running, Skipped). | Displays gate status on runs and pipeline nodes. |
-| `frontend/src/components/layout/AppShell.tsx` | Master responsive layout shell coordinating Sidebar, Topbar, and content Outlet. | Provides consistent navigation, search, and responsive layout across all pages. |
-| `frontend/src/components/layout/Sidebar.tsx` | Collapsible light sidebar with grouped sections (Dashboard, Analysis, Reports). | Primary navigation component with active soft blue pill. |
-| `frontend/src/components/layout/Topbar.tsx` | Top bar with search (Ctrl+K), fullscreen, theme toggle, notifications, user chip. | Header containing search, notifications, user profile, and system utilities. |
-| `frontend/src/components/layout/NavItem.tsx` | Accessible NavLink wrapper with active state styling. | Individual navigation item inside the sidebar. |
-| `frontend/src/components/layout/PageHeader.tsx` | Breadcrumb, page title (H1), and one-line plain-English description. | Standardized header container rendered at the top of each view. |
-| `frontend/src/components/layout/CommandPalette.tsx` | Accessible `Ctrl+K` navigation dialog with search filtering and focus trap. | Quick-access keyboard command palette. |
-| `frontend/src/components/mission-control/GateRail.tsx` | 6-stage interactive gate rail with moving glowing packet, run chips, and replay. | Signature interaction demonstrating fail-secure pipeline execution. |
-| `frontend/src/components/mission-control/BeforeAfterScrubber.tsx` | Interactive slider with morphing metric bars, derived headline, and time pill. | Signature interaction demonstrating before-and-after vulnerability remediation. |
-| `frontend/src/pages/Overview/OverviewPage.tsx` | Overview operations center view uniting KPI cards, quick-links, and gate rail. | Central dashboard landing view for pipeline summary metrics. |
-| `frontend/src/pages/PipelineRuns/PipelineRunsPage.tsx` | Pipeline runs execution audit page uniting duration trends, runs table, and fail-secure callout. | Master operational view for CI/CD runs (#42 to #38 baseline) and gate decisions. |
-| `frontend/src/pages/PipelineRuns/types.ts` | TypeScript domain types for filter pills, expanded runs, and stage evaluation. | Provides type contracts for the pipeline runs component tree. |
-| `frontend/src/pages/PipelineRuns/content/runRemediationAdvice.ts` | Detailed gate failure root causes, security impacts, and avoidance checklists. | Supplies actionable developer advice for failed runs (#41, #40, #39). |
-| `frontend/src/pages/PipelineRuns/components/PipelineRunsTable.tsx` | Searchable, filterable CI/CD execution table with expandable rows and keyboard navigation. | Renders historical runs with outcome pills, search filter, and gate details toggle. |
-| `frontend/src/pages/PipelineRuns/components/RunStageDetails.tsx` | 6-stage execution breakdown with visual stage status, timings, and failure advice cards. | Visualizes gate-by-gate pipeline execution and fail-secure abort states. |
-| `frontend/src/pages/PipelineRuns/components/FailSecureCallout.tsx` | Academic viva callout explaining the fail-secure gate ordering principle and compute savings. | Provides theoretical defense context for pipeline gate ordering. |
-| `frontend/src/pages/PipelineRuns/__tests__/PipelineRunsPage.test.tsx` | 5 automated Vitest/RTL tests verifying loading, filtering, search, row expansion, and retry. | Asserts UI interaction fidelity and error resilience with 100% pass rate. |
-| `frontend/src/pages/Findings/FindingsPage.tsx` | Master security findings catalog view with search, tool filter pills, severity filters, and live NVD modal integration. | Primary developer view for inspecting detected vulnerabilities across all 5 scanners. |
-| `frontend/src/pages/Findings/components/FindingCard.tsx` | Finding card component rendering multi-modal severity badges, file coordinates, impact, and fix guidance. | Reusable presentation card for individual security issues. |
-| `frontend/src/pages/Findings/components/CveDetailModal.tsx` | Modal dialog displaying live NIST NVD vulnerability details (CVSS 10.0, CISA KEV banner, CWE taxonomy). | Provides authoritative vulnerability intelligence without leaving the dashboard. |
-| `frontend/src/pages/Findings/__tests__/FindingsPage.test.tsx` | 6 automated Vitest/RTL tests verifying loading, tool filtering, severity filtering, search, and live NVD modal trigger. | Asserts findings catalog UI behavior and error resilience with 100% pass rate. |
-| `frontend/src/pages/FixChecklist/FixChecklistPage.tsx` | Prioritized remediation checklist view with P0, P1, P2 urgency groups, progress bar, and safeStorage persistence. | Interactive workflow tool for developers to track and resolve gate-blocking issues. |
-| `frontend/src/pages/FixChecklist/__tests__/FixChecklistPage.test.tsx` | 4 automated Vitest/RTL tests verifying P0/P1/P2 grouping, progress bar, checkbox toggling, and open-only filtering. | Asserts fix checklist interactivity and persistent storage with 100% pass rate. |
-| `frontend/src/pages/StageAnalysis/StageAnalysisPage.tsx` | Master tool deep-dive audit view uniting 7 tool tabs, metric cards, gate rules, visual comparison bars, and prevention advice. | Primary operational view for inspecting tool-specific gate policies and flaw remediation. |
-| `frontend/src/pages/StageAnalysis/components/ToolTabNav.tsx` | Accessible horizontal tool tab navigation bar for all 7 scanners with keyboard navigation and pass rate badges. | Coordinates active tool selection across Gitleaks, SonarCloud, Checkov, Trivy, Cosign, Kyverno, and ZAP. |
-| `frontend/src/pages/StageAnalysis/components/ToolMetricsOverview.tsx` | 4-card KPI summary displaying flaw delta, pass rate, scan duration, and critical resolved for the active tool. | Provides rapid quantitative audit metrics for the selected pipeline stage. |
-| `frontend/src/pages/StageAnalysis/components/GateRuleCallout.tsx` | Mandatory gate criterion card detailing fail-secure exit conditions and quick catalog navigation. | Documents exact CI/CD gate criteria and pipeline blocking behavior. |
-| `frontend/src/pages/StageAnalysis/components/ToolComparisonVisual.tsx` | Visual before-and-after vulnerability comparison bars showing proportion eliminated vs backlog remaining. | Highlights measurable security improvements between baseline #38 and release #42. |
-| `frontend/src/pages/StageAnalysis/components/DeveloperPreventionCard.tsx` | Root cause prevention card detailing common developer mistakes, avoidance practices, and academic viva defense insights. | Equips students and developers with theoretical defense rationales and clean-code guidance. |
-| `frontend/src/pages/StageAnalysis/__tests__/StageAnalysisPage.test.tsx` | 5 automated Vitest/RTL tests verifying loading, tab switching, Checkov backlog visualization, ?tool= URL deep-linking, and error recovery. | Asserts stage analysis UI fidelity and resilience with 100% pass rate. |
-| `frontend/src/pages/RuntimePolicy/RuntimePolicyPage.tsx` | Master view uniting admission KPI indicators, interactive pod spec controls, cluster admission log, and viva callout. | Master operational view for simulating and auditing Kyverno runtime admission policies. |
-| `frontend/src/pages/RuntimePolicy/components/PolicySimulator.tsx` | Interactive Kubernetes Pod specification simulator with 5 presets, live controls, real-time evaluation banner, rule checks, and Pod YAML preview. | Hands-on simulator demonstrating admission control behavior without cluster access. |
-| `frontend/src/pages/RuntimePolicy/components/AdmissionLogTable.tsx` | Searchable, filterable audit log of historical Kyverno admission webhook decisions with outcome pills. | Visual audit trail of permitted and rejected admission requests. |
-| `frontend/src/pages/RuntimePolicy/components/KyvernoVivaCallout.tsx` | Academic viva defense callout contrasting Kyverno with OPA Gatekeeper and detailing admission webhook flow. | Provides theoretical rationale for runtime policy-as-code defense. |
-| `frontend/src/pages/RuntimePolicy/__tests__/RuntimePolicyPage.test.tsx` | 6 automated Vitest/RTL tests verifying loading, preset switching, toggle evaluation, YAML preview, and log filtering. | Asserts runtime policy simulator fidelity and resilience with 100% pass rate. |
-| `frontend/src/pages/Evidence/EvidencePage.tsx` | Master compliance evidence view uniting 4 audit KPIs, evidence registry table, payload inspector modal, and viva callout. | Central compliance and supply chain provenance registry for Run #42. |
-| `frontend/src/pages/Evidence/components/EvidenceOverviewCards.tsx` | 4 KPI indicator cards for total artifacts, cryptographic integrity, SLSA Level 3 status, and WORM retention. | High-level compliance readiness summary. |
-| `frontend/src/pages/Evidence/components/EvidenceTable.tsx` | Searchable, category-filtered data table listing official compliance audit artifacts with verification badges and actions. | Searchable audit evidence registry with inspect, copy hash, and download actions. |
-| `frontend/src/pages/Evidence/components/ArtifactDetailModal.tsx` | Interactive modal inspector rendering full cryptographic metadata, SHA-256 copy, download trigger, and raw payload preview. | Detailed artifact inspection modal with formatted JSON/SARIF/log previews. |
-| `frontend/src/pages/Evidence/components/SupplyChainVivaCallout.tsx` | Academic viva defense callout on SLSA Level 3 supply chain security, Cosign KMS non-repudiation, and WORM compliance. | Theoretical defense context for cryptographic supply chain integrity. |
-| `frontend/src/pages/Evidence/content/artifactPayloads.ts` | Formatted mock payload fixtures for Cosign signatures, Trivy SARIF, Checkov IaC, ZAP DAST, Kyverno logs, Gitleaks, and SonarCloud. | Powers realistic raw artifact preview in the inspection modal. |
-| `frontend/src/pages/Evidence/__tests__/EvidencePage.test.tsx` | 6 automated Vitest/RTL tests verifying loading, KPI indicators, search, category filtering, inspector modal, and error recovery. | Asserts compliance evidence view fidelity and resilience with 100% pass rate. |
-| `frontend/public/favicon.svg` | Original SVG shield-gate favicon mark. | Browser tab icon adhering to GateRail visual branding. |
-| `frontend/src/components/common/Logo.tsx` | GateRail brand logo component with shield-gate mark and subtitle. | Standardized brand identity component used across sidebar and headers. |
-| `frontend/src/components/common/QuickLinkCard.tsx` | Quick navigation card with colored icon tile, bold title, and subtitle. | Provides rapid navigation from Overview to detailed analysis views. |
-| `frontend/src/components/common/ChartCard.tsx` | Standard 16px radius surface container with header, "View details" link, and takeaway caption. | Encapsulates analytical charts and summary tables with consistent styling. |
-| `frontend/src/components/charts/RemediationDonutRings.tsx` | SVG circular donut progress rings showing percentage fixed per tool. | Visualizes remediation progress across Trivy, Gitleaks, Checkov, ZAP, and Kyverno. |
-| `frontend/src/components/charts/PipelineDurationChart.tsx` | Recharts responsive smooth area chart of pipeline durations (#38–#42). | Visualizes run time progression and gate overhead across pipeline runs. |
-| `frontend/src/components/common/LatestRunsCard.tsx` | Summary table displaying latest pipeline runs (#42 down to #38). | Highlights recent CI/CD pipeline outcomes, durations, and gate decisions. |
-| `frontend/src/test/setup.ts` | Vitest test initialization extending jest-dom and polyfilling window.matchMedia. | Prepares testing environment for DOM assertion execution. |
+| Folder Path | Purpose | Owner Area | Reference Status |
+| :--- | :--- | :--- | :--- |
+| `.` | Repository root containing ignore rules, onboarding README, and AI entrypoint | Config | Active root |
+| `backend/` | FastAPI REST service and Python requirements manifests | Backend | Active root |
+| `backend/app/` | Main FastAPI application package | Backend | Imported by Uvicorn & pytest |
+| `backend/app/data/` | Static ground-truth sample metrics dataset matching frontend mocks | Backend | Imported by routers & contract drift tests |
+| `backend/app/models/` | Pydantic validation models for API responses | Backend | Imported by routers & `main.py` |
+| `backend/app/nvd/` | Offline NIST NVD `.json.xz` loader, SQLite repository, and CLI | Backend | Imported by `routers/cves.py` & `test_nvd.py` |
+| `backend/app/routers/` | Modular FastAPI route handlers (8 routers, 14 total routes) | Backend | Registered in `backend/app/main.py` |
+| `backend/tests/` | Pytest API, NVD, and contract-drift automated verification suites | Backend | Executed by `pytest backend/tests` |
+| `docs/` | Numbered documentation suite (`00`–`10`, `13`) | Docs | Indexed in `docs/00-INDEX.md` |
+| `docs/design/` | UI design brief specification folder | Docs | Referenced in `docs/00-INDEX.md` |
+| `docs/review/` | Historical milestone review reports (`B1`–`B2`, `M3`–`M7`) | Docs | Referenced in `docs/00-INDEX.md` |
+| `docs/screenshots/` | Placeholder directory for manual documentation assets | Docs | **Orphaned empty folder** (screenshots saved to `test-results/screenshots/`) |
+| `frontend/` | React 19 + TypeScript + Vite SPA root | Frontend | Active root |
+| `frontend/e2e/` | Playwright functional, accessibility, and screenshot tests | Frontend | Executed via `npx playwright test` |
+| `frontend/public/` | Static assets copied verbatim to `dist/` | Frontend | Referenced by `frontend/index.html` |
+| `frontend/src/` | Frontend TypeScript & React application source tree | Frontend | Bundled by Vite & tested by Vitest |
+| `frontend/src/components/` | Shared reusable UI components grouped by role | Frontend | Imported across pages |
+| `frontend/src/components/charts/` | Recharts duration chart & SVG remediation rings | Frontend | Imported by `overview` and `pipeline-runs` |
+| `frontend/src/components/charts/__tests__/` | Unit tests for chart components | Frontend | Executed by Vitest |
+| `frontend/src/components/common/` | Reusable badges, KPI cards, error/empty/skeleton states | Frontend | Imported across all 7 pages |
+| `frontend/src/components/common/__tests__/` | Unit tests for shared UI primitives | Frontend | Executed by Vitest |
+| `frontend/src/components/gate-rail/` | Signature GateRail & BeforeAfterScrubber components *(renamed from `mission-control/`)* | Frontend | Imported by `OverviewPage.tsx` |
+| `frontend/src/components/gate-rail/__tests__/` | Unit tests for signature interactions | Frontend | Executed by Vitest |
+| `frontend/src/components/layout/` | Shell, Sidebar, Topbar, CommandPalette, PageHeader | Frontend | Imported by `App.tsx` and all pages |
+| `frontend/src/components/layout/__tests__/` | Unit tests for command palette dialog | Frontend | Executed by Vitest |
+| `frontend/src/content/` | Qualitative lessons commentary | Frontend | Imported by `OverviewPage.tsx` |
+| `frontend/src/context/` | Global React theme provider | Frontend | Imported by `App.tsx` & `Topbar.tsx` |
+| `frontend/src/data/` | Legacy static data module | Frontend | **Contains only unused duplicate `gateRailData.ts`** |
+| `frontend/src/hooks/` | Shared React hooks (`useAsync.ts`) | Frontend | Imported by all data-driven pages |
+| `frontend/src/hooks/__tests__/` | Unit tests for `useAsync` | Frontend | Executed by Vitest |
+| `frontend/src/pages/` | Feature page views in `lowercase-kebab-case` | Frontend | Lazy/directly routed in `App.tsx` |
+| `frontend/src/pages/overview/` | Overview Center view (`/`) and tests | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/pipeline-runs/` | Pipeline Runs view (`/runs`), child components, advice, types, and tests | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/findings/` | Findings Catalog view (`/findings`), NVD modal, cards, and tests | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/fix-checklist/` | Prioritized Fix Checklist view (`/checklist`) and tests | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/stage-analysis/` | Stage Deep-Dive view (`/stages`), components, and tests | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/runtime-policy/` | Kyverno Simulator & Admission Log view (`/policy`), components, and tests | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/evidence/` | Compliance Evidence Registry (`/evidence`), inspector modal, payloads, and tests | Frontend | Routed in `App.tsx` |
+| `frontend/src/services/` | API client (`api.ts`), service modules, and contract mock repository | Frontend | Imported by pages and hooks |
+| `frontend/src/services/__tests__/` | Service & API mode switching tests | Frontend | Executed by Vitest |
+| `frontend/src/test/` | Vitest DOM test environment initializer | Frontend | Loaded by `frontend/vite.config.ts` |
+| `frontend/src/types/` | TypeScript domain models (`models.ts`, `gateRail.ts`) | Frontend | Imported across components & services |
+| `frontend/src/utils/` | Pure TypeScript domain helpers (timing, contrast, Kyverno rules, storage) | Frontend | Imported by components, pages, & tests |
+| `frontend/src/utils/__tests__/` | Pure utility test suites | Frontend | Executed by Vitest |
+| `scripts/` | Repository maintenance & doc integrity scripts | Config | Invoked manually or via CI |
 
+---
+
+## 4. Complete Tracked File Inventory (169 Files)
+
+### 4.1 Root, Config & Maintenance Scripts
+
+| Path | Purpose | Owner Area | Reference Status |
+| :--- | :--- | :--- | :--- |
+| `.gitignore` | Prevents committing `.env`, local NVD DBs, `node_modules`, `.venv`, `dist`, `*.zip`, and `test-results/` | Config | Git root ignore rules |
+| `AGENTS.md` | Project AI agent rules pointing directly to `docs/01-AGENT-INSTRUCTIONS.md` | Docs | Root AI agent entrypoint |
+| `README.md` | Windows PowerShell setup guide, verification commands, and feature summary | Docs | Project entrypoint |
+| `scripts/verify_docs.py` | Verifies relative markdown links, `docs/00-INDEX.md` coverage, and absence of placeholders | Config | Standalone verification script |
+
+### 4.2 Backend Files (`backend/`)
+
+| Path | Purpose | Owner Area | Reference Status |
+| :--- | :--- | :--- | :--- |
+| `backend/.env.example` | Safe environment template for `ALLOWED_ORIGINS` and `NVD_DATA_DIR` | Config | Referenced in `README.md` & `docs/05-FOLDER-STRUCTURE.md` |
+| `backend/requirements.txt` | Pinned FastAPI, Pydantic, httpx, pytest, and pytest-cov dependencies | Config | Referenced by `backend/requirements-dev.txt` & `README.md` |
+| `backend/requirements-dev.txt` | Dev audit dependencies (`-r requirements.txt` + `pip-audit==2.9.0`) | Config | Referenced in `docs/08-DEPENDENCIES.md` & `README.md` |
+| `backend/app/__init__.py` | Backend application Python package marker | Backend | Implicit Python package import |
+| `backend/app/config.py` | Pydantic `Settings` class parsing `ALLOWED_ORIGINS` and `NVD_DATA_DIR` | Backend | Imported by `main.py` & `routers/cves.py` |
+| `backend/app/main.py` | FastAPI app setup, CORS middleware, and 8 router mounts | Backend | Imported by `uvicorn`, `conftest.py`, `test_api.py` |
+| `backend/app/data/__init__.py` | Data subpackage marker | Backend | Package import |
+| `backend/app/data/sample_data.py` | Ground-truth static metrics, runs #38–#42, findings, policies, evidence, stage analyses | Backend | Imported by routers & `test_contract_drift.py` |
+| `backend/app/models/__init__.py` | Pydantic schema exports (`MetricSummary`, `Run`, `Finding`, etc.) | Backend | Imported by routers & `main.py` |
+| `backend/app/models/schemas.py` | Pydantic models matching frontend `models.ts` contracts 1:1 | Backend | Imported by `models/__init__.py` & `routers/*` |
+| `backend/app/nvd/__init__.py` | NVD module public exports | Backend | Package import |
+| `backend/app/nvd/__main__.py` | CLI entrypoint (`python -m app.nvd load|lookup|stats`) | Backend | Invoked as CLI module & tested in `test_nvd.py` |
+| `backend/app/nvd/loader.py` | NVD `.json.xz` streaming parser, CVSS hierarchy selector, CISA KEV extractor | Backend | Imported by `nvd/__main__.py` & `test_nvd.py` |
+| `backend/app/nvd/repository.py` | Read-only SQLite CVE lookup repository using parameterized queries | Backend | Imported by `routers/cves.py`, `nvd/loader.py`, `nvd/__main__.py` |
+| `backend/app/nvd/schemas.py` | Pydantic response schemas (`CveDetail`, `CvssMetric`, `NvdStats`) | Backend | Imported by `routers/cves.py`, `nvd/repository.py` |
+| `backend/app/routers/__init__.py` | Routers package marker | Backend | Package import |
+| `backend/app/routers/cves.py` | `GET /api/cves/{cve_id}` with regex validation (422) and local SQLite lookup (404/200) | Backend | Registered in `backend/app/main.py` |
+| `backend/app/routers/evidence.py` | `GET /api/evidence` endpoint | Backend | Registered in `backend/app/main.py` |
+| `backend/app/routers/findings.py` | `GET /api/findings` endpoint | Backend | Registered in `backend/app/main.py` |
+| `backend/app/routers/health.py` | `GET /api/health` endpoint | Backend | Registered in `backend/app/main.py` |
+| `backend/app/routers/policy.py` | `GET /api/policy-decisions` endpoint | Backend | Registered in `backend/app/main.py` |
+| `backend/app/routers/runs.py` | `GET /api/runs` & `GET /api/runs/{run_id}` (with 404 detail) | Backend | Registered in `backend/app/main.py` |
+| `backend/app/routers/stage_analysis.py` | `GET /api/stage-analysis` endpoint | Backend | Registered in `backend/app/main.py` |
+| `backend/app/routers/summary.py` | `GET /api/summary` endpoint | Backend | Registered in `backend/app/main.py` |
+| `backend/tests/__init__.py` | Backend tests package marker | Backend | Package import |
+| `backend/tests/conftest.py` | Shared pytest fixtures (`client`, sample SQLite DB fixture) | Backend | Used by pytest across `backend/tests/*` |
+| `backend/tests/test_api.py` | 15 API endpoint, CORS (GET + OPTIONS), and hostile/malformed input tests | Backend | Run by pytest |
+| `backend/tests/test_contract_drift.py` | 5 automated checks comparing `sample_data.py` verbatim against `frontend/src/services/mockData.ts` | Backend | Run by pytest |
+| `backend/tests/test_nvd.py` | 41 unit/integration tests for NVD loader, parser, CLI, repository, and `/api/cves/{id}` | Backend | Run by pytest |
+
+### 4.3 Documentation Files (`docs/`)
+
+| Path | Purpose | Owner Area | Reference Status |
+| :--- | :--- | :--- | :--- |
+| `docs/00-INDEX.md` | Master table of contents and update triggers | Docs | Linked from `README.md` |
+| `docs/01-AGENT-INSTRUCTIONS.md` | Scope guard, code standards, security hygiene, review pack format | Docs | Referenced by `AGENTS.md` |
+| `docs/02-PROJECT-BRIEF.md` | Academic problem statement, 6 pipeline gates, and target numbers | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/03-SYSTEM-ARCHITECTURE.md` | Mermaid system & pipeline diagrams and REST architecture | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/04-DESIGN-SYSTEM.md` | Colors, typography, contrast math, and layout tokens | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/05-FOLDER-STRUCTURE.md` | Naming conventions, directory tree, and full repository audit inventory | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/06-CODE-EXPLANATION.md` | Plain-English component guides and academic viva Q&A | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/07-DEVELOPMENT-LOG.md` | Append-only chronological changelog (`DL-001` through `DL-026`) | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/08-DEPENDENCIES.md` | Dependency rationales and verbatim `npm audit` / `pip-audit` records | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/09-MOCK-DATA-REGISTER.md` | Canonical register of sample metrics and frontend/backend consumers | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/10-TEST-CASES-AND-RESULTS.md` | Test specifications, coverage breakdowns, E2E/axe/sensitivity results | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/13-DOCS-PROTOCOL.md` | Single-purpose documentation protocol & update matrix *(renamed from `DOCS_PROTOCOL.md`)* | Docs | Listed in `docs/00-INDEX.md` & referenced across docs |
+| `docs/design/DESIGN_BRIEF_v2.md` | Early GateRail visual/UI design brief specification | Docs | Listed in `docs/00-INDEX.md`; **non-conforming filename** |
+| `docs/review/B1-review.md` | Milestone B1 backend review pack | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/review/B2-review.md` | Milestone B2 NVD integration review pack | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/review/M3-review.md` | Milestone M3 Pipeline Runs review pack | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/review/M4-review.md` | Milestone M4 Findings & Checklist review pack | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/review/M5-review.md` | Milestone M5 Stage Analysis review pack | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/review/M6-review.md` | Milestone M6 Runtime Policy Simulator review pack | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/review/M7-review.md` | Milestone M7 Evidence Registry review pack | Docs | Listed in `docs/00-INDEX.md` |
+| `docs/screenshots/.gitkeep` | Empty folder keep file from M0 | Docs | **Unused placeholder** (live PNGs stored in `test-results/screenshots/`) |
+
+### 4.4 Frontend Configuration, E2E & Core Files (`frontend/`)
+
+| Path | Purpose | Owner Area | Reference Status |
+| :--- | :--- | :--- | :--- |
+| `frontend/.env.example` | Safe client config template (`VITE_USE_MOCK_DATA`, `VITE_API_BASE_URL`) | Config | Referenced in `README.md` |
+| `frontend/.prettierrc` | Prettier style configuration | Config | Used by `npm run format` |
+| `frontend/eslint.config.js` | ESLint 9 flat config (TS, React Hooks, `jsx-a11y`, ignores `dist`/`test-results`) | Config | Used by `npm run lint` |
+| `frontend/index.html` | HTML document shell loading `/src/main.tsx` and `/favicon.svg` | Frontend | Build entrypoint |
+| `frontend/package-lock.json` | Deterministic npm dependency tree lockfile | Config | Used by `npm ci` / `npm install` |
+| `frontend/package.json` | Package manifest, scripts, runtime & dev dependencies | Config | Workspace manifest |
+| `frontend/playwright.config.ts` | Cross-platform Playwright config running Uvicorn (`18000`) & Vite (`15173`) | Frontend | Used by `npx playwright test` |
+| `frontend/public/favicon.svg` | Vector shield-gate favicon mark | Frontend | Linked in `frontend/index.html` |
+| `frontend/tsconfig.app.json` | Strict TypeScript compiler options for `src/` | Config | Referenced by `frontend/tsconfig.json` |
+| `frontend/tsconfig.json` | Solution TypeScript project configuration | Config | Used by `tsc` & IDE |
+| `frontend/tsconfig.node.json` | TypeScript config for `vite.config.ts` and `playwright.config.ts` | Config | Referenced by `frontend/tsconfig.json` |
+| `frontend/vite.config.ts` | Vite + Tailwind v4 + Vitest config (excludes `e2e/**` from Vitest) | Config | Used by `vite` and `vitest` |
+| `frontend/e2e/accessibility.spec.ts` | Axe-core scan across all 7 routes × 2 themes × 3 widths (42 scans) | Frontend | Executed by Playwright |
+| `frontend/e2e/app.spec.ts` | End-to-end browser verification in mock and real backend modes | Frontend | Executed by Playwright |
+| `frontend/e2e/screenshots.spec.ts` | Generates 21 light/dark/mobile PNGs into `test-results/screenshots/` | Frontend | Executed by Playwright |
+| `frontend/src/App.tsx` | Root Router & `ThemeProvider` wiring all 7 routes | Frontend | Imported by `main.tsx` |
+| `frontend/src/index.css` | Tailwind CSS v4 import, self-hosted fonts, `@custom-variant dark`, and CSS tokens | Frontend | Imported by `main.tsx` |
+| `frontend/src/main.tsx` | React 19 root mount | Frontend | Loaded by `frontend/index.html` |
+| `frontend/src/test/setup.ts` | Vitest JSDOM setup, `@testing-library/jest-dom`, `matchMedia` polyfill | Frontend | Referenced by `vite.config.ts` |
+| `frontend/src/vite-env.d.ts` | Vite `ImportMetaEnv` TypeScript declarations | Frontend | Ambient types for `import.meta.env` |
+
+### 4.5 Frontend Components, Hooks, Services, Content & Utilities (`frontend/src/`)
+
+| Path | Purpose | Owner Area | Reference Status |
+| :--- | :--- | :--- | :--- |
+| `frontend/src/components/charts/PipelineDurationChart.tsx` | Recharts area chart comparing run durations (#38–#42) with filter toggles | Frontend | Imported by `PipelineRunsPage.tsx` |
+| `frontend/src/components/charts/RemediationDonutRings.tsx` | Multi-ring SVG remediation progress per security scanner | Frontend | Imported by `OverviewPage.tsx` |
+| `frontend/src/components/charts/__tests__/PipelineDurationChart.test.tsx` | 3 unit tests for duration chart & SR table | Frontend | Executed by Vitest |
+| `frontend/src/components/common/Button.tsx` | Accessible button primitive with variants | Frontend | Imported by UI components & pages |
+| `frontend/src/components/common/Card.tsx` | Standard surface card wrapper | Frontend | Imported by pages |
+| `frontend/src/components/common/ChartCard.tsx` | Chart container card with link & caption | Frontend | Imported by `OverviewPage.tsx` |
+| `frontend/src/components/common/EmptyState.tsx` | Designed zero-results state with reset CTA | Frontend | Imported by filtered tables/pages |
+| `frontend/src/components/common/ErrorState.tsx` | Resilient error alert with Retry clearing `?simulate=error` | Frontend | Imported by all data pages |
+| `frontend/src/components/common/KpiCard.tsx` | Metric KPI tile with count-up and gradient theme | Frontend | Imported by `OverviewPage.tsx` & pages |
+| `frontend/src/components/common/LatestRunsCard.tsx` | Overview recent runs summary table with `/runs` links | Frontend | Imported by `OverviewPage.tsx` |
+| `frontend/src/components/common/LessonsTable.tsx` | Qualitative engineering lessons table & viva notes | Frontend | Imported by `OverviewPage.tsx` |
+| `frontend/src/components/common/Logo.tsx` | GateRail SVG shield-gate brand mark | Frontend | Imported by `Sidebar.tsx` |
+| `frontend/src/components/common/PlaceholderEmptyState.tsx` | Designed placeholder screen for unbuilt M3–M7 pages | Frontend | **ORPHAN:** 0 imports (replaced by real M3–M7 pages; **needs approval to delete**) |
+| `frontend/src/components/common/QuickLinkCard.tsx` | Overview quick navigation card tiles | Frontend | Imported by `OverviewPage.tsx` |
+| `frontend/src/components/common/SampleDataBadge.tsx` | "Sample Data" disclosure badge with tooltip | Frontend | Imported by `Topbar.tsx` & `PageHeader.tsx` |
+| `frontend/src/components/common/SeverityBadge.tsx` | Accessible Critical/High/Medium/Low icon + text badges | Frontend | Imported by `FindingCard.tsx` & tables |
+| `frontend/src/components/common/SkeletonLoader.tsx` | Accessible shimmer loading skeletons (`role="status"`) | Frontend | Imported by all 7 data pages |
+| `frontend/src/components/common/StatusBadge.tsx` | Passed / Failed / Running / Skipped pipeline badges | Frontend | Imported by run tables & cards |
+| `frontend/src/components/common/__tests__/EmptyState.test.tsx` | 2 unit tests for empty state | Frontend | Executed by Vitest |
+| `frontend/src/components/common/__tests__/ErrorState.test.tsx` | 2 unit tests for error alert & retry callback | Frontend | Executed by Vitest |
+| `frontend/src/components/common/__tests__/KpiCard.test.tsx` | 1 unit test for KPI card metrics | Frontend | Executed by Vitest |
+| `frontend/src/components/common/__tests__/SampleDataBadge.test.tsx` | 1 unit test for SampleDataBadge | Frontend | Executed by Vitest |
+| `frontend/src/components/common/__tests__/SeverityBadge.test.tsx` | 4 unit tests for severity variants | Frontend | Executed by Vitest |
+| `frontend/src/components/common/__tests__/SkeletonLoader.test.tsx` | 2 unit tests for skeleton ARIA attributes | Frontend | Executed by Vitest |
+| `frontend/src/components/gate-rail/BeforeAfterScrubber.tsx` | Interactive 0–100% vulnerability remediation slider *(folder renamed from `mission-control/`)* | Frontend | Imported by `OverviewPage.tsx` |
+| `frontend/src/components/gate-rail/GateRail.tsx` | Interactive 6-stage pipeline packet replay visualization | Frontend | Imported by `OverviewPage.tsx` |
+| `frontend/src/components/gate-rail/__tests__/BeforeAfterScrubber.test.tsx` | 4 unit tests for scrubber interpolation & `+6m 33s` pill | Frontend | Executed by Vitest |
+| `frontend/src/components/gate-rail/__tests__/GateRail.test.tsx` | 5 unit tests for #42 pass & #41 Trivy halt replay | Frontend | Executed by Vitest |
+| `frontend/src/components/layout/AppShell.tsx` | Responsive layout wrapper unifying Sidebar, Topbar, Outlet, Ctrl+K | Frontend | Imported by `App.tsx` |
+| `frontend/src/components/layout/CommandPalette.tsx` | Accessible `Ctrl+K` navigation dialog restoring focus on `Escape` | Frontend | Imported by `AppShell.tsx` |
+| `frontend/src/components/layout/NavItem.tsx` | Accessible sidebar link with active styling | Frontend | Imported by `Sidebar.tsx` |
+| `frontend/src/components/layout/PageHeader.tsx` | Standardized breadcrumb (`GateRail > Section > Page`), H1, and subtitle | Frontend | Imported by all 7 pages |
+| `frontend/src/components/layout/Sidebar.tsx` | Collapsible navigation sidebar persisting state via `safeStorage` | Frontend | Imported by `AppShell.tsx` |
+| `frontend/src/components/layout/Topbar.tsx` | Top utility bar (search trigger, theme toggle, notifications bell, profile menu) | Frontend | Imported by `AppShell.tsx` |
+| `frontend/src/components/layout/__tests__/CommandPalette.test.tsx` | 1 unit test for palette search & navigation | Frontend | Executed by Vitest |
+| `frontend/src/content/lessons.ts` | 6 qualitative takeaways & viva notes | Frontend | Imported by `OverviewPage.tsx` |
+| `frontend/src/context/ThemeContext.tsx` | Dark/light theme state + `documentElement.classList` toggle | Frontend | Imported by `App.tsx` & `Topbar.tsx` |
+| `frontend/src/data/gateRailData.ts` | Legacy static GateRail dataset *(renamed from `missionControlData.ts`)* | Frontend | **DUPLICATE / ORPHAN:** 0 imports (superseded by `services/mockData.ts` & `utils/pipelineTime.ts`; **needs approval to delete**) |
+| `frontend/src/hooks/useAsync.ts` | Standardized loading/data/error state hook honoring `?simulate=` | Frontend | Imported by all pages |
+| `frontend/src/hooks/__tests__/useAsync.test.ts` | 2 unit tests for async resolution & errors | Frontend | Executed by Vitest |
+| `frontend/src/services/api.ts` | HTTP fetch client (`mock` vs `real` mode, explicit `ApiError`, `?simulate=`) | Frontend | Imported by all services & tested |
+| `frontend/src/services/cveService.ts` | Live `GET /api/cves/{id}` lookup client | Frontend | Imported by `CveDetailModal.tsx` |
+| `frontend/src/services/evidenceService.ts` | Compliance evidence endpoint wrapper | Frontend | Imported by `EvidencePage.tsx` |
+| `frontend/src/services/findingService.ts` | Security findings endpoint wrapper | Frontend | Imported by `FindingsPage.tsx` & `FixChecklistPage.tsx` |
+| `frontend/src/services/index.ts` | Barrel export of service clients | Frontend | Imported by pages |
+| `frontend/src/services/mockData.ts` | Contract-verified static mock dataset matching `backend/app/data/sample_data.py` | Frontend | Imported by all services, `OverviewPage`, `BeforeAfterScrubber`, & drift tests |
+| `frontend/src/services/policyService.ts` | Kyverno policy decision log endpoint wrapper | Frontend | Imported by `RuntimePolicyPage.tsx` |
+| `frontend/src/services/runService.ts` | Pipeline runs endpoint wrapper | Frontend | Imported by `PipelineRunsPage.tsx` & `Topbar.tsx` |
+| `frontend/src/services/stageAnalysisService.ts` | Stage tool deep-dive endpoint wrapper | Frontend | Imported by `StageAnalysisPage.tsx` |
+| `frontend/src/services/summaryService.ts` | Executive metrics summary endpoint wrapper | Frontend | Imported by `OverviewPage.tsx` |
+| `frontend/src/services/__tests__/api.test.ts` | 8 unit tests for mock/real switching & error propagation | Frontend | Executed by Vitest |
+| `frontend/src/types/gateRail.ts` | UI types for interactive GateRail simulation *(renamed from `missionControl.ts`)* | Frontend | Imported by `GateRail.tsx`, `BeforeAfterScrubber.tsx`, `types/index.ts` |
+| `frontend/src/types/index.ts` | Barrel export of domain & UI types | Frontend | Imported across components |
+| `frontend/src/types/models.ts` | Canonical TypeScript domain models synced with FastAPI Pydantic schemas | Frontend | Imported across services, pages, & components |
+| `frontend/src/utils/contrast.ts` | WCAG 2.1 relative luminance & contrast ratio calculator | Frontend | Tested by `contrast.test.ts` |
+| `frontend/src/utils/pipelineTime.ts` | Pure functions computing pipeline overhead (`+6m 33s`) and stage sums | Frontend | Imported by `GateRail`, `BeforeAfterScrubber`, `PipelineRunsPage` |
+| `frontend/src/utils/policyEvaluator.ts` | Pure Kyverno 4-rule admission evaluator & Pod YAML generator | Frontend | Imported by `PolicySimulator.tsx` |
+| `frontend/src/utils/storage.ts` | Crash-proof `safeStorage` wrapper with in-memory fallback | Frontend | Imported by `ThemeContext`, `Sidebar`, `FixChecklistPage` |
+| `frontend/src/utils/__tests__/contrast.test.ts` | 31 automated contrast ratio assertions | Frontend | Executed by Vitest |
+| `frontend/src/utils/__tests__/pipelineTime.test.ts` | 4 unit tests for duration & overhead math | Frontend | Executed by Vitest |
+| `frontend/src/utils/__tests__/policyEvaluator.test.ts` | 8 unit tests for Kyverno rule combinations & YAML output | Frontend | Executed by Vitest |
+
+### 4.6 Frontend Feature Pages (`frontend/src/pages/` — Enforced `lowercase-kebab-case`)
+
+| Path | Purpose | Owner Area | Reference Status |
+| :--- | :--- | :--- | :--- |
+| `frontend/src/pages/overview/OverviewPage.tsx` | Overview Center (`/`) aggregating KPIs, GateRail, Before/After scrubber, rings, lessons | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/overview/__tests__/OverviewPage.test.tsx` | 3 tests for Overview loading, error retry, and lessons accordion | Frontend | Executed by Vitest |
+| `frontend/src/pages/pipeline-runs/PipelineRunsPage.tsx` | Pipeline Runs audit (`/runs`) with KPIs, duration chart, and runs table | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/pipeline-runs/types.ts` | Local filter & selection types for Pipeline Runs view | Frontend | Imported by `PipelineRunsPage` & table |
+| `frontend/src/pages/pipeline-runs/content/runRemediationAdvice.ts` | Actionable remediation guidance for failed runs #41, #40, #39 | Frontend | Imported by `RunStageDetails.tsx` |
+| `frontend/src/pages/pipeline-runs/components/FailSecureCallout.tsx` | Viva callout explaining fail-secure gate sequence | Frontend | Imported by `PipelineRunsPage.tsx` |
+| `frontend/src/pages/pipeline-runs/components/PipelineRunsTable.tsx` | Filterable runs table with keyboard-accessible row expansion | Frontend | Imported by `PipelineRunsPage.tsx` |
+| `frontend/src/pages/pipeline-runs/components/RunStageDetails.tsx` | 6-stage breakdown showing passed/failed/aborted stages per run | Frontend | Imported by `PipelineRunsTable.tsx` |
+| `frontend/src/pages/pipeline-runs/__tests__/PipelineRunsPage.test.tsx` | 5 tests for filtering, search, row expansion, and error recovery | Frontend | Executed by Vitest |
+| `frontend/src/pages/findings/FindingsPage.tsx` | Security Findings Catalog (`/findings`) with search, tool/severity/status filters | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/findings/components/CveDetailModal.tsx` | Live NIST NVD CVE intelligence modal (`GET /api/cves/{id}`) | Frontend | Imported by `FindingsPage.tsx` |
+| `frontend/src/pages/findings/components/FindingCard.tsx` | Security finding card displaying coordinates, risk impact, and fix guidance | Frontend | Imported by `FindingsPage.tsx` |
+| `frontend/src/pages/findings/__tests__/FindingsPage.test.tsx` | 6 tests for multi-filter findings catalog & NVD modal | Frontend | Executed by Vitest |
+| `frontend/src/pages/fix-checklist/FixChecklistPage.tsx` | Prioritized P0/P1/P2 remediation task list with persistent progress | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/fix-checklist/__tests__/FixChecklistPage.test.tsx` | 4 tests for priority grouping, checkbox toggles, filters, and retry | Frontend | Executed by Vitest |
+| `frontend/src/pages/stage-analysis/StageAnalysisPage.tsx` | Deep-dive tool analysis view (`/stages`) supporting `?tool=` deep-links | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/stage-analysis/components/DeveloperPreventionCard.tsx` | Common mistakes, avoidance advice, and viva insight per tool | Frontend | Imported by `StageAnalysisPage.tsx` |
+| `frontend/src/pages/stage-analysis/components/GateRuleCallout.tsx` | Automated exit criterion callout & deep-link to Findings | Frontend | Imported by `StageAnalysisPage.tsx` |
+| `frontend/src/pages/stage-analysis/components/ToolComparisonVisual.tsx` | Before vs. after flaw reduction progress bar comparison | Frontend | Imported by `StageAnalysisPage.tsx` |
+| `frontend/src/pages/stage-analysis/components/ToolMetricsOverview.tsx` | 4 quantitative metric cards per security tool | Frontend | Imported by `StageAnalysisPage.tsx` |
+| `frontend/src/pages/stage-analysis/components/ToolTabNav.tsx` | Keyboard-navigable horizontal 7-tool tab bar | Frontend | Imported by `StageAnalysisPage.tsx` |
+| `frontend/src/pages/stage-analysis/__tests__/StageAnalysisPage.test.tsx` | 5 tests for tabs, Checkov backlog, deep-linking, and retry | Frontend | Executed by Vitest |
+| `frontend/src/pages/runtime-policy/RuntimePolicyPage.tsx` | Kyverno Runtime Policy Simulator & Audit view (`/policy`) | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/runtime-policy/components/AdmissionLogTable.tsx` | Searchable, filterable, sortable cluster admission webhook decision log | Frontend | Imported by `RuntimePolicyPage.tsx` |
+| `frontend/src/pages/runtime-policy/components/KyvernoVivaCallout.tsx` | Viva callout contrasting Kyverno CRDs against OPA Rego | Frontend | Imported by `RuntimePolicyPage.tsx` |
+| `frontend/src/pages/runtime-policy/components/PolicySimulator.tsx` | Interactive Kubernetes Pod securityContext tester + Pod YAML generator | Frontend | Imported by `RuntimePolicyPage.tsx` |
+| `frontend/src/pages/runtime-policy/__tests__/RuntimePolicyPage.test.tsx` | 6 tests for attack presets, toggles, YAML preview, and log filters | Frontend | Executed by Vitest |
+| `frontend/src/pages/evidence/EvidencePage.tsx` | Compliance Evidence & Audit Registry view (`/evidence`) | Frontend | Routed in `App.tsx` |
+| `frontend/src/pages/evidence/content/artifactPayloads.ts` | Machine-readable payload examples (Cosign, SARIF, Checkov, ZAP, Kyverno) | Frontend | Imported by `ArtifactDetailModal.tsx` & `EvidenceTable.tsx` |
+| `frontend/src/pages/evidence/components/ArtifactDetailModal.tsx` | Inspector modal for cryptographic signatures, hashes, and downloads | Frontend | Imported by `EvidencePage.tsx` |
+| `frontend/src/pages/evidence/components/EvidenceOverviewCards.tsx` | 4 audit readiness KPI cards | Frontend | Imported by `EvidencePage.tsx` |
+| `frontend/src/pages/evidence/components/EvidenceTable.tsx` | Searchable evidence registry with Inspect, Copy Hash, and Download | Frontend | Imported by `EvidencePage.tsx` |
+| `frontend/src/pages/evidence/components/SupplyChainVivaCallout.tsx` | SLSA Level 3 & immutable WORM audit storage viva defense card | Frontend | Imported by `EvidencePage.tsx` |
+| `frontend/src/pages/evidence/__tests__/EvidencePage.test.tsx` | 6 tests for evidence filtering, inspector modal, and retry | Frontend | Executed by Vitest |
+
+---
+
+## 5. Audit Findings & "Needs My Approval"
+
+### 5.1 Completed Cleanups & Renames (No Code Behavior Risk)
+- Renamed `docs/DOCS_PROTOCOL.md` → `docs/13-DOCS-PROTOCOL.md` and fixed all links across `docs/` and `README.md`.
+- Renamed `frontend/src/components/mission-control/` → `frontend/src/components/gate-rail/`.
+- Renamed `frontend/src/types/missionControl.ts` → `frontend/src/types/gateRail.ts`.
+- Renamed `frontend/src/data/missionControlData.ts` → `frontend/src/data/gateRailData.ts`, and refactored `Topbar.tsx` and `BeforeAfterScrubber.tsx` to consume canonical `services/mockData.ts` + `utils/pipelineTime.ts`.
+- Renamed all `frontend/src/pages/` directories from PascalCase to `lowercase-kebab-case` (`overview`, `pipeline-runs`, `findings`, `fix-checklist`, `stage-analysis`, `runtime-policy`, `evidence`).
+
+### 5.2 Flagged Under "Needs My Approval" (Untouched Awaiting User Confirmation)
+1. **Stray archive (`files.zip`)** at repository root (`d:\DevSecops\files.zip`, untracked/ignored by `*.zip`): appears to be an old leftover archive; recommend deletion.
+2. **Orphaned component (`frontend/src/components/common/PlaceholderEmptyState.tsx`)**: tracked file with zero imports anywhere in the codebase since M7 completed all 7 real views; recommend deletion.
+3. **Orphaned duplicate data file (`frontend/src/data/gateRailData.ts`)**: tracked file with zero remaining consumers after decoupling `Topbar.tsx` and `BeforeAfterScrubber.tsx` onto `services/mockData.ts`; duplicates sample metrics already guarded by `test_contract_drift.py`; recommend deletion.
+4. **Non-conforming doc filename (`docs/design/DESIGN_BRIEF_v2.md`)**: does not follow `NN-UPPER-KEBAB.md`; recommend renaming to `docs/design/11-DESIGN-BRIEF-V2.md` (or `14-DESIGN-BRIEF-V2.md`) and updating links.
+5. **Unused `.gitkeep` (`docs/screenshots/.gitkeep`)**: Playwright saves verified PNGs to `test-results/screenshots/`; recommend removing `docs/screenshots/` if not used for static doc embeds.

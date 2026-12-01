@@ -82,3 +82,4 @@ Deliver the production-grade **Compliance Evidence & Audit Registry** view (`/ev
 ## 5. Viva Discussion Points & Theoretical Rationale
 - **Viva Defense Question**: *"Why is cryptographic signing with Sigstore/Cosign and AWS KMS critical for supply chain security instead of relying on CI build logs?"*
 - **Defense Answer**: *"CI build logs are mutable, ephemeral, and lack non-repudiation; an attacker with pipeline access can tamper with text logs or inject an unvetted image directly into the container registry. Signing the exact image manifest digest with Cosign and an asymmetric AWS KMS key establishes a non-falsifiable digital signature. The Kyverno admission controller in Kubernetes verifies this cryptographic signature before admitting any pod to the cluster, ensuring that only artifacts strictly built and scanned by the authorized GitHub Actions workflow can ever run in production (SLSA Level 3 compliance)."*
+

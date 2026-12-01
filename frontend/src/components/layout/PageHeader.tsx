@@ -35,20 +35,19 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   return (
     <header className={`mb-6 sm:mb-8 ${className}`}>
       {/* Breadcrumb: Home > Section > Page */}
-      <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1.5 text-xs text-slate-400 dark:text-slate-500">
+      <nav aria-label="Breadcrumb" className="mb-2 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
         <Link
           to="/"
-          className="inline-flex items-center gap-1 text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
-          aria-label="Home"
+          className="inline-flex items-center gap-1 text-slate-600 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
         >
           <Home className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Home</span>
         </Link>
-        <ChevronRight className="h-3 w-3 shrink-0 text-slate-300 dark:text-slate-600" aria-hidden="true" />
-        <span className="text-slate-500 dark:text-slate-400 font-medium">
+        <ChevronRight className="h-3 w-3 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+        <span className="text-slate-600 dark:text-slate-400 font-medium">
           {section}
         </span>
-        <ChevronRight className="h-3 w-3 shrink-0 text-slate-300 dark:text-slate-600" aria-hidden="true" />
+        <ChevronRight className="h-3 w-3 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
         <span className="font-semibold text-slate-700 dark:text-slate-300" aria-current="page">
           {title}
         </span>

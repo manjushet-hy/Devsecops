@@ -50,16 +50,16 @@ All documentation lives in `docs/` with single-purpose files.
 ### Update Matrix (Check before finishing ANY task):
 | Event | Document to Update |
 |---|---|
-| Any task completed | [`docs/07-DEVELOPMENT-LOG.md`](file:///d:/DevSecops/docs/07-DEVELOPMENT-LOG.md) (new append-only entry `DL-xxx`) |
-| File created, moved or deleted | [`docs/05-FOLDER-STRUCTURE.md`](file:///d:/DevSecops/docs/05-FOLDER-STRUCTURE.md) |
-| Component, hook, service or function added or changed | [`docs/06-CODE-EXPLANATION.md`](file:///d:/DevSecops/docs/06-CODE-EXPLANATION.md) |
-| Package added, removed or upgraded | [`docs/08-DEPENDENCIES.md`](file:///d:/DevSecops/docs/08-DEPENDENCIES.md) |
-| Architecture, API or data flow changed | [`docs/03-SYSTEM-ARCHITECTURE.md`](file:///d:/DevSecops/docs/03-SYSTEM-ARCHITECTURE.md) |
-| Token, component style or interaction changed | [`docs/04-DESIGN-SYSTEM.md`](file:///d:/DevSecops/docs/04-DESIGN-SYSTEM.md) |
-| Mock data added or replaced by real data | [`docs/09-MOCK-DATA-REGISTER.md`](file:///d:/DevSecops/docs/09-MOCK-DATA-REGISTER.md) |
-| Tests added, modified or executed | [`docs/10-TEST-CASES-AND-RESULTS.md`](file:///d:/DevSecops/docs/10-TEST-CASES-AND-RESULTS.md) |
-| Scope or rules changed (only with explicit approval) | [`docs/01-AGENT-INSTRUCTIONS.md`](file:///d:/DevSecops/docs/01-AGENT-INSTRUCTIONS.md), [`docs/02-PROJECT-BRIEF.md`](file:///d:/DevSecops/docs/02-PROJECT-BRIEF.md) |
-| A document is added or moved | [`docs/00-INDEX.md`](file:///d:/DevSecops/docs/00-INDEX.md) |
+| Any task completed | [`docs/07-DEVELOPMENT-LOG.md`](07-DEVELOPMENT-LOG.md) (new append-only entry `DL-xxx`) |
+| File created, moved or deleted | [`docs/05-FOLDER-STRUCTURE.md`](05-FOLDER-STRUCTURE.md) |
+| Component, hook, service or function added or changed | [`docs/06-CODE-EXPLANATION.md`](06-CODE-EXPLANATION.md) |
+| Package added, removed or upgraded | [`docs/08-DEPENDENCIES.md`](08-DEPENDENCIES.md) |
+| Architecture, API or data flow changed | [`docs/03-SYSTEM-ARCHITECTURE.md`](03-SYSTEM-ARCHITECTURE.md) |
+| Token, component style or interaction changed | [`docs/04-DESIGN-SYSTEM.md`](04-DESIGN-SYSTEM.md) |
+| Mock data added or replaced by real data | [`docs/09-MOCK-DATA-REGISTER.md`](09-MOCK-DATA-REGISTER.md) |
+| Tests added, modified or executed | [`docs/10-TEST-CASES-AND-RESULTS.md`](10-TEST-CASES-AND-RESULTS.md) |
+| Scope or rules changed (only with explicit approval) | [`docs/01-AGENT-INSTRUCTIONS.md`](01-AGENT-INSTRUCTIONS.md), [`docs/02-PROJECT-BRIEF.md`](02-PROJECT-BRIEF.md) |
+| A document is added or moved | [`docs/00-INDEX.md`](00-INDEX.md) |
 
 ### Milestone Review Pack:
 At the end of every milestone, create `docs/review/M{n}-review.md` (150 lines maximum):
